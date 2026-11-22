@@ -98,6 +98,11 @@
         <span id="headerModeBadge" class="hidden px-2.5 py-1 rounded-lg bg-graphite-900 text-white text-[11px] font-bold uppercase tracking-wider">
           Modo Equipa Ativo
         </span>
+        <a href="https://vostydesign.com" target="_blank" rel="noopener noreferrer"
+          class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-stonebg hover:bg-graphite-100 text-graphite-800 border border-graphite-200 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-globe text-oak-600"></i>
+          <span>Site VOSTY</span>
+        </a>
         <button onclick="openProposalModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-oak-600 hover:bg-oak-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
           <i class="fa-solid fa-file-pdf"></i>
           <span>Proposta PDF</span>
@@ -110,6 +115,22 @@
   <!-- CONTEÚDO PRINCIPAL                                                    -->
   <!-- ===================================================================== -->
   <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- FAIXA DE ATALHO PARA PEDIR ORÇAMENTO ONLINE -->
+    <section aria-label="Ação de Orçamento Online" class="bg-white border border-graphite-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-oak-700">VOSTY Design &bull; Orçamento Online Imediato</span>
+        <h2 class="font-display text-base sm:text-lg font-bold text-graphite-900 mt-0.5">
+          Simule o seu mobiliário por medida e envie o seu pedido em poucos cliques
+        </h2>
+      </div>
+      <div class="shrink-0">
+        <a href="#pedir-orcamento-section" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-oak-600 hover:bg-oak-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Receba o seu orçamento agora</span>
+        </a>
+      </div>
+    </section>
 
     <!-- FAIXA DE PAINEL FINANCEIRO INTERNO (VISÍVEL APENAS NO MODO EQUIPA VOSTY) -->
     <section id="teamFinancialSection" class="hidden space-y-4 bg-white border-2 border-graphite-900 rounded-2xl p-5 shadow-sm">
@@ -399,7 +420,7 @@
       <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
         <!-- Cartão de Resumo do Orçamento -->
-        <section class="bg-white border border-graphite-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <section id="pedir-orcamento-section" class="bg-white border border-graphite-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-xs font-bold uppercase tracking-wider text-oak-600">Passo 3</span>
