@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOSTY Design | Marcenaria — Simulador Orientativo de Mobiliário por Medida</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- html2pdf.js para geração direta de PDF comercial -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            stonebg: '#FAF9F6',
+            graphite: {
+              100: '#F2F2F0',
+              200: '#E5E4E0',
+              400: '#9CA3AF',
+              500: '#6B7280',
+              600: '#4B5563',
+              700: '#374151',
+              800: '#2D3134',
+              900: '#1F2421',
+            },
+            oak: {
+              50: '#F9F5F0',
+              100: '#EFE6DA',
+              500: '#C4A484',
+              600: '#8B6B4A',
+              700: '#6F5338',
+            },
+            sage: {
+              50: '#F0F7F4',
+              600: '#2E6F56',
+              700: '#235844',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1F2421;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- CABEÇALHO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-graphite-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-graphite-900 text-white font-display font-bold text-base flex items-center justify-center shadow-sm">
+          VD
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-extrabold text-graphite-900 leading-tight">
+            VOSTY Design <span class="font-normal text-oak-700">| Marcenaria</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-graphite-500">Simulador Orientativo de Mobiliário por Medida</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <span id="headerModeBadge" class="hidden px-2.5 py-1 rounded-lg bg-graphite-900 text-white text-[11px] font-bold uppercase tracking-wider">
+          Modo Equipa Ativo
+        </span>
+        <button onclick="openProposalModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-oak-600 hover:bg-oak-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Proposta PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTEÚDO PRINCIPAL                                                    -->
+  <!-- ===================================================================== -->
+  <main class="no-print flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- FAIXA DE PAINEL FINANCEIRO INTERNO (VISÍVEL APENAS NO MODO EQUIPA VOSTY) -->
+    <section id="teamFinancialSection" class="hidden space-y-4 bg-white border-2 border-graphite-900 rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-graphite-200 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-graphite-900 text-white text-[10px] font-bold uppercase tracking-wider">Uso Interno VOSTY</span>
+            <h2 class="font-display text-base font-bold text-graphite-900">Painel de Rentabilidade &amp; Cenários de Produção</h2>
+          </div>
+          <p class="text-xs text-graphite-500 mt-0.5">Indicadores internos exclusivos da equipa (ocultos no Modo Cliente).</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="execModel" class="text-xs font-semibold text-graphite-700">Cenário:</label>
+          <select id="execModel" onchange="handleExecModelChange()"
+            class="px-3 py-2 rounded-xl bg-graphite-100 border border-graphite-200 text-graphite-900 text-xs font-semibold focus:outline-none focus:border-oak-600">
+            <option value="standard">Oficina Padrão (0% ajuste de custo)</option>
+            <option value="efficient">Oficina Eficiente (-10% no custo direto)</option>
+            <option value="b2b">Subcontratação B2B</option>
+          </select>
+
+          <div id="b2bDiscountBox" class="hidden flex items-center gap-1.5 bg-oak-50 border border-oak-500/40 px-2.5 py-1.5 rounded-xl">
+            <label for="b2bDiscount" class="text-xs font-medium text-oak-700">Desc. Custo:</label>
+            <input type="number" id="b2bDiscount" value="12" min="0" max="70" step="1" oninput="saveState(); renderAll(); updateLivePreview()"
+              class="w-14 text-center text-xs font-bold bg-white border border-oak-500/40 rounded-lg py-0.5 text-graphite-900">
+            <span class="text-xs font-bold text-oak-700">%</span>
+          </div>
+
+          <button onclick="openCatalogModal()" class="px-3 py-2 rounded-xl bg-oak-600 hover:bg-oak-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Editar Tabela Base</span>
+          </button>
+
+          <button onclick="openLeadsModal()" class="px-3 py-2 rounded-xl bg-sage-700 hover:bg-sage-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-users"></i>
+            <span>Leads &amp; E-mail (<span id="teamLeadsCountBadge">0</span>)</span>
+          </button>
+
+          <button onclick="lockTeamMode()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i>
+            <span>Sair do Modo Equipa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs Internos -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-stonebg rounded-xl p-4 border border-graphite-200">
+          <span class="text-xs font-medium text-graphite-500 uppercase tracking-wider">Valor Total ao Cliente</span>
+          <div id="teamKpiSell" class="font-display text-2xl font-bold text-graphite-900 mt-1">0,00 €</div>
+          <div id="teamKpiSellM2" class="text-xs text-graphite-500 mt-1">Média móveis: 0,00 € / m²</div>
+        </div>
+
+        <div class="bg-rose-50/60 rounded-xl p-4 border border-rose-200/80">
+          <span class="text-xs font-medium text-rose-800 uppercase tracking-wider">Custo Direto Estimado</span>
+          <div id="teamKpiCost" class="font-display text-2xl font-bold text-rose-700 mt-1">0,00 €</div>
+          <div id="teamKpiCostPct" class="text-xs text-rose-600 mt-1">0,0% do preço de venda</div>
+        </div>
+
+        <div class="bg-sage-50 rounded-xl p-4 border border-sage-600/30">
+          <span class="text-xs font-medium text-sage-700 uppercase tracking-wider">Lucro Bruto Estimado</span>
+          <div id="teamKpiProfit" class="font-display text-2xl font-bold text-sage-700 mt-1">0,00 €</div>
+          <div id="teamKpiProfitM2" class="text-xs text-sage-700/80 mt-1">Lucro médio: 0,00 € / m²</div>
+        </div>
+
+        <div class="bg-oak-50 rounded-xl p-4 border border-oak-500/30">
+          <span class="text-xs font-medium text-oak-700 uppercase tracking-wider">Margem Bruta &amp; Área</span>
+          <div id="teamKpiMargin" class="font-display text-2xl font-bold text-oak-700 mt-1">0,0%</div>
+          <div id="teamKpiArea" class="text-xs text-oak-700/80 mt-1">Área total móveis: 0,00 m²</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYOUT PRINCIPAL EM DUAS COLUNAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA (8 cols): Configurador + Lista de Itens -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Passo 1: Configurador de Artigo -->
+        <section class="bg-white border border-graphite-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-oak-600">Passo 1</span>
+                <span id="formStepHint" class="px-2.5 py-0.5 rounded-md bg-stonebg border border-graphite-200 text-[11px] font-medium text-graphite-600">
+                  Ajuste as medidas e clique em "+ Adicionar Novo Item ao Orçamento"
+                </span>
+              </div>
+              <h2 class="font-display text-lg font-bold text-graphite-900 mt-0.5">Configure o seu Mobiliário por Medida</h2>
+            </div>
+          </div>
+
+          <form id="addItemForm" onsubmit="handleAddItem(event)" class="space-y-4">
+            <!-- Tipo de Móvel / Marcenaria -->
+            <div>
+              <label for="itemType" class="block text-xs font-semibold text-graphite-700 mb-1.5">Tipo de Móvel / Marcenaria</label>
+              <select id="itemType" onchange="onItemTypeChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-graphite-200 text-graphite-900 text-sm font-medium focus:outline-none focus:border-oak-600 transition">
+                <!-- Preenchido via JS -->
+              </select>
+              <p id="selectedTypeSpecText" class="text-xs text-graphite-500 mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <!-- Medidas (Largura x Altura ou Área Total em m²) ou Quantidade -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+              <div id="widthFieldWrapper" class="sm:col-span-4">
+                <label for="itemWidth" class="block text-xs font-semibold text-graphite-700 mb-1.5">Largura (m)</label>
+                <input type="number" id="itemWidth" value="3.00" placeholder="Ex.: 3,00" min="0.10" max="50" step="0.01" oninput="onDimensionsInput()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm font-medium focus:outline-none focus:border-oak-600 transition">
+              </div>
+
+              <div id="heightFieldWrapper" class="sm:col-span-4">
+                <label for="itemHeight" class="block text-xs font-semibold text-graphite-700 mb-1.5">Altura (m)</label>
+                <input type="number" id="itemHeight" value="2.40" placeholder="Ex.: 2,40" min="0.10" max="10" step="0.01" oninput="onDimensionsInput()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm font-medium focus:outline-none focus:border-oak-600 transition">
+              </div>
+
+              <div id="areaFieldWrapper" class="sm:col-span-4">
+                <label for="itemAreaM2" class="block text-xs font-semibold text-oak-700 mb-1.5">Área Total (m²)</label>
+                <input type="number" id="itemAreaM2" value="7.20" placeholder="Ex.: 7,20" min="0.10" max="250" step="0.01" oninput="onDirectAreaInput()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-oak-50/70 border border-oak-500/50 text-graphite-900 text-sm font-bold focus:outline-none focus:border-oak-600 transition">
+              </div>
+
+              <div id="qtyFieldWrapper" class="sm:col-span-4 hidden">
+                <label for="itemQty" class="block text-xs font-semibold text-graphite-700 mb-1.5">Quantidade (un)</label>
+                <input type="number" id="itemQty" value="1" placeholder="1" min="1" max="50" step="1" oninput="updateLivePreview()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm font-medium focus:outline-none focus:border-oak-600 transition">
+              </div>
+            </div>
+            <p id="areaHelperHint" class="text-[11px] text-graphite-500 -mt-2">
+              <i class="fa-solid fa-calculator text-oak-600 mr-1"></i>
+              Preencha <strong>Largura × Altura</strong> ou indique diretamente a <strong>Área Total (m²)</strong> se já a souber.
+            </p>
+
+            <!-- Seleção Visual de Nível de Ferragens e Acabamento -->
+            <div>
+              <label class="block text-xs font-semibold text-graphite-700 mb-2">Nível de Ferragens e Acabamento</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="hardwareCardsGroup">
+                <label class="cursor-pointer block">
+                  <input type="radio" name="itemHardware" value="standard" class="sr-only peer" onchange="updateLivePreview()" checked>
+                  <div class="h-full p-3.5 rounded-xl border border-graphite-200 bg-stonebg peer-checked:bg-oak-50 peer-checked:border-oak-600 peer-checked:ring-1 peer-checked:ring-oak-600 transition">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-bold text-graphite-900">Standard</span>
+                      <span class="px-2 py-0.5 rounded bg-white border border-graphite-200 text-[10px] font-bold text-graphite-700">Incluído</span>
+                    </div>
+                    <p class="text-[11px] text-graphite-600 mt-1 leading-snug">Ferragens standard de qualidade.</p>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer block">
+                  <input type="radio" name="itemHardware" value="softclose" class="sr-only peer" onchange="updateLivePreview()">
+                  <div class="h-full p-3.5 rounded-xl border border-graphite-200 bg-stonebg peer-checked:bg-oak-50 peer-checked:border-oak-600 peer-checked:ring-1 peer-checked:ring-oak-600 transition">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-bold text-graphite-900">Soft-Close Hettich / Grass</span>
+                      <span class="px-2 py-0.5 rounded bg-oak-100 text-[10px] font-bold text-oak-700">+8%</span>
+                    </div>
+                    <p class="text-[11px] text-graphite-600 mt-1 leading-snug">Amortecimento suave em portas e gavetas.</p>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer block">
+                  <input type="radio" name="itemHardware" value="premium" class="sr-only peer" onchange="updateLivePreview()">
+                  <div class="h-full p-3.5 rounded-xl border border-graphite-200 bg-stonebg peer-checked:bg-oak-50 peer-checked:border-oak-600 peer-checked:ring-1 peer-checked:ring-oak-600 transition">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-bold text-graphite-900">Premium Blum Legrabox + LED</span>
+                      <span class="px-2 py-0.5 rounded bg-oak-100 text-[10px] font-bold text-oak-700">+18%</span>
+                    </div>
+                    <p class="text-[11px] text-graphite-600 mt-1 leading-snug">Corrediças ocultas Blum e iluminação LED integrada.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Observações específicas do item -->
+            <div>
+              <label for="itemDesc" class="block text-xs font-semibold text-graphite-700 mb-1.5">Notas adicionais para este móvel (opcional)</label>
+              <input type="text" id="itemDesc" placeholder="Ex.: Puxador gola oculto, espaço para frigorífico combinado, divisórias extra..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm focus:outline-none focus:border-oak-600 transition">
+            </div>
+
+            <!-- Cartão de Pré-Visualização Imediata do Item Atual -->
+            <div id="livePreviewCard" class="bg-oak-50/80 border border-oak-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-oak-700">Pré-visualização do Móvel Selecionado</span>
+                <span id="previewMeasureBadge" class="px-2.5 py-0.5 rounded-full bg-white border border-oak-500/30 text-xs font-bold text-graphite-900">7,20 m²</span>
+              </div>
+
+              <div id="previewDetailsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-graphite-700 pt-1">
+                <div>
+                  <span class="block text-graphite-500">Material / Acabamento:</span>
+                  <strong id="previewMaterialName" class="text-graphite-900">Cozinha Melamina Branca</strong>
+                </div>
+                <div id="previewBasePriceWrapper" class="hidden">
+                  <span class="block text-graphite-500">Tarifa Base (Equipa):</span>
+                  <strong id="previewBasePrice" class="text-graphite-900">500,00 € / m²</strong>
+                </div>
+                <div>
+                  <span class="block text-graphite-500">Nível de Ferragens:</span>
+                  <strong id="previewHardwareAdd" class="text-graphite-900">Standard</strong>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-oak-500/25 flex items-baseline justify-between gap-3">
+                <span class="text-xs sm:text-sm font-semibold text-graphite-700">Subtotal Estimado deste Item:</span>
+                <div id="previewSubtotalValue" class="font-display text-2xl font-extrabold text-oak-700">3.600,00 €</div>
+              </div>
+
+              <!-- Botão Principal de Destaque em Largura Total -->
+              <button type="submit" id="submitItemBtn"
+                class="w-full py-4 px-6 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white font-display font-bold text-sm sm:text-base tracking-wide transition flex items-center justify-center gap-2.5 shadow-md cursor-pointer">
+                <i class="fa-solid fa-plus text-base text-oak-500"></i>
+                <span>+ Adicionar Novo Item ao Orçamento</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Banner de Feedback Imediato após Adicionar -->
+        <div id="addedFeedbackBanner" class="hidden bg-sage-50 border border-sage-600/40 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-xl bg-sage-700 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <p id="addedFeedbackTitle" class="text-xs sm:text-sm font-bold text-graphite-900">Móvel adicionado ao orçamento! Escolha abaixo o próximo item se desejar.</p>
+              <p class="text-xs text-graphite-600">O seletor acima foi limpo para <strong>"Escolha aqui o seu novo móvel..."</strong> — selecione outro item (ex.: roupeiro ou painel de TV) e clique novamente no botão escuro para somar.</p>
+            </div>
+          </div>
+          <button onclick="document.getElementById('addedFeedbackBanner').classList.add('hidden')" class="text-graphite-400 hover:text-graphite-700 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Passo 2: Lista de Itens Adicionados -->
+        <section id="itemsListSection" class="bg-white border-2 border-graphite-200 rounded-2xl shadow-sm overflow-hidden transition-all">
+          <div class="p-5 border-b border-graphite-200 flex flex-wrap items-center justify-between gap-3 bg-stonebg/60">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-oak-600">Passo 2</span>
+                <span id="itemsCountBadge" class="px-2.5 py-0.5 rounded-full bg-graphite-900 text-white text-xs font-bold">
+                  0 itens
+                </span>
+              </div>
+              <h2 id="itemsListHeading" class="font-display text-lg font-bold text-graphite-900 mt-0.5">Itens Adicionados a Este Orçamento (0)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="clearAllItems()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 text-xs font-medium transition">
+                <i class="fa-solid fa-trash-can mr-1"></i> Limpar Lista
+              </button>
+            </div>
+          </div>
+
+          <div id="itemsTableWrapper" class="overflow-x-auto hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-stonebg text-graphite-500 text-xs uppercase tracking-wider border-b border-graphite-200">
+                  <th class="py-3 px-4">Mobiliário &amp; Ferragens</th>
+                  <th class="py-3 px-3 text-center">Medidas / Qtd.</th>
+                  <th class="team-col hidden py-3 px-3 text-right text-rose-700">Custo Est.</th>
+                  <th class="py-3 px-3 text-right">Subtotal</th>
+                  <th class="team-col hidden py-3 px-3 text-right text-sage-700">Lucro / Margem</th>
+                  <th class="py-3 px-4 text-center">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody" class="divide-y divide-graphite-200 text-sm">
+                <!-- Linhas geradas dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Estado Vazio -->
+          <div id="emptyState" class="py-10 px-5 text-center bg-white">
+            <div class="w-12 h-12 rounded-2xl bg-oak-50 text-oak-700 flex items-center justify-center mx-auto mb-3 text-lg border border-oak-500/30">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <p class="text-graphite-900 font-bold text-sm">Nenhum móvel fixado na lista ainda (0 itens).</p>
+            <p class="text-xs text-graphite-600 mt-1 max-w-md mx-auto leading-relaxed">
+              Ajuste o móvel pré-selecionado acima e clique no botão escuro <strong>"+ Adicionar Novo Item ao Orçamento"</strong> para o fixar na lista. Depois pode selecionar e somar quantos móveis quiser.
+            </p>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA DIREITA (4 cols): Resumo Financeiro Cliente + Envio WhatsApp / PDF -->
+      <div class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+
+        <!-- Cartão de Resumo do Orçamento -->
+        <section class="bg-white border border-graphite-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-oak-600">Passo 3</span>
+              <h2 class="font-display text-lg font-bold text-graphite-900">Resumo do Orçamento</h2>
+            </div>
+            <span id="summaryPreviewTag" class="px-2.5 py-1 rounded-lg bg-oak-50 border border-oak-500/30 text-[11px] font-semibold text-oak-700">
+              Item Atual
+            </span>
+          </div>
+
+          <!-- Totais -->
+          <div class="bg-stonebg rounded-xl p-4 border border-graphite-200 space-y-2.5">
+            <div class="flex justify-between text-xs text-graphite-600">
+              <span>Móveis considerados:</span>
+              <span id="summaryItemCount" class="font-semibold text-graphite-900">1 item (pré-visualização)</span>
+            </div>
+            <div class="flex justify-between text-xs text-graphite-600">
+              <span>Área total em m²:</span>
+              <span id="summaryAreaTotal" class="font-semibold text-graphite-900">7,20 m²</span>
+            </div>
+            <div class="pt-2.5 border-t border-graphite-200 flex items-baseline justify-between">
+              <span class="text-sm font-bold text-graphite-900">Total Estimado:</span>
+              <span id="summaryGrandTotal" class="font-display text-2xl font-extrabold text-oak-700">3.600,00 €</span>
+            </div>
+            <p class="text-[11px] text-graphite-500 text-right">Valores orientativos (IVA à taxa legal aplicável)</p>
+          </div>
+
+          <!-- Aviso Obrigatório de Estimativa e Visita Técnica -->
+          <div class="bg-oak-50 border border-oak-500/35 rounded-xl p-3.5 text-xs text-graphite-700 leading-relaxed flex gap-2.5">
+            <i class="fa-solid fa-circle-info text-oak-600 mt-0.5 shrink-0"></i>
+            <p>
+              <strong>Nota Importante:</strong> Os valores apresentados constituem uma estimativa orientativa preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito a <strong>visita técnica ao local, levantamento rigoroso de medidas, verificação das condições de instalação e validação final das especificações técnicas pelo cliente</strong>.
+            </p>
+          </div>
+
+          <!-- Dados do Cliente -->
+          <div class="space-y-3 pt-2 border-t border-graphite-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-graphite-700">Identificação para Proposta</h3>
+              <span class="text-[10px] font-semibold text-oak-700 bg-oak-50 px-2 py-0.5 rounded border border-oak-500/30">* Obrigatório p/ PDF</span>
+            </div>
+
+            <div>
+              <label for="clientName" class="block text-xs font-medium text-graphite-600 mb-1">Nome do Cliente <span class="text-rose-600 font-bold">*</span></label>
+              <input type="text" id="clientName" placeholder="Ex.: Ana Martins" oninput="saveState()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm focus:outline-none focus:border-oak-600 transition">
+            </div>
+
+            <div>
+              <label for="leadPhone" class="block text-xs font-medium text-graphite-600 mb-1">Telemóvel / WhatsApp <span class="text-rose-600 font-bold">*</span></label>
+              <input type="tel" id="leadPhone" placeholder="Ex.: 912 345 678" oninput="saveState()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm focus:outline-none focus:border-oak-600 transition">
+            </div>
+
+            <!-- Campo exclusivo do Modo Equipa VOSTY para envio direto ao cliente -->
+            <div id="teamClientPhoneBox" class="hidden bg-oak-50/80 border border-oak-500/40 rounded-xl p-3 space-y-1.5">
+              <label for="clientPhone" class="block text-xs font-bold text-oak-700">
+                <i class="fa-solid fa-user-tie mr-1"></i> Enviar Direto ao WhatsApp do Cliente (Equipa)
+              </label>
+              <input type="tel" id="clientPhone" placeholder="Ex.: 912 345 678 (vazio = usa o telemóvel acima ou VOSTY)" oninput="saveState()"
+                class="w-full px-3 py-2 rounded-lg bg-white border border-oak-500/40 text-graphite-900 text-sm focus:outline-none focus:border-oak-600">
+              <p class="text-[11px] text-graphite-600 leading-snug">
+                No Modo Equipa, ao clicar em WhatsApp enviamos a proposta diretamente para o cliente (usando este campo ou o telemóvel acima).
+              </p>
+            </div>
+
+            <div>
+              <label for="projectRef" class="block text-xs font-medium text-graphite-600 mb-1">Localidade / Obra</label>
+              <input type="text" id="projectRef" placeholder="Ex.: Lisboa / Sintra / Cascais" oninput="saveState()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm focus:outline-none focus:border-oak-600">
+            </div>
+
+            <div>
+              <label for="clientNotes" class="block text-xs font-medium text-graphite-600 mb-1">Observações Gerais (opcional)</label>
+              <textarea id="clientNotes" rows="2" placeholder="Prazo pretendido, tipo de imóvel ou outras notas..." oninput="saveState()"
+                class="w-full px-3.5 py-2 rounded-xl bg-stonebg border border-graphite-200 text-graphite-900 text-sm focus:outline-none focus:border-oak-600"></textarea>
+            </div>
+          </div>
+
+          <!-- Botões de Ação Final -->
+          <div class="space-y-2.5 pt-1">
+            <button id="btnSendWhatsAppMain" onclick="sendToWhatsAppWithPDF()"
+              class="w-full py-3.5 px-4 rounded-xl bg-sage-700 hover:bg-sage-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Enviar pelo WhatsApp (923 189 914)</span>
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="downloadDirectPDF()"
+                class="w-full py-2.5 px-3.5 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download text-oak-500"></i>
+                <span>Descarregar PDF</span>
+              </button>
+
+              <button onclick="openProposalModal()"
+                class="w-full py-2.5 px-3.5 rounded-xl bg-stonebg hover:bg-graphite-100 text-graphite-800 border border-graphite-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-eye text-oak-600"></i>
+                <span>Pré-ver Proposta</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Aviso de Instrução após Download do PDF para WhatsApp -->
+          <div id="waPdfGuideBox" class="hidden bg-sage-50 border border-sage-600/40 rounded-xl p-3.5 text-xs text-graphite-800 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-bold text-sage-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>PDF da proposta descarregado!</span>
+              </p>
+              <button onclick="document.getElementById('waPdfGuideBox').classList.add('hidden')" class="text-graphite-400 hover:text-graphite-700">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <p class="leading-relaxed">
+              Na janela do WhatsApp que abriu, clique no ícone de anexo (<strong>+</strong> ou clipe) e selecione o ficheiro <strong>Proposta-Estimativa-VOSTY-Marcenaria.pdf</strong> transferido.
+            </p>
+            <button id="btnNativeSharePdf" onclick="sharePdfNative()" class="hidden mt-1 w-full py-2 px-3 rounded-lg bg-sage-700 hover:bg-sage-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>Partilhar Ficheiro PDF Diretamente</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- RODAPÉ COM ACESSO DISCRETO DA EQUIPA VOSTY                            -->
+  <!-- ===================================================================== -->
+  <footer class="no-print border-t border-graphite-200 bg-white py-5 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-graphite-500">
+      <div>
+        <strong class="text-graphite-800">VOSTY Design | Marcenaria</strong> &bull; Mobiliário &amp; Carpintaria por Medida &bull; vostydesign.com &bull; Tel. 923 189 914
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="hover:text-oak-600 transition">
+          <i class="fa-brands fa-instagram mr-1"></i>Instagram
+        </a>
+        <button id="footerTeamToggleBtn" onclick="openTeamPinModal()" class="text-graphite-500 hover:text-graphite-900 transition flex items-center gap-1.5 font-medium">
+          <i class="fa-solid fa-lock text-[10px]"></i>
+          <span>Acesso Equipa VOSTY</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: AUTENTICAÇÃO PIN EQUIPA VOSTY                                -->
+  <!-- ===================================================================== -->
+  <div id="pinModal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-graphite-200 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-bold text-graphite-900 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-oak-600"></i> Acesso Equipa VOSTY
+        </h3>
+        <button onclick="closePinModal()" class="text-graphite-400 hover:text-graphite-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-graphite-600">
+        Introduza o código PIN interno para desbloquear custos diretos, lucro bruto, margens, cenários de produção e edição da tabela base.
+      </p>
+      <form onsubmit="verifyTeamPin(event)" class="space-y-3">
+        <input type="password" id="teamPinInput" maxlength="8" placeholder="••••" inputmode="numeric"
+          class="w-full px-4 py-2.5 rounded-xl bg-stonebg border border-graphite-200 text-center text-lg font-bold tracking-widest text-graphite-900 focus:outline-none focus:border-oak-600">
+        <p id="pinErrorMsg" class="hidden text-xs text-rose-600 font-medium text-center">PIN incorreto. Tente novamente.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white text-sm font-semibold transition">
+          Desbloquear Painel Interno
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: TABELA BASE EDITÁVEL DOS 13 ITENS (APENAS EQUIPA)            -->
+  <!-- ===================================================================== -->
+  <div id="catalogModal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-graphite-200 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-graphite-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-graphite-900">Tabela Base dos 13 Itens (Modo Equipa VOSTY)</h3>
+          <p class="text-xs text-graphite-500 mt-0.5">Ajuste o preço de venda (€) e o custo direto (€) de cada item na sessão e recalcule tudo imediatamente.</p>
+        </div>
+        <button onclick="closeCatalogModal()" class="w-9 h-9 rounded-xl bg-graphite-100 hover:bg-graphite-200 text-graphite-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-stonebg text-graphite-500 text-xs uppercase border-b border-graphite-200">
+                <th class="py-3 px-3">Item de Marcenaria</th>
+                <th class="py-3 px-2 text-center">Unid.</th>
+                <th class="py-3 px-3 text-right">Custo Direto (€)</th>
+                <th class="py-3 px-3 text-right">Preço Venda (€)</th>
+                <th class="py-3 px-3 text-right">Lucro Base</th>
+                <th class="py-3 px-3 text-center">Margem</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody" class="divide-y divide-graphite-200">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-graphite-200 bg-stonebg flex flex-wrap items-center justify-between gap-3 rounded-b-2xl">
+        <button onclick="resetCatalogToDefaults()" class="px-4 py-2 rounded-xl bg-white hover:bg-graphite-100 text-graphite-700 text-xs font-semibold border border-graphite-200 transition">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> Repor Valores Originais
+        </button>
+        <button onclick="closeCatalogModal()" class="px-5 py-2 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white text-xs sm:text-sm font-semibold transition">
+          Aplicar e Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PROPOSTA COMERCIAL EDITORIAL LIMPA (EXPORTAR PDF / IMPRIMIR) -->
+  <!-- ===================================================================== -->
+  <div id="proposalModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="print-container bg-white border border-graphite-200 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl">
+      <!-- Barra Superior do Modal (Oculta na impressão) -->
+      <div class="no-print p-4 sm:p-5 border-b border-graphite-200 flex items-center justify-between bg-stonebg rounded-t-2xl">
+        <div>
+          <h3 class="font-display text-base sm:text-lg font-bold text-graphite-900">Proposta Orientativa — VOSTY Design | Marcenaria</h3>
+          <p class="text-xs text-graphite-500">Documento formatado para impressão ou guardar em PDF.</p>
+        </div>
+        <button onclick="closeProposalModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-graphite-200 text-graphite-700 border border-graphite-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Documento Editorial da Proposta -->
+      <div id="proposalDocument" class="p-6 sm:p-10 overflow-y-auto flex-1 bg-white text-graphite-900 space-y-6">
+        <!-- Cabeçalho da Empresa -->
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between border-b-2 border-graphite-900 pb-6 gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-graphite-900 text-white font-display font-bold text-xl flex items-center justify-center shrink-0">
+              VD
+            </div>
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-graphite-900 tracking-tight">VOSTY Design <span class="font-normal text-oak-700">| Marcenaria</span></h2>
+              <p class="text-xs font-semibold uppercase tracking-widest text-oak-700">Mobiliário &amp; Carpintaria por Medida</p>
+              <div class="text-xs text-graphite-500 mt-2 space-y-0.5">
+                <p>vostydesign.com &bull; WhatsApp: 923 189 914</p>
+                <p>Instagram: @vostydesign_remodelações</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sm:text-right text-xs text-graphite-600 bg-stonebg p-3.5 rounded-xl border border-graphite-200 space-y-1">
+            <p class="font-display text-sm font-bold text-graphite-900 uppercase">Estimativa de Orçamento</p>
+            <p><span class="font-semibold">Ref.ª:</span> <span id="propNumber">VD-2026-001</span></p>
+            <p><span class="font-semibold">Data:</span> <span id="propDate">—</span></p>
+            <p><span class="font-semibold">Validade Orientativa:</span> 15 dias</p>
+          </div>
+        </div>
+
+        <!-- Identificação do Cliente -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-stonebg p-4 rounded-xl border border-graphite-200 text-xs">
+          <div>
+            <span class="block text-graphite-500 uppercase text-[10px] font-bold">Cliente</span>
+            <strong id="propClientName" class="text-sm text-graphite-900">—</strong>
+          </div>
+          <div>
+            <span class="block text-graphite-500 uppercase text-[10px] font-bold">Contacto</span>
+            <strong id="propClientPhone" class="text-sm text-graphite-900">—</strong>
+          </div>
+          <div>
+            <span class="block text-graphite-500 uppercase text-[10px] font-bold">Localidade / Obra</span>
+            <strong id="propProjectRef" class="text-sm text-graphite-900">—</strong>
+          </div>
+          <div>
+            <span class="block text-graphite-500 uppercase text-[10px] font-bold">Observações</span>
+            <strong id="propClientNotes" class="text-xs text-graphite-800 font-medium">—</strong>
+          </div>
+        </div>
+
+        <!-- Tabela Discriminada de Trabalhos -->
+        <div>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-graphite-900 text-white">
+                <th class="py-3 px-3.5 rounded-tl-lg font-semibold">Artigo &amp; Especificação</th>
+                <th class="py-3 px-3 text-center font-semibold">Medidas / Qtd.</th>
+                <th class="py-3 px-3 text-center font-semibold">Ferragens</th>
+                <th class="py-3 px-3.5 text-right rounded-tr-lg font-semibold">Estimativa</th>
+              </tr>
+            </thead>
+            <tbody id="propTableBody" class="divide-y divide-graphite-200 border-b border-graphite-300">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Total e Aviso Obrigatório -->
+        <div class="flex flex-col sm:flex-row justify-between items-start gap-6">
+          <div class="text-xs text-graphite-700 bg-oak-50 border border-oak-500/35 rounded-xl p-4 flex-1 space-y-1.5 leading-relaxed">
+            <p class="font-bold text-graphite-900 uppercase flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-oak-600"></i>
+              <span>Aviso Importante — Visita Técnica</span>
+            </p>
+            <p>
+              <strong>Nota Importante:</strong> Os valores apresentados constituem uma estimativa orientativa preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito a <strong>visita técnica ao local, levantamento rigoroso de medidas, verificação das condições de instalação e validação final das especificações técnicas pelo cliente</strong>.
+            </p>
+          </div>
+
+          <div class="w-full sm:w-64 bg-stonebg border border-graphite-200 rounded-xl p-4 space-y-2 text-xs sm:text-sm shrink-0">
+            <div class="flex justify-between text-graphite-600">
+              <span>Área Total (m²):</span>
+              <span id="propTotalArea" class="font-semibold text-graphite-900">0,00 m²</span>
+            </div>
+            <div class="flex justify-between text-base font-bold text-graphite-900 pt-2.5 border-t border-graphite-300">
+              <span>Total Estimado:</span>
+              <span id="propGrandTotal" class="text-oak-700">0,00 €</span>
+            </div>
+            <p class="text-[11px] text-graphite-500">Acresce IVA à taxa legal aplicável.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Ações do Modal (Oculta na impressão) -->
+      <div class="no-print p-4 border-t border-graphite-200 bg-stonebg flex flex-wrap items-center justify-between gap-3 rounded-b-2xl">
+        <button onclick="sendToWhatsAppWithPDF()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-sage-700 hover:bg-sage-600 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Enviar pelo WhatsApp (923 189 914)</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button onclick="downloadDirectPDF()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-arrow-down text-oak-500"></i>
+            <span>Descarregar Ficheiro PDF</span>
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-graphite-100 text-graphite-700 border border-graphite-200 text-xs font-medium transition flex items-center justify-center gap-1.5" title="Imprimir">
+            <i class="fa-solid fa-print"></i>
+            <span class="hidden sm:inline">Imprimir</span>
+          </button>
+          <button onclick="closeProposalModal()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-graphite-100 text-graphite-700 border border-graphite-200 text-xs font-medium transition">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CONFIRMAÇÃO CUSTOMIZADA                                      -->
+  <!-- ===================================================================== -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-graphite-200 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <h3 id="confirmTitle" class="font-display text-base font-bold text-graphite-900">Confirmar Ação</h3>
+      <p id="confirmMessage" class="text-sm text-graphite-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-graphite-100 hover:bg-graphite-200 text-graphite-700 text-xs font-semibold">
+          Cancelar
+        </button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: REGISTO DE LEADS & NOTIFICAÇÕES POR E-MAIL (EQUIPA VOSTY)    -->
+  <!-- ===================================================================== -->
+  <div id="leadsModal" class="no-print fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-graphite-200 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-graphite-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-graphite-900">Leads Captados &amp; Notificações por E-mail</h3>
+          <p class="text-xs text-graphite-500 mt-0.5">Registo de pedidos gerados e configuração opcional de envio automático por e-mail (Web3Forms).</p>
+        </div>
+        <button onclick="closeLeadsModal()" class="w-9 h-9 rounded-xl bg-graphite-100 hover:bg-graphite-200 text-graphite-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- Configuração Opcional de Receção por E-mail (Web3Forms) -->
+        <div class="bg-oak-50/70 border border-oak-500/40 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-oak-700">
+              <i class="fa-solid fa-envelope-open-text mr-1"></i> Receber Cópia Automática no E-mail da VOSTY (Gratuito)
+            </h4>
+            <a href="https://web3forms.com" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-oak-700 underline">
+              Obter chave gratuita em web3forms.com &rarr;
+            </a>
+          </div>
+          <p class="text-xs text-graphite-600 leading-relaxed">
+            Para receber um e-mail automático sempre que um visitante descarregar um PDF no site <strong>vostydesign.com</strong>, cole abaixo a sua <strong>Access Key</strong> gratuita do Web3Forms:
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="web3formsKeyInput" placeholder="Cole aqui a Access Key (ex.: a1b2c3d4-xxxx-xxxx-xxxx-xxxxxxxxxxxx)"
+              class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-oak-500/40 text-graphite-900 text-xs font-mono focus:outline-none focus:border-oak-600">
+            <button onclick="saveWeb3FormsKey()" class="px-4 py-2 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white text-xs font-semibold transition shrink-0">
+              Guardar Chave
+            </button>
+          </div>
+          <p id="webhookStatusText" class="text-[11px] text-graphite-500"></p>
+        </div>
+
+        <!-- Tabela de Leads Registados -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-graphite-700">Simulações e Downloads Registados</h4>
+            <button onclick="exportLeadsCSV()" class="px-3 py-1.5 rounded-lg bg-sage-700 hover:bg-sage-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-graphite-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stonebg text-graphite-500 uppercase border-b border-graphite-200">
+                  <th class="py-2.5 px-3">Data / Hora</th>
+                  <th class="py-2.5 px-3">Cliente &amp; Contacto</th>
+                  <th class="py-2.5 px-3">Localidade</th>
+                  <th class="py-2.5 px-3">Itens</th>
+                  <th class="py-2.5 px-3 text-right">Total Est.</th>
+                  <th class="py-2.5 px-3 text-center">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody" class="divide-y divide-graphite-200">
+                <!-- Preenchido via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-graphite-200 bg-stonebg flex items-center justify-between gap-3 rounded-b-2xl">
+        <button onclick="clearLeadsHistory()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+          Limpar Histórico
+        </button>
+        <button onclick="closeLeadsModal()" class="px-5 py-2 rounded-xl bg-graphite-900 hover:bg-graphite-800 text-white text-xs sm:text-sm font-semibold transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-graphite-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm">
+    <i class="fa-solid fa-circle-check text-oak-500"></i>
+    <span id="toastMessage">Ação concluída!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTES E CATÁLOGO BASE DOS 13 ITENS VOSTY DESIGN | MARCENARIA
+    // =========================================================================
+    const VOSTY_WHATSAPP = '351923189914';
+    const TEAM_PIN = '1234';
+    const STORAGE_KEY = 'vosty_marcenaria_state_v4';
+
+    const DEFAULT_CATALOG = [
+      { id: 'COZ-MEL', name: 'Cozinha Melamina Branca', unit: 'm²', sellBase: 500.00, costBase: 235.00, desc: 'Módulos superiores e inferiores em melamina 19mm branca, rodapé 100mm, transporte e montagem.' },
+      { id: 'COZ-ILHA', name: 'Cozinha Completa com Ilha', unit: 'm²', sellBase: 800.00, costBase: 375.00, desc: 'Colunas técnicas, bancada em parede + ilha central, acabamento premium e instalação.' },
+      { id: 'COZ-TERM', name: 'Cozinha Termolaminado Branco Brilho', unit: 'm²', sellBase: 580.00, costBase: 273.00, desc: 'Frentes em MDF revestido a termolaminado alto brilho branco, interior melamina 19mm e montagem.' },
+      { id: 'COZ-LAC', name: 'Cozinha Lacada Branco Brilho', unit: 'm²', sellBase: 660.00, costBase: 310.00, desc: 'Frentes em MDF hidrófugo 19mm lacado poliuretano alto brilho branco, interior 19mm e montagem.' },
+      { id: 'ROUP-MEL', name: 'Roupeiro / Closet Melamina 19mm Interno Linho Portas Branco', unit: 'm²', sellBase: 550.00, costBase: 248.00, desc: 'Interior em melamina linho 19mm, portas em melamina branca 19mm, prateleiras, varões, maleiro e gavetas.' },
+      { id: 'ROUP-LED', name: 'Roupeiro / Closet Melamina 19mm Interno Linho Portas Branco com LED nas Laterais', unit: 'm²', sellBase: 605.00, costBase: 275.00, desc: 'Interior linho 19mm, portas brancas 19mm, perfis LED verticais nas ilhargas, driver 24V, sensor e montagem.' },
+      { id: 'ROUP-LAC', name: 'Closet / Roupeiro Exterior Lacado Branco', unit: 'm²', sellBase: 660.00, costBase: 310.00, desc: 'Interior em melamina linho 19mm e frentes em MDF hidrófugo lacado mate/acetinado branco.' },
+      { id: 'TV-SALA', name: 'Painel de Televisão / Sala com Gavetas Incluídas', unit: 'm²', sellBase: 580.00, costBase: 273.00, desc: 'Painel de parede em melamina/madeira com passagem oculta de cabos, módulo inferior de gavetões e montagem.' },
+      { id: 'LAV-TEC', name: 'Lavandaria / Móveis Técnicos', unit: 'm²', sellBase: 490.00, costBase: 235.00, desc: 'Colunas vassoureiro, espaço para máquinas e tábua de passar, módulos inferiores e superiores.' },
+      { id: 'PRT-BAT', name: 'Porta Batente Lacada (2000x800mm)', unit: 'un', sellBase: 560.00, costBase: 308.00, desc: 'Folha lacada branca, aro, guarnições, fechadura magnética, dobradiças ocultas e montagem.' },
+      { id: 'PRT-COR', name: 'Porta de Correr Oculta (sem cassete alvenaria)', unit: 'un', sellBase: 600.00, costBase: 330.00, desc: 'Folha lacada, calha superior silenciosa, guarnições e instalação em vão preparado.' },
+      { id: 'PRT-SALA', name: 'Porta Dupla de Sala (Lacada + Vidro)', unit: 'un', sellBase: 1620.00, costBase: 810.00, desc: 'Conjunto de 2 folhas 500x2000mm (uma lacada e outra com vidro temperado), aro e montagem.' },
+      { id: 'WC-MOV', name: 'Móvel de Casa de Banho + Espelho', unit: 'un', sellBase: 1210.00, costBase: 580.00, desc: 'Móvel suspenso hidrófugo lacado/melamina com gavetões e espelho à medida.' }
+    ];
+
+    const HARDWARE_LEVELS = {
+      standard: { short: 'Standard', sellMult: 1.00, costMult: 1.00 },
+      softclose: { short: 'Soft-Close Hettich/Grass (+8%)', sellMult: 1.08, costMult: 1.07 },
+      premium: { short: 'Premium Blum Legrabox + LED (+18%)', sellMult: 1.18, costMult: 1.16 }
+    };
+
+    let appState = {
+      catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+      items: [],
+      execModel: 'standard',
+      b2bDiscount: 12,
+      clientName: '',
+      leadPhone: '',
+      clientPhone: '',
+      projectRef: '',
+      clientNotes: '',
+      leads: [],
+      web3formsKey: '3e2a526f-cb2f-4d3d-ad8a-3fc165db8c9d'
+    };
+
+    let isTeamMode = false;
+
+    // =========================================================================
+    // 2. PERSISTÊNCIA E INICIALIZAÇÃO
+    // =========================================================================
+    function formatEUR(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function formatNum(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function saveState() {
+      try {
+        appState.execModel = document.getElementById('execModel').value || 'standard';
+        appState.b2bDiscount = parseFloat(document.getElementById('b2bDiscount').value) || 12;
+        appState.clientName = document.getElementById('clientName').value || '';
+        appState.leadPhone = document.getElementById('leadPhone').value || '';
+        appState.clientPhone = document.getElementById('clientPhone').value || '';
+        appState.projectRef = document.getElementById('projectRef').value || '';
+        appState.clientNotes = document.getElementById('clientNotes').value || '';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
+          appState.catalog = parsed.catalog;
+        }
+        if (parsed && Array.isArray(parsed.items)) {
+          appState.items = parsed.items;
+        }
+        if (parsed && Array.isArray(parsed.leads)) {
+          appState.leads = parsed.leads;
+        }
+        if (parsed.web3formsKey) appState.web3formsKey = parsed.web3formsKey;
+        if (parsed.execModel) appState.execModel = parsed.execModel;
+        if (typeof parsed.b2bDiscount === 'number') appState.b2bDiscount = parsed.b2bDiscount;
+        if (parsed.clientName) appState.clientName = parsed.clientName;
+        if (parsed.leadPhone) appState.leadPhone = parsed.leadPhone;
+        if (parsed.clientPhone) appState.clientPhone = parsed.clientPhone;
+        if (parsed.projectRef) appState.projectRef = parsed.projectRef;
+        if (parsed.clientNotes) appState.clientNotes = parsed.clientNotes;
+      } catch (_) {}
+    }
+
+    function initApp() {
+      loadState();
+      document.getElementById('execModel').value = appState.execModel;
+      document.getElementById('b2bDiscount').value = appState.b2bDiscount;
+      document.getElementById('clientName').value = appState.clientName;
+      document.getElementById('leadPhone').value = appState.leadPhone;
+      document.getElementById('clientPhone').value = appState.clientPhone;
+      document.getElementById('projectRef').value = appState.projectRef;
+      document.getElementById('clientNotes').value = appState.clientNotes;
+      updateLeadsCountBadge();
+
+      populateTypeSelector(DEFAULT_CATALOG[0].id);
+      onItemTypeChange();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE CÁLCULO & MÉTRICAS
+    // =========================================================================
+    function getCatalogItem(typeId) {
+      return appState.catalog.find(c => c.id === typeId) || appState.catalog[0];
+    }
+
+    function getCostMultiplierByScenario() {
+      if (appState.execModel === 'efficient') return 0.90;
+      if (appState.execModel === 'b2b') {
+        const disc = Math.min(Math.max(Number(appState.b2bDiscount) || 0, 0), 70);
+        return 1 - (disc / 100);
+      }
+      return 1.00;
+    }
+
+    function calculateLineMetrics(item) {
+      const cat = getCatalogItem(item.typeId);
+      const hw = HARDWARE_LEVELS[item.hardware] || HARDWARE_LEVELS.standard;
+      const isArea = cat.unit === 'm²';
+
+      let totalUnits = 1;
+      if (isArea) {
+        if (typeof item.areaM2 === 'number' && item.areaM2 > 0) {
+          totalUnits = item.areaM2;
+        } else {
+          totalUnits = Math.max(0.01, (Number(item.width) || 0) * (Number(item.height) || 0));
+        }
+      } else {
+        totalUnits = Math.max(1, Math.round(Number(item.qty) || 1));
+      }
+
+      const sellUnit = cat.sellBase * hw.sellMult;
+      const costUnit = cat.costBase * hw.costMult * getCostMultiplierByScenario();
+
+      const sellTotal = sellUnit * totalUnits;
+      const costTotal = costUnit * totalUnits;
+      const profitTotal = sellTotal - costTotal;
+      const marginPct = sellTotal > 0 ? (profitTotal / sellTotal) * 100 : 0;
+
+      return {
+        cat,
+        hw,
+        isArea,
+        totalUnits,
+        sellUnit,
+        costUnit,
+        sellTotal,
+        costTotal,
+        profitTotal,
+        marginPct
+      };
+    }
+
+    // =========================================================================
+    // 4. SELETOR DE MÓVEIS & PRÉ-VISUALIZAÇÃO EM TEMPO REAL
+    // =========================================================================
+    function populateTypeSelector(selectedValue = '') {
+      const select = document.getElementById('itemType');
+      if (!select) return;
+      const currentVal = selectedValue !== undefined ? selectedValue : select.value;
+
+      const placeholderOpt = `<option value="">Escolha aqui o seu novo móvel...</option>`;
+      const optionsHtml = appState.catalog.map(c => {
+        const label = isTeamMode
+          ? `${c.name} (${formatEUR(c.sellBase)}/${c.unit})`
+          : c.name;
+        return `<option value="${c.id}">${label}</option>`;
+      }).join('');
+
+      select.innerHTML = placeholderOpt + optionsHtml;
+      select.value = currentVal || '';
+    }
+
+    function onItemTypeChange() {
+      const typeId = document.getElementById('itemType').value;
+      const widthWrap = document.getElementById('widthFieldWrapper');
+      const heightWrap = document.getElementById('heightFieldWrapper');
+      const areaWrap = document.getElementById('areaFieldWrapper');
+      const qtyWrap = document.getElementById('qtyFieldWrapper');
+      const areaHelper = document.getElementById('areaHelperHint');
+      const specText = document.getElementById('selectedTypeSpecText');
+
+      if (!typeId) {
+        widthWrap.classList.remove('hidden');
+        heightWrap.classList.remove('hidden');
+        areaWrap.classList.remove('hidden');
+        qtyWrap.classList.add('hidden');
+        if (areaHelper) areaHelper.classList.remove('hidden');
+        if (specText) specText.textContent = 'Selecione uma categoria acima para visualizar as especificações e calcular a estimativa.';
+        updateLivePreview();
+        return;
+      }
+
+      const cat = getCatalogItem(typeId);
+      if (specText) specText.textContent = cat.desc;
+
+      if (cat.unit === 'm²') {
+        widthWrap.classList.remove('hidden');
+        heightWrap.classList.remove('hidden');
+        areaWrap.classList.remove('hidden');
+        qtyWrap.classList.add('hidden');
+        if (areaHelper) areaHelper.classList.remove('hidden');
+        const w = parseFloat(document.getElementById('itemWidth').value);
+        const h = parseFloat(document.getElementById('itemHeight').value);
+        const a = parseFloat(document.getElementById('itemAreaM2').value);
+        if ((!w || w <= 0) && (!h || h <= 0) && (!a || a <= 0)) {
+          document.getElementById('itemWidth').value = '3.00';
+          document.getElementById('itemHeight').value = '2.40';
+          document.getElementById('itemAreaM2').value = '7.20';
+        }
+      } else {
+        widthWrap.classList.add('hidden');
+        heightWrap.classList.add('hidden');
+        areaWrap.classList.add('hidden');
+        qtyWrap.classList.remove('hidden');
+        if (areaHelper) areaHelper.classList.add('hidden');
+        const q = parseInt(document.getElementById('itemQty').value, 10);
+        if (!q || q < 1) document.getElementById('itemQty').value = '1';
+      }
+
+      updateLivePreview();
+    }
+
+    function onDimensionsInput() {
+      const w = parseFloat(document.getElementById('itemWidth').value) || 0;
+      const h = parseFloat(document.getElementById('itemHeight').value) || 0;
+      const areaEl = document.getElementById('itemAreaM2');
+      if (w > 0 && h > 0) {
+        areaEl.value = (w * h).toFixed(2);
+      } else {
+        areaEl.value = '';
+      }
+      updateLivePreview();
+    }
+
+    function onDirectAreaInput() {
+      const a = parseFloat(document.getElementById('itemAreaM2').value) || 0;
+      if (a > 0) {
+        document.getElementById('itemWidth').value = '';
+        document.getElementById('itemHeight').value = '';
+      }
+      updateLivePreview();
+    }
+
+    function getCurrentDraftItem() {
+      const typeId = document.getElementById('itemType').value;
+      if (!typeId) return null;
+      const cat = getCatalogItem(typeId);
+      const hwRadio = document.querySelector('input[name="itemHardware"]:checked');
+      const hardware = hwRadio ? hwRadio.value : 'standard';
+      const desc = (document.getElementById('itemDesc').value || '').trim();
+
+      if (cat.unit === 'm²') {
+        const w = parseFloat(document.getElementById('itemWidth').value) || 0;
+        const h = parseFloat(document.getElementById('itemHeight').value) || 0;
+        const directArea = parseFloat(document.getElementById('itemAreaM2').value) || 0;
+        const areaM2 = directArea > 0 ? directArea : (w > 0 && h > 0 ? Number((w * h).toFixed(2)) : 0);
+        if (areaM2 <= 0) return null;
+        return { typeId, width: w, height: h, areaM2, qty: 1, hardware, desc };
+      } else {
+        const qty = Math.max(1, parseInt(document.getElementById('itemQty').value, 10) || 1);
+        return { typeId, width: 0, height: 0, areaM2: 0, qty, hardware, desc };
+      }
+    }
+
+    function updateLivePreview() {
+      const draft = getCurrentDraftItem();
+      const badge = document.getElementById('previewMeasureBadge');
+      const matName = document.getElementById('previewMaterialName');
+      const baseWrap = document.getElementById('previewBasePriceWrapper');
+      const basePrice = document.getElementById('previewBasePrice');
+      const hwAdd = document.getElementById('previewHardwareAdd');
+      const subVal = document.getElementById('previewSubtotalValue');
+      const submitBtn = document.getElementById('submitItemBtn');
+
+      if (!draft) {
+        badge.textContent = '—';
+        matName.textContent = 'Nenhum móvel selecionado';
+        baseWrap.classList.add('hidden');
+        hwAdd.textContent = 'Standard';
+        subVal.textContent = '0,00 €';
+        submitBtn.innerHTML = `<i class="fa-solid fa-arrow-up text-base text-oak-500"></i><span>Selecione um móvel acima para adicionar</span>`;
+        if (appState.items.length === 0) {
+          renderSummaryPanel();
+        }
+        return;
+      }
+
+      const m = calculateLineMetrics(draft);
+      badge.textContent = m.isArea ? `${formatNum(m.totalUnits)} m²` : `${draft.qty} un.`;
+      matName.textContent = m.cat.name;
+      hwAdd.textContent = m.hw.short;
+      subVal.textContent = formatEUR(m.sellTotal);
+
+      if (isTeamMode) {
+        baseWrap.classList.remove('hidden');
+        basePrice.textContent = `${formatEUR(m.cat.sellBase)} / ${m.cat.unit}`;
+      } else {
+        baseWrap.classList.add('hidden');
+      }
+
+      submitBtn.innerHTML = `<i class="fa-solid fa-plus text-base text-oak-500"></i><span>+ Adicionar Novo Item ao Orçamento (${formatEUR(m.sellTotal)})</span>`;
+
+      if (appState.items.length === 0) {
+        renderSummaryPanel();
+      }
+    }
+
+    // =========================================================================
+    // 5. ADICIONAR, DUPLICAR, EDITAR E REMOVER ITENS DO ORÇAMENTO
+    // =========================================================================
+    function handleAddItem(event) {
+      event.preventDefault();
+      const draft = getCurrentDraftItem();
+      if (!draft) {
+        showToast('Selecione primeiro um móvel e indique as medidas ou quantidade.');
+        document.getElementById('itemType').focus();
+        return;
+      }
+
+      const newItem = {
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        ...draft
+      };
+      appState.items.push(newItem);
+      saveState();
+
+      // Limpa o formulário para permitir escolher o próximo móvel com clareza
+      const selectEl = document.getElementById('itemType');
+      selectEl.value = '';
+      document.getElementById('itemWidth').value = '';
+      document.getElementById('itemHeight').value = '';
+      document.getElementById('itemAreaM2').value = '';
+      document.getElementById('itemQty').value = '1';
+      document.getElementById('itemDesc').value = '';
+      const stdRadio = document.querySelector('input[name="itemHardware"][value="standard"]');
+      if (stdRadio) stdRadio.checked = true;
+
+      onItemTypeChange();
+      renderAll();
+
+      const banner = document.getElementById('addedFeedbackBanner');
+      const titleEl = document.getElementById('addedFeedbackTitle');
+      const cat = getCatalogItem(newItem.typeId);
+      if (titleEl) {
+        titleEl.textContent = `"${cat.name}" adicionado ao orçamento! Total de ${appState.items.length} ${appState.items.length === 1 ? 'item' : 'itens'}.`;
+      }
+      if (banner) {
+        banner.classList.remove('hidden');
+      }
+      showToast('Móvel adicionado ao orçamento!');
+    }
+
+    function duplicateItem(itemId) {
+      const idx = appState.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const clone = {
+        ...appState.items[idx],
+        id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)
+      };
+      appState.items.splice(idx + 1, 0, clone);
+      saveState();
+      renderAll();
+      showToast('Item duplicado no orçamento.');
+    }
+
+    function editItem(itemId) {
+      const idx = appState.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const item = appState.items[idx];
+      appState.items.splice(idx, 1);
+      saveState();
+
+      document.getElementById('itemType').value = item.typeId;
+      onItemTypeChange();
+
+      const cat = getCatalogItem(item.typeId);
+      if (cat.unit === 'm²') {
+        document.getElementById('itemWidth').value = item.width > 0 ? item.width.toFixed(2) : '';
+        document.getElementById('itemHeight').value = item.height > 0 ? item.height.toFixed(2) : '';
+        document.getElementById('itemAreaM2').value = item.areaM2 > 0 ? item.areaM2.toFixed(2) : '';
+      } else {
+        document.getElementById('itemQty').value = String(item.qty || 1);
+      }
+
+      const hwRadio = document.querySelector(`input[name="itemHardware"][value="${item.hardware || 'standard'}"]`);
+      if (hwRadio) hwRadio.checked = true;
+      document.getElementById('itemDesc').value = item.desc || '';
+
+      updateLivePreview();
+      renderAll();
+      document.getElementById('addItemForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Item carregado no formulário para edição.');
+    }
+
+    function removeItem(itemId) {
+      appState.items = appState.items.filter(i => i.id !== itemId);
+      saveState();
+      renderAll();
+      showToast('Item removido do orçamento.');
+    }
+
+    function clearAllItems() {
+      if (appState.items.length === 0) {
+        showToast('A lista já está vazia.');
+        return;
+      }
+      openConfirmModal(
+        'Limpar Lista de Móveis',
+        'Tem a certeza de que pretende remover todos os itens adicionados a este orçamento?',
+        () => {
+          appState.items = [];
+          saveState();
+          renderAll();
+          document.getElementById('addedFeedbackBanner').classList.add('hidden');
+          showToast('Lista limpa com sucesso.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 6. RENDERIZAÇÃO DA LISTA, RESUMO E KPIs INTERNOS
+    // =========================================================================
+    function renderSummaryPanel() {
+      const activeItems = getItemsForExport();
+      const isDraftOnly = appState.items.length === 0 && activeItems.length > 0;
+
+      let totalSell = 0;
+      let totalCost = 0;
+      let totalArea = 0;
+
+      activeItems.forEach(item => {
+        const m = calculateLineMetrics(item);
+        totalSell += m.sellTotal;
+        totalCost += m.costTotal;
+        if (m.isArea) totalArea += m.totalUnits;
+      });
+
+      const countTag = document.getElementById('summaryPreviewTag');
+      const countText = document.getElementById('summaryItemCount');
+      const areaText = document.getElementById('summaryAreaTotal');
+      const grandTotal = document.getElementById('summaryGrandTotal');
+
+      if (activeItems.length === 0) {
+        countTag.textContent = 'Aguardar Seleção';
+        countText.textContent = '0 itens';
+        areaText.textContent = '0,00 m²';
+        grandTotal.textContent = '0,00 €';
+      } else if (isDraftOnly) {
+        countTag.textContent = 'Item Atual';
+        countText.textContent = '1 item (pré-visualização)';
+        areaText.textContent = `${formatNum(totalArea)} m²`;
+        grandTotal.textContent = formatEUR(totalSell);
+      } else {
+        countTag.textContent = 'Lista Confirmada';
+        countText.textContent = `${activeItems.length} ${activeItems.length === 1 ? 'item adicionado' : 'itens adicionados'}`;
+        areaText.textContent = `${formatNum(totalArea)} m²`;
+        grandTotal.textContent = formatEUR(totalSell);
+      }
+
+      // Atualiza também os KPIs internos da Equipa VOSTY
+      const totalProfit = totalSell - totalCost;
+      const marginPct = totalSell > 0 ? (totalProfit / totalSell) * 100 : 0;
+      const costPct = totalSell > 0 ? (totalCost / totalSell) * 100 : 0;
+      const sellPerM2 = totalArea > 0 ? totalSell / totalArea : 0;
+      const profitPerM2 = totalArea > 0 ? totalProfit / totalArea : 0;
+
+      document.getElementById('teamKpiSell').textContent = formatEUR(totalSell);
+      document.getElementById('teamKpiSellM2').textContent = `Média móveis: ${formatEUR(sellPerM2)} / m²`;
+      document.getElementById('teamKpiCost').textContent = formatEUR(totalCost);
+      document.getElementById('teamKpiCostPct').textContent = `${costPct.toFixed(1).replace('.', ',')}% do preço de venda`;
+      document.getElementById('teamKpiProfit').textContent = formatEUR(totalProfit);
+      document.getElementById('teamKpiProfitM2').textContent = `Lucro médio: ${formatEUR(profitPerM2)} / m²`;
+      document.getElementById('teamKpiMargin').textContent = `${marginPct.toFixed(1).replace('.', ',')}%`;
+      document.getElementById('teamKpiArea').textContent = `Área total móveis: ${formatNum(totalArea)} m²`;
+    }
+
+    function renderAll() {
+      const count = appState.items.length;
+      document.getElementById('itemsCountBadge').textContent = `${count} ${count === 1 ? 'item' : 'itens'}`;
+      document.getElementById('itemsListHeading').textContent = `Itens Adicionados a Este Orçamento (${count})`;
+
+      const tableWrapper = document.getElementById('itemsTableWrapper');
+      const emptyState = document.getElementById('emptyState');
+      const tbody = document.getElementById('itemsTableBody');
+
+      if (count === 0) {
+        tableWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        tbody.innerHTML = '';
+      } else {
+        tableWrapper.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        tbody.innerHTML = appState.items.map((item, index) => {
+          const m = calculateLineMetrics(item);
+          const dimText = m.isArea
+            ? (item.width > 0 && item.height > 0
+                ? `${formatNum(item.width)}m × ${formatNum(item.height)}m<span class="block text-xs font-bold text-oak-700">${formatNum(m.totalUnits)} m²</span>`
+                : `<span class="text-xs font-bold text-oak-700">${formatNum(m.totalUnits)} m²</span>`)
+            : `<span class="font-bold text-graphite-900">${item.qty} un.</span>`;
+
+          const noteHtml = item.desc ? `<p class="text-xs text-graphite-500 mt-0.5 italic">"${item.desc}"</p>` : '';
+          const teamRateHtml = isTeamMode ? `<span class="ml-1.5 text-[11px] font-semibold text-oak-700">(${formatEUR(m.cat.sellBase)}/${m.cat.unit})</span>` : '';
+
+          return `
+            <tr class="hover:bg-stonebg/80 transition">
+              <td class="py-3.5 px-4">
+                <div class="flex items-start gap-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-graphite-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${index + 1}</span>
+                  <div>
+                    <p class="font-bold text-graphite-900 leading-snug">${m.cat.name}${teamRateHtml}</p>
+                    <p class="text-xs text-graphite-600 mt-0.5">${m.hw.short}</p>
+                    ${noteHtml}
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-3 text-center text-xs text-graphite-700 whitespace-nowrap">${dimText}</td>
+              <td class="team-col ${isTeamMode ? '' : 'hidden'} py-3.5 px-3 text-right text-xs font-semibold text-rose-700 whitespace-nowrap">${formatEUR(m.costTotal)}</td>
+              <td class="py-3.5 px-3 text-right font-display font-bold text-graphite-900 whitespace-nowrap">${formatEUR(m.sellTotal)}</td>
+              <td class="team-col ${isTeamMode ? '' : 'hidden'} py-3.5 px-3 text-right text-xs whitespace-nowrap">
+                <span class="font-bold text-sage-700 block">${formatEUR(m.profitTotal)}</span>
+                <span class="text-[11px] text-sage-700/80">${m.marginPct.toFixed(1).replace('.', ',')}%</span>
+              </td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="duplicateItem('${item.id}')" title="Duplicar item" class="p-2 rounded-lg bg-stonebg hover:bg-graphite-200 text-graphite-700 text-xs transition">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                  <button onclick="editItem('${item.id}')" title="Editar item" class="p-2 rounded-lg bg-oak-50 hover:bg-oak-100 text-oak-700 text-xs transition">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button onclick="removeItem('${item.id}')" title="Remover item" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs transition">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.team-col').forEach(el => {
+        el.classList.toggle('hidden', !isTeamMode);
+      });
+
+      renderSummaryPanel();
+    }
+
+    // =========================================================================
+    // 7. GERAÇÃO DIRETA DE PDF COMERCIAL, CAPTURA DE LEAD & WHATSAPP
+    // =========================================================================
+    let lastGeneratedPdfBlob = null;
+    const PDF_FILENAME = 'Proposta-Estimativa-VOSTY-Marcenaria.pdf';
+
+    function validateLeadIdentity() {
+      if (isTeamMode) return true;
+      const nameEl = document.getElementById('clientName');
+      const phoneEl = document.getElementById('leadPhone');
+      const nameVal = (nameEl.value || '').trim();
+      const phoneDigits = (phoneEl.value || '').replace(/\D/g, '');
+
+      nameEl.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+      phoneEl.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+
+      if (!nameVal) {
+        nameEl.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+        nameEl.focus();
+        showToast('Por favor, preencha o seu Nome antes de gerar a proposta.');
+        return false;
+      }
+      if (phoneDigits.length < 9) {
+        phoneEl.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+        phoneEl.focus();
+        showToast('Por favor, indique um Telemóvel / WhatsApp válido (mín. 9 dígitos).');
+        return false;
+      }
+      return true;
+    }
+
+    async function recordAndNotifyLead(actionSource, exportItems) {
+      const clientName = (document.getElementById('clientName').value || '').trim() || 'Cliente';
+      const leadPhone = (document.getElementById('leadPhone').value || '').trim() || (document.getElementById('clientPhone').value || '').trim() || 'Não indicado';
+      const projectRef = (document.getElementById('projectRef').value || '').trim() || 'A definir';
+      const clientNotes = (document.getElementById('clientNotes').value || '').trim();
+
+      let totalSell = 0;
+      let totalCost = 0;
+      let totalArea = 0;
+      const summaryItems = [];
+      const internalItemBreakdown = [];
+
+      exportItems.forEach(item => {
+        const m = calculateLineMetrics(item);
+        totalSell += m.sellTotal;
+        totalCost += m.costTotal;
+        if (m.isArea) totalArea += m.totalUnits;
+        const dim = m.isArea ? `${formatNum(m.totalUnits)} m²` : `${item.qty} un.`;
+        summaryItems.push(`${m.cat.name} (${dim} | ${m.hw.short}): ${formatEUR(m.sellTotal)}`);
+        internalItemBreakdown.push(
+          `• ${m.cat.name} (${dim} | ${m.hw.short})\n` +
+          `   Venda: ${formatEUR(m.sellTotal)} | Custo Est. (Mat.+M.O.): ${formatEUR(m.costTotal)} | Lucro: ${formatEUR(m.profitTotal)} (${m.marginPct.toFixed(1).replace('.', ',')}%)`
+        );
+      });
+
+      const totalProfit = totalSell - totalCost;
+      const totalMarginPct = totalSell > 0 ? (totalProfit / totalSell) * 100 : 0;
+
+      const leadRecord = {
+        id: 'lead_' + Date.now(),
+        createdAt: new Date().toLocaleString('pt-PT'),
+        actionSource,
+        clientName,
+        leadPhone,
+        projectRef,
+        clientNotes,
+        itemsCount: exportItems.length,
+        itemsSnapshot: JSON.parse(JSON.stringify(exportItems)),
+        itemsSummary: summaryItems.join(' ; '),
+        totalArea,
+        totalSell,
+        totalCost,
+        totalProfit,
+        totalMarginPct
+      };
+
+      appState.leads.unshift(leadRecord);
+      if (appState.leads.length > 200) appState.leads = appState.leads.slice(0, 200);
+      saveState();
+      updateLeadsCountBadge();
+
+      if (appState.web3formsKey && appState.web3formsKey.trim().length > 10) {
+        try {
+          const formData = new FormData();
+          formData.append('access_key', appState.web3formsKey.trim());
+          formData.append('subject', `Novo Orçamento VOSTY Design — ${clientName} | Venda: ${formatEUR(totalSell)} | Lucro: ${formatEUR(totalProfit)}`);
+          formData.append('from_name', 'Simulador VOSTY Design | Marcenaria');
+          formData.append('Cliente', clientName);
+          formData.append('Telemovel_WhatsApp', leadPhone);
+          formData.append('Localidade_Obra', projectRef);
+          formData.append('Acao_Realizada', actionSource);
+          formData.append('Area_Total_m2', `${formatNum(totalArea)} m²`);
+          formData.append('Total_Venda_Cliente_Sem_IVA', formatEUR(totalSell));
+          formData.append('Custo_Direto_Estimado_Mat_MO', formatEUR(totalCost));
+          formData.append('Lucro_Bruto_Estimado', `${formatEUR(totalProfit)} (${totalMarginPct.toFixed(1).replace('.', ',')}%)`);
+          formData.append('Detalhamento_Interno_VOSTY', internalItemBreakdown.join('\n\n'));
+          formData.append('Observacoes_Cliente', clientNotes || 'Sem observações');
+
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (data && data.success) {
+            showToast('Cópia enviada para vostydesign@gmail.com!');
+          }
+        } catch (_) {}
+      }
+    }
+
+    function getItemsForExport() {
+      if (appState.items.length > 0) return appState.items;
+      const draft = getCurrentDraftItem();
+      return draft ? [{ id: 'draft', ...draft }] : [];
+    }
+
+    function populateProposalDocument(exportItems) {
+      document.getElementById('propClientName').textContent = document.getElementById('clientName').value.trim() || 'Cliente';
+      document.getElementById('propClientPhone').textContent = document.getElementById('leadPhone').value.trim() || document.getElementById('clientPhone').value.trim() || '—';
+      document.getElementById('propProjectRef').textContent = document.getElementById('projectRef').value.trim() || 'A definir';
+      document.getElementById('propClientNotes').textContent = document.getElementById('clientNotes').value.trim() || 'Sem observações adicionais';
+
+      const now = new Date();
+      document.getElementById('propDate').textContent = now.toLocaleDateString('pt-PT');
+      const refNum = `VD-${now.getFullYear()}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('propNumber').textContent = refNum;
+
+      let totalSell = 0;
+      let totalArea = 0;
+
+      const rowsHtml = exportItems.map((item, idx) => {
+        const m = calculateLineMetrics(item);
+        totalSell += m.sellTotal;
+        if (m.isArea) totalArea += m.totalUnits;
+
+        const dimText = m.isArea
+          ? (item.width > 0 && item.height > 0
+              ? `${formatNum(item.width)}m × ${formatNum(item.height)}m (${formatNum(m.totalUnits)} m²)`
+              : `${formatNum(m.totalUnits)} m²`)
+          : `${item.qty} un.`;
+
+        const extraNote = item.desc ? `<span class="block text-[11px] text-graphite-600 mt-0.5">Obs.: ${item.desc}</span>` : '';
+
+        return `
+          <tr>
+            <td class="py-3 px-3.5">
+              <strong class="text-graphite-900">${idx + 1}. ${m.cat.name}</strong>
+              <span class="block text-[11px] text-graphite-500 mt-0.5">${m.cat.desc}</span>
+              ${extraNote}
+            </td>
+            <td class="py-3 px-3 text-center text-xs font-medium text-graphite-800 whitespace-nowrap">${dimText}</td>
+            <td class="py-3 px-3 text-center text-xs text-graphite-700">${m.hw.short}</td>
+            <td class="py-3 px-3.5 text-right font-bold text-graphite-900 whitespace-nowrap">${formatEUR(m.sellTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('propTableBody').innerHTML = rowsHtml;
+      document.getElementById('propTotalArea').textContent = `${formatNum(totalArea)} m²`;
+      document.getElementById('propGrandTotal').textContent = formatEUR(totalSell);
+    }
+
+    function openProposalModal() {
+      const exportItems = getItemsForExport();
+      if (exportItems.length === 0) {
+        showToast('Selecione ou adicione pelo menos um móvel para pré-visualizar a proposta.');
+        return;
+      }
+      populateProposalDocument(exportItems);
+      document.getElementById('proposalModal').classList.remove('hidden');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('proposalModal').classList.add('hidden');
+    }
+
+    async function generatePdfBlobAndDownload(exportItems) {
+      populateProposalDocument(exportItems);
+      const modal = document.getElementById('proposalModal');
+      const wasHidden = modal.classList.contains('hidden');
+      if (wasHidden) {
+        modal.classList.remove('hidden');
+      }
+
+      const element = document.getElementById('proposalDocument');
+      try {
+        if (typeof html2pdf !== 'undefined') {
+          const opt = {
+            margin: [10, 10, 10, 10],
+            filename: PDF_FILENAME,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          };
+          const worker = html2pdf().set(opt).from(element);
+          lastGeneratedPdfBlob = await worker.outputPdf('blob');
+          await worker.save();
+          if (wasHidden) modal.classList.add('hidden');
+          return true;
+        }
+      } catch (_) {}
+
+      if (wasHidden) modal.classList.add('hidden');
+      window.print();
+      return false;
+    }
+
+    async function downloadDirectPDF() {
+      const exportItems = getItemsForExport();
+      if (exportItems.length === 0) {
+        showToast('Selecione ou adicione pelo menos um móvel antes de gerar o PDF.');
+        return;
+      }
+      if (!validateLeadIdentity()) return;
+
+      showToast('A gerar o ficheiro PDF da proposta...');
+      recordAndNotifyLead('Download PDF', exportItems);
+      const ok = await generatePdfBlobAndDownload(exportItems);
+      if (ok) {
+        showToast('PDF descarregado: ' + PDF_FILENAME);
+      }
+    }
+
+    async function sharePdfNative() {
+      if (!lastGeneratedPdfBlob || !navigator.share) return;
+      try {
+        const file = new File([lastGeneratedPdfBlob], PDF_FILENAME, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'Proposta Orientativa — VOSTY Design | Marcenaria',
+            text: 'Segue em anexo a proposta estimativa de marcenaria por medida da VOSTY Design.',
+            files: [file]
+          });
+        }
+      } catch (_) {}
+    }
+
+    async function sendToWhatsAppWithPDF() {
+      const exportItems = getItemsForExport();
+      if (exportItems.length === 0) {
+        showToast('Selecione ou adicione pelo menos um móvel antes de enviar.');
+        return;
+      }
+      if (!validateLeadIdentity()) return;
+
+      const btn = document.getElementById('btnSendWhatsAppMain');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>A gerar PDF e abrir WhatsApp...</span>';
+
+      recordAndNotifyLead('Envio WhatsApp + PDF', exportItems);
+      await generatePdfBlobAndDownload(exportItems);
+
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+
+      const guideBox = document.getElementById('waPdfGuideBox');
+      if (guideBox) guideBox.classList.remove('hidden');
+
+      const shareBtn = document.getElementById('btnNativeSharePdf');
+      if (shareBtn && lastGeneratedPdfBlob && navigator.share && navigator.canShare) {
+        try {
+          const testFile = new File([lastGeneratedPdfBlob], PDF_FILENAME, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [testFile] })) {
+            shareBtn.classList.remove('hidden');
+          }
+        } catch (_) {}
+      }
+
+      const clientName = document.getElementById('clientName').value.trim() || 'Cliente via Simulador';
+      const leadPhone = document.getElementById('leadPhone').value.trim() || 'Não indicado';
+      const projectRef = document.getElementById('projectRef').value.trim() || 'A definir';
+      const clientNotes = document.getElementById('clientNotes').value.trim();
+
+      let targetPhone = VOSTY_WHATSAPP;
+      let isSendingToClient = false;
+      if (isTeamMode) {
+        const teamTarget = (document.getElementById('clientPhone').value || document.getElementById('leadPhone').value || '').replace(/\D/g, '');
+        if (teamTarget.length >= 9) {
+          targetPhone = teamTarget.startsWith('351') ? teamTarget : '351' + teamTarget;
+          isSendingToClient = true;
+        }
+      }
+
+      let totalSell = 0;
+      let totalArea = 0;
+      const itemLines = exportItems.map((item, idx) => {
+        const m = calculateLineMetrics(item);
+        totalSell += m.sellTotal;
+        if (m.isArea) totalArea += m.totalUnits;
+        const dim = m.isArea ? `${formatNum(m.totalUnits)} m²` : `${item.qty} un.`;
+        return `*${idx + 1}. ${m.cat.name}*\n   • Medidas/Qtd.: ${dim}\n   • Ferragens: ${m.hw.short}\n   • Estimativa: ${formatEUR(m.sellTotal)}`;
+      }).join('\n\n');
+
+      const introLine = isSendingToClient
+        ? `Olá *${clientName}*! Segue a estimativa de marcenaria por medida da *VOSTY Design | Marcenaria* (com proposta em PDF gerada):\n\n`
+        : `*PEDIDO DE ESTIMATIVA — VOSTY DESIGN | MARCENARIA*\n_(Proposta em PDF gerada pelo simulador para anexo)_\n\n`;
+
+      const notesLine = clientNotes ? `*Observações:* ${clientNotes}\n` : '';
+
+      const message = introLine +
+        `*Cliente:* ${clientName}\n` +
+        `*Contacto:* ${leadPhone}\n` +
+        `*Localidade / Obra:* ${projectRef}\n` +
+        notesLine +
+        `----------------------------------------\n\n` +
+        `${itemLines}\n\n` +
+        `----------------------------------------\n` +
+        `*Área Total (m²):* ${formatNum(totalArea)} m²\n` +
+        `*TOTAL ESTIMADO:* ${formatEUR(totalSell)} _(acresce IVA)_\n\n` +
+        `_Nota Importante: Valores meramente orientativos, sujeitos a visita técnica ao local, levantamento rigoroso de medidas e validação final das especificações pelo cliente._`;
+
+      const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // 8. MODO EQUIPA VOSTY (PIN 1234) & EDIÇÃO DA TABELA BASE
+    // =========================================================================
+    function openTeamPinModal() {
+      if (isTeamMode) {
+        document.getElementById('teamFinancialSection').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('teamPinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('teamPinInput').focus(), 80);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+    }
+
+    function verifyTeamPin(event) {
+      event.preventDefault();
+      const entered = (document.getElementById('teamPinInput').value || '').trim();
+      if (entered === TEAM_PIN) {
+        isTeamMode = true;
+        closePinModal();
+        applyTeamModeUI();
+        showToast('Modo Equipa VOSTY desbloqueado!');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function lockTeamMode() {
+      isTeamMode = false;
+      applyTeamModeUI();
+      showToast('Modo Equipa bloqueado. Regressou ao Modo Cliente.');
+    }
+
+    function applyTeamModeUI() {
+      document.getElementById('teamFinancialSection').classList.toggle('hidden', !isTeamMode);
+      document.getElementById('headerModeBadge').classList.toggle('hidden', !isTeamMode);
+      document.getElementById('teamClientPhoneBox').classList.toggle('hidden', !isTeamMode);
+
+      const mainWaBtn = document.getElementById('btnSendWhatsAppMain');
+      if (mainWaBtn) {
+        mainWaBtn.innerHTML = isTeamMode
+          ? `<i class="fa-brands fa-whatsapp text-lg"></i><span>Enviar Proposta + PDF via WhatsApp</span>`
+          : `<i class="fa-brands fa-whatsapp text-lg"></i><span>Enviar pelo WhatsApp (923 189 914)</span>`;
+      }
+
+      handleExecModelChange();
+      const currentVal = document.getElementById('itemType').value;
+      populateTypeSelector(currentVal);
+      updateLivePreview();
+      renderAll();
+    }
+
+    function handleExecModelChange() {
+      const model = document.getElementById('execModel').value;
+      document.getElementById('b2bDiscountBox').classList.toggle('hidden', model !== 'b2b');
+      saveState();
+      renderAll();
+      updateLivePreview();
+    }
+
+    function openCatalogModal() {
+      if (!isTeamMode) return;
+      renderCatalogTable();
+      document.getElementById('catalogModal').classList.remove('hidden');
+    }
+
+    function closeCatalogModal() {
+      document.getElementById('catalogModal').classList.add('hidden');
+      const currentVal = document.getElementById('itemType').value;
+      populateTypeSelector(currentVal);
+      updateLivePreview();
+      renderAll();
+    }
+
+    function renderCatalogTable() {
+      const tbody = document.getElementById('catalogTableBody');
+      tbody.innerHTML = appState.catalog.map((cat, idx) => {
+        const profit = cat.sellBase - cat.costBase;
+        const margin = cat.sellBase > 0 ? (profit / cat.sellBase) * 100 : 0;
+        return `
+          <tr class="hover:bg-stonebg">
+            <td class="py-2.5 px-3 font-medium text-graphite-900">${cat.name}</td>
+            <td class="py-2.5 px-2 text-center text-xs font-bold text-graphite-600">${cat.unit}</td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="1" min="0" value="${cat.costBase.toFixed(2)}"
+                onchange="updateCatalogItem(${idx}, 'costBase', this.value)"
+                class="w-24 text-right px-2 py-1 rounded-lg border border-graphite-200 bg-white text-xs font-semibold text-rose-700">
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="1" min="0" value="${cat.sellBase.toFixed(2)}"
+                onchange="updateCatalogItem(${idx}, 'sellBase', this.value)"
+                class="w-24 text-right px-2 py-1 rounded-lg border border-graphite-200 bg-white text-xs font-semibold text-graphite-900">
+            </td>
+            <td class="py-2.5 px-3 text-right text-xs font-bold text-sage-700">${formatEUR(profit)}</td>
+            <td class="py-2.5 px-3 text-center text-xs font-bold text-oak-700">${margin.toFixed(1).replace('.', ',')}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateCatalogItem(index, field, rawVal) {
+      const num = parseFloat(rawVal);
+      if (isNaN(num) || num < 0) return;
+      appState.catalog[index][field] = num;
+      saveState();
+      renderCatalogTable();
+      renderAll();
+      updateLivePreview();
+    }
+
+    function resetCatalogToDefaults() {
+      appState.catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      saveState();
+      renderCatalogTable();
+      renderAll();
+      updateLivePreview();
+      showToast('Tabela base reposta com os valores originais.');
+    }
+
+    // =========================================================================
+    // 9. MODAL DE CONFIRMAÇÃO E TOAST
+    // =========================================================================
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmActionBtn').onclick = () => {
+        closeConfirmModal();
+        if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
+      };
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 10. GESTÃO DE LEADS & WEBHOOK DE E-MAIL (MODO EQUIPA VOSTY)
+    // =========================================================================
+    function updateLeadsCountBadge() {
+      const badge = document.getElementById('teamLeadsCountBadge');
+      if (badge) badge.textContent = String(appState.leads.length || 0);
+    }
+
+    function openLeadsModal() {
+      if (!isTeamMode) return;
+      document.getElementById('web3formsKeyInput').value = appState.web3formsKey || '';
+      updateWebhookStatusLabel();
+      renderLeadsTable();
+      document.getElementById('leadsModal').classList.remove('hidden');
+    }
+
+    function closeLeadsModal() {
+      document.getElementById('leadsModal').classList.add('hidden');
+    }
+
+    function saveWeb3FormsKey() {
+      appState.web3formsKey = (document.getElementById('web3formsKeyInput').value || '').trim();
+      saveState();
+      updateWebhookStatusLabel();
+      showToast(appState.web3formsKey ? 'Chave Web3Forms guardada com sucesso!' : 'Notificação por e-mail desativada.');
+    }
+
+    function updateWebhookStatusLabel() {
+      const el = document.getElementById('webhookStatusText');
+      if (!el) return;
+      if (appState.web3formsKey && appState.web3formsKey.length > 10) {
+        el.innerHTML = '<span class="text-sage-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Ativo: cada download de PDF ou envio WhatsApp enviará uma cópia para o seu e-mail.</span>';
+      } else {
+        el.textContent = 'Estado: Inativo (os leads continuam a ficar guardados na lista abaixo).';
+      }
+    }
+
+    function renderLeadsTable() {
+      const tbody = document.getElementById('leadsTableBody');
+      if (!tbody) return;
+      if (!appState.leads || appState.leads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-graphite-500">Ainda não existem simulações registadas neste navegador.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.leads.map(lead => {
+        const cleanDigits = (lead.leadPhone || '').replace(/\D/g, '');
+        const waPhone = cleanDigits.length >= 9 ? (cleanDigits.startsWith('351') ? cleanDigits : '351' + cleanDigits) : '';
+        const waBtn = waPhone
+          ? `<a href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Olá ${lead.clientName}! Aqui é da VOSTY Design | Marcenaria. Recebemos a sua simulação (${formatEUR(lead.totalSell)}) e gostaríamos de agendar a visita técnica.`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sage-700 hover:bg-sage-600 text-white font-semibold text-[11px]"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`
+          : '';
+        const pdfBtn = (lead.itemsSnapshot && lead.itemsSnapshot.length > 0)
+          ? `<button onclick="regenerateLeadPDF('${lead.id}')" title="Gerar novamente o PDF deste cliente" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-graphite-900 hover:bg-graphite-800 text-white font-semibold text-[11px]"><i class="fa-solid fa-file-pdf text-oak-500"></i> PDF</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-stonebg">
+            <td class="py-2.5 px-3 text-graphite-600 whitespace-nowrap">${lead.createdAt}<span class="block text-[10px] text-oak-700 font-semibold">${lead.actionSource}</span></td>
+            <td class="py-2.5 px-3"><strong class="text-graphite-900">${lead.clientName}</strong><span class="block text-graphite-600">${lead.leadPhone}</span></td>
+            <td class="py-2.5 px-3 text-graphite-700">${lead.projectRef}</td>
+            <td class="py-2.5 px-3 text-graphite-600 max-w-xs truncate" title="${lead.itemsSummary}">${lead.itemsCount} item(ns) — ${lead.itemsSummary}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-graphite-900 whitespace-nowrap">${formatEUR(lead.totalSell)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5">${pdfBtn}${waBtn}</div></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function regenerateLeadPDF(leadId) {
+      const lead = (appState.leads || []).find(l => l.id === leadId);
+      if (!lead || !lead.itemsSnapshot || lead.itemsSnapshot.length === 0) {
+        showToast('Detalhes completos indisponíveis para este registo.');
+        return;
+      }
+      const prevName = document.getElementById('clientName').value;
+      const prevLeadPhone = document.getElementById('leadPhone').value;
+      const prevRef = document.getElementById('projectRef').value;
+      const prevNotes = document.getElementById('clientNotes').value;
+
+      document.getElementById('clientName').value = lead.clientName || '';
+      document.getElementById('leadPhone').value = lead.leadPhone || '';
+      document.getElementById('projectRef').value = lead.projectRef || '';
+      document.getElementById('clientNotes').value = lead.clientNotes || '';
+
+      closeLeadsModal();
+      showToast(`A gerar PDF de ${lead.clientName}...`);
+      await generatePdfBlobAndDownload(lead.itemsSnapshot);
+
+      document.getElementById('clientName').value = prevName;
+      document.getElementById('leadPhone').value = prevLeadPhone;
+      document.getElementById('projectRef').value = prevRef;
+      document.getElementById('clientNotes').value = prevNotes;
+    }
+
+    function exportLeadsCSV() {
+      if (!appState.leads || appState.leads.length === 0) {
+        showToast('Não existem leads para exportar.');
+        return;
+      }
+      const header = ['Data', 'Acao', 'Cliente', 'Telemovel', 'Localidade', 'Qtd_Itens', 'Area_m2', 'Total_Estimado_EUR', 'Detalhes'];
+      const rows = appState.leads.map(l => [
+        `"${l.createdAt}"`,
+        `"${l.actionSource}"`,
+        `"${(l.clientName || '').replace(/"/g, '""')}"`,
+        `"${(l.leadPhone || '').replace(/"/g, '""')}"`,
+        `"${(l.projectRef || '').replace(/"/g, '""')}"`,
+        l.itemsCount,
+        l.totalArea.toFixed(2),
+        l.totalSell.toFixed(2),
+        `"${(l.itemsSummary || '').replace(/"/g, '""')}"`
+      ].join(';'));
+
+      const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Leads-VOSTY-Marcenaria.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Ficheiro CSV de leads exportado!');
+    }
+
+    function clearLeadsHistory() {
+      openConfirmModal(
+        'Limpar Histórico de Leads',
+        'Deseja apagar o registo histórico de leads guardados neste dispositivo?',
+        () => {
+          appState.leads = [];
+          saveState();
+          updateLeadsCountBadge();
+          renderLeadsTable();
+          showToast('Histórico limpo.');
+        }
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
