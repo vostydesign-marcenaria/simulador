@@ -1751,7 +1751,37 @@
             doc.text(notaRodape, 14, y);
 
             const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
-            doc.save(nomeArquivo);
+            const isMobile = /Android|iPhone|iPad|iPod|Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
+
+            if (isMobile) {
+                const pdfBlob = doc.output('blob');
+                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    navigator.share({
+                        files: [pdfFile],
+                        title: nomeArquivo
+                    }).catch(() => {
+                        const blobUrl = URL.createObjectURL(pdfBlob);
+                        window.open(blobUrl, '_blank');
+                    });
+                } else {
+                    const blobUrl = URL.createObjectURL(pdfBlob);
+                    const link = document.createElement('a');
+                    link.href = blobUrl;
+                    link.download = nomeArquivo;
+                    link.target = '_blank';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => {
+                        window.location.href = blobUrl;
+                    }, 300);
+                }
+            } else {
+                doc.save(nomeArquivo);
+            }
+
             return nomeArquivo;
         }
 
