@@ -1,19 +1,1910 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VOSTY DESIGN | Simulador de Orçamentos</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, iframe { width: 100%; height: 100%; border: 0; display: block; background: #141518; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOSTY DESIGN | Simulador oficial de marcenaria e remodelação</title>
+    <meta name="description" content="Simulador oficial de marcenaria e remodelação — VOSTY DESIGN Marcenaria e Remodelação em Portugal e toda a Europa.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        vosty: {
+                            ink: '#1F2421',
+                            charcoal: '#2E3532',
+                            slatebtn: '#3F4744',
+                            slatehover: '#262B29',
+                            warm: '#F5F3EF',
+                            sand: '#ECE8E0',
+                            border: '#DFD9CE',
+                            muted: '#5E645F'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .pdf-sheet {
+            background: #ffffff;
+            color: #1F2421;
+        }
+        .pdf-break-avoid {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+    </style>
 </head>
-<body>
-  <iframe
-    src="https://vostydesign-marcenaria.github.io/vosty-orcamentos/orcamentos.html"
-    title="Simulador de Orçamentos VOSTY DESIGN"
-    allowfullscreen>
-  </iframe>
+<body class="bg-vosty-warm text-vosty-ink antialiased">
+
+    <!-- Barra Superior -->
+    <div class="bg-vosty-ink text-white text-xs py-2.5 px-4 border-b border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-white"></span>
+                <span>Simulador oficial de marcenaria e remodelação • Portugal &amp; toda a Europa</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <a href="https://vostydesign.com" target="_blank" class="text-white hover:underline font-medium whitespace-nowrap">vostydesign.com</a>
+                <span class="whitespace-nowrap">WhatsApp: <strong>+351 923 189 914</strong></span>
+                <span class="whitespace-nowrap">E-mail: <strong>vostydesign@gmail.com</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="bg-white border-b border-vosty-border sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <span class="block text-2xl font-bold tracking-tight text-vosty-ink leading-none">VOSTY DESIGN</span>
+                <span class="block text-xs font-semibold text-vosty-charcoal mt-1">VOSTY DESIGN Marcenaria e Remodelação</span>
+                <span class="block text-[11px] font-medium text-vosty-muted mt-0.5">Simulador oficial de marcenaria e remodelação</span>
+            </div>
+            <div class="text-xs text-vosty-muted text-right">
+                <div>Fornecedores &amp; Referências: <strong class="text-vosty-ink">Leroy Merlin • Brico Depôt • Obramat • Robbialac • Egger/Sonae/Finsa • Blum/Hettich</strong></div>
+                <div class="mt-0.5">vostydesign@gmail.com • +351 923 189 914</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+            <!-- COLUNA ESQUERDA: CONFIGURADOR (7 colunas) -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- 1. Dados do Cliente -->
+                <section class="bg-white p-6 rounded-lg border border-vosty-border shadow-xs">
+                    <h2 class="font-serif text-2xl font-bold text-vosty-ink mb-4">1. Dados do Cliente &amp; Local da Obra</h2>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">Nome Completo *</label>
+                            <input type="text" id="cliente-nome" oninput="atualizarPreview()" placeholder="Ex: Carlos Mendes"
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:border-vosty-ink focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">Cidade / País (Portugal ou Europa) *</label>
+                            <input type="text" id="cliente-local" oninput="atualizarPreview()" placeholder="Ex: Lisboa / Portugal, Espanha, França, Itália..."
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:border-vosty-ink focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">WhatsApp do Cliente (com indicativo) *</label>
+                            <input type="tel" id="cliente-whatsapp" oninput="atualizarPreview()" placeholder="Ex: +351 912 345 678"
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:border-vosty-ink focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">E-mail do Cliente *</label>
+                            <input type="email" id="cliente-email" oninput="atualizarPreview()" placeholder="Ex: cliente@email.com"
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm focus:outline-none focus:border-vosty-ink focus:bg-white">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Carregar Projeto, Planta, Imagem ou Tirar Foto -->
+                <section class="bg-white p-6 rounded-lg border border-vosty-border shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h2 class="font-serif text-2xl font-bold text-vosty-ink">2. Carregar Projeto, Planta ou Foto do Espaço</h2>
+                        <span class="text-[11px] bg-vosty-warm text-vosty-ink border border-vosty-border rounded px-2.5 py-1 font-semibold">
+                            Leitura de Itens, Medidas &amp; Materiais Ativa
+                        </span>
+                    </div>
+                    <p class="text-xs text-vosty-muted mb-4">
+                        Carregue o PDF do projeto de referência, planta ou fotografia do ambiente para preencher automaticamente os itens, medidas, materiais e valores ou extrair itens adicionais.
+                    </p>
+
+                    <div class="grid sm:grid-cols-2 gap-3 mb-4">
+                        <label for="input-arquivo" class="cursor-pointer border-2 border-dashed border-vosty-border hover:border-vosty-ink bg-vosty-warm/70 rounded-lg p-4 text-center transition flex flex-col items-center justify-center gap-1.5">
+                            <span class="text-lg">📄</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-vosty-ink">Carregar Imagem ou PDF</span>
+                            <span class="text-[11px] text-vosty-muted">JPG, PNG, WEBP ou PDF</span>
+                            <input type="file" id="input-arquivo" accept="image/*,.pdf,application/pdf" class="hidden" onchange="processarFicheiro(event)">
+                        </label>
+
+                        <label for="input-camera" class="cursor-pointer border-2 border-dashed border-vosty-border hover:border-vosty-ink bg-vosty-warm/70 rounded-lg p-4 text-center transition flex flex-col items-center justify-center gap-1.5">
+                            <span class="text-lg">📷</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-vosty-ink">Tirar Foto Agora</span>
+                            <span class="text-[11px] text-vosty-muted">Abrir câmara do telemóvel</span>
+                            <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden" onchange="processarFicheiro(event)">
+                        </label>
+                    </div>
+
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-vosty-warm/70 border border-vosty-border rounded-lg px-3.5 py-2.5">
+                        <span class="text-xs text-vosty-ink font-medium">Base completa de marcenaria, marmoraria, serralheria e vidraçaria:</span>
+                        <button type="button" onclick="carregarProjetoReferenciaCompleto(true)"
+                                class="bg-vosty-ink hover:bg-vosty-charcoal text-white text-[11px] font-bold uppercase tracking-wider rounded px-3 py-1.5 transition">
+                            + Preencher Todos os Itens do Projeto
+                        </button>
+                    </div>
+
+                    <div id="analise-projeto-box" class="hidden border border-vosty-border bg-vosty-warm/80 rounded-lg p-4 space-y-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-vosty-charcoal">Projeto / Referência Carregada</p>
+                                <p id="arquivo-nome" class="text-sm font-semibold text-vosty-ink mt-0.5"></p>
+                                <p id="arquivo-status" class="text-xs text-vosty-ink mt-1"></p>
+                            </div>
+                            <button type="button" onclick="limparAnexo()" class="text-xs text-red-700 hover:underline">Remover anexo</button>
+                        </div>
+
+                        <div id="preview-imagem-container" class="hidden">
+                            <img id="preview-imagem-anexo" src="" alt="Pré-visualização do projeto" class="max-h-48 rounded border border-vosty-border object-contain bg-white p-1">
+                        </div>
+
+                        <div class="bg-white p-4 rounded border border-vosty-border space-y-2.5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Extrair Item do Projeto / Descrição para o Orçamento
+                            </p>
+                            <div class="grid sm:grid-cols-3 gap-2.5">
+                                <select id="proj-tipo-item" class="border border-vosty-border rounded px-2.5 py-2 text-xs bg-vosty-warm/50">
+                                    <option value="REM-PLD-PAR">Divisória em Pladur (2 faces + lã + estrutura + barramento)</option>
+                                    <option value="REM-PLD-TET">Teto Falso em Pladur (estrutura + placas + barramento + pintura)</option>
+                                    <option value="ROUP-COR-BR">Roupeiro / Móvel Sob Medida (chapas + ferragens)</option>
+                                    <option value="REM-JAN-ELETRICO">Janela PVC Vidro Duplo Acústico + Estore Elétrico</option>
+                                </select>
+                                <input type="number" id="proj-largura" step="0.05" min="0.2" placeholder="Largura (m) Ex: 5.00"
+                                       class="border border-vosty-border rounded px-2.5 py-2 text-xs">
+                                <input type="number" id="proj-altura" step="0.05" min="0.2" placeholder="Altura / Compr. (m) Ex: 3.00"
+                                       class="border border-vosty-border rounded px-2.5 py-2 text-xs">
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" id="proj-nota-leitura" placeholder="Detalhes lidos do projeto/planta (ex: lã de rocha, 2 lados, ferragens Blum...)"
+                                       class="flex-1 min-w-[200px] border border-vosty-border rounded px-2.5 py-2 text-xs">
+                                <button type="button" onclick="adicionarItemDoProjeto()"
+                                        class="bg-vosty-ink hover:bg-vosty-charcoal text-white text-xs font-semibold uppercase tracking-wider rounded px-4 py-2 transition">
+                                    + Adicionar Item Lido
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded border border-vosty-border space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Adicionar Item Complementar Identificado na Imagem / Planta (Vidro, Pedra, Serralharia)
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Tipo de Item Complementar</label>
+                                    <select id="comp-tipo" class="w-full border border-vosty-border rounded px-3 py-2 text-xs bg-vosty-warm/50">
+                                        <option value="COMP-VIDRO">Porta de Correr em Vidro Temperado/Laminado</option>
+                                        <option value="COMP-SILESTONE">Bancada / Revestimento em Pedra Silestone / Quartzo</option>
+                                        <option value="COMP-DEKTON">Bancada / Revestimento em Pedra Dekton / Porcelânico</option>
+                                        <option value="COMP-GRANITO">Bancada / Revestimento em Pedra Natural</option>
+                                        <option value="COMP-SERRALHARIA">Serralharia Sob Medida (Estrutura Ferro / Divisória Vidro)</option>
+                                        <option value="COMP-ESPELHO">Espelho Sob Medida / Resguardo de Duche em Vidro Temperado</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Especificação / Nome da Pedra ou Acabamento</label>
+                                    <input type="text" id="comp-spec" placeholder="Ex: Calacatta Gold, Vidro Fumê 8mm, Ferro Preto..."
+                                           class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Largura (m)</label>
+                                    <input type="number" id="comp-largura" step="0.01" min="0.1" placeholder="Ex: 1.20" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Altura ou Profundidade (m)</label>
+                                    <input type="number" id="comp-altura" step="0.01" min="0.1" placeholder="Ex: 2.10" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade</label>
+                                    <input type="number" id="comp-qtd" min="1" placeholder="Ex: 1" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="button" onclick="adicionarComplementar()"
+                                            class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-semibold uppercase tracking-wider rounded py-2.5 px-4 transition">
+                                        + Incluir Item no Orçamento
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Selecionar Categoria: Marcenaria OU Remodelação -->
+                <section class="bg-white p-6 rounded-lg border border-vosty-border shadow-xs">
+                    <h2 class="font-serif text-2xl font-bold text-vosty-ink mb-4">3. Adicionar Serviços de Marcenaria Sob Medida ou Remodelação</h2>
+
+                    <div class="grid grid-cols-2 gap-2 mb-6">
+                        <button type="button" id="tab-marcenaria" onclick="mudarAba('marcenaria')"
+                                class="bg-vosty-ink text-white text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition shadow-xs">
+                            Marcenaria &amp; Móveis Planejados
+                        </button>
+                        <button type="button" id="tab-remodelacao" onclick="mudarAba('remodelacao')"
+                                class="bg-vosty-warm text-vosty-ink border border-vosty-border text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition">
+                            Remodelação
+                        </button>
+                    </div>
+
+                    <div id="panel-marcenaria" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">Tipo de Móvel — Marcenaria *</label>
+                            <select id="marc-code" onchange="ajustarCamposMarcenaria(); atualizarAoVivoMarcenaria();"
+                                    class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                                <option value="" selected disabled>-- Escolha o tipo de móvel --</option>
+                                <option value="COZ-MAD-INTBR">Cozinha com Interno Branco e Portas Amadeiradas</option>
+                                <option value="COZ-MEL-BR">Cozinha Branca em Melamina</option>
+                                <option value="COZ-LAC-MATE">Cozinha Lacada Mate</option>
+                                <option value="COZ-TERM-BRILHO">Cozinha em Termolaminado Branco Brilho</option>
+                                <option value="COZ-LAC-BRILHO">Cozinha Lacada Branco Brilho</option>
+                                <option value="COZ-ILHA-PEN">Ilha ou Península de Cozinha Sob Medida</option>
+                                <option value="COZ-TORRE">Despenseiro / Torre de Fornos e Micro-ondas</option>
+                                <option value="ROUP-COR-BR">Roupeiro de Correr em Melamina Branca com Interno de 19 mm</option>
+                                <option value="ROUP-COR-LINHO-BR">Roupeiro de Correr com Portas Brancas com Interior de Linho em 19 mm</option>
+                                <option value="ROUP-CLOSET-MEL19">Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas Melamina</option>
+                                <option value="ROUP-CLOSET-LED">Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas com LED nas Laterais</option>
+                                <option value="ROUP-CLOSET-LAC">Closet / Roupeiro Lacado Branco, Portas em Lacado Branco</option>
+                                <option value="ROUP-COR-MAD">Roupeiro de Correr — Interno Linho e Portas Amadeiradas</option>
+                                <option value="CLOSET-ABERTO">Closet Aberto / Walk-in Closet</option>
+                                <option value="SALA-TV-GAV">Painel de Televisão / Sala com Gavetas Incluídas</option>
+                                <option value="PAIN-RIP-DEC">Painel Ripado Decorativo</option>
+                                <option value="PAIN-RIP-SALA">Painel Ripado de Televisão de Sala</option>
+                                <option value="COMODA-MESAS">Cómoda / Conjunto de Mesas de Cabeceira</option>
+                                <option value="SECRETARIA-MOV">Secretária / Móvel de Escritório</option>
+                                <option value="ENTRADA-MOV">Móvel de Entrada / Sapateira / Consola</option>
+                                <option value="LAVANDARIA-MOV">Móvel para Lavanderia</option>
+                                <option value="WC-MOV-SUSP">Móvel para Casa de Banho</option>
+                                <option value="PORTA-BAT-80-BR">Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branca)</option>
+                                <option value="PORTA-BAT-80-LAC">Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branco Lacado)</option>
+                                <option value="PORTA-BAT-70-BR">Porta de Batente 2,00 m × 0,70 m Completa com Aro e Guarnição (Branca)</option>
+                                <option value="PORTA-BAT-70-LAC">Porta de Batente 2,00 m × 0,70 m Completa com Aro e Guarnição (Branco Lacado)</option>
+                                <option value="PORTA-COR-EMB-BR">Porta de Correr Interna Embutida Branca</option>
+                            </select>
+                        </div>
+
+                        <div id="campos-marc-medidas" class="grid grid-cols-3 gap-4">
+                            <div id="box-marc-largura">
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Largura (m)</label>
+                                <input type="number" id="marc-largura" step="0.05" min="0.2" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 2.40"
+                                       class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div id="box-marc-altura">
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Altura (m)</label>
+                                <input type="number" id="marc-altura" step="0.05" min="0.2" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 2.50"
+                                       class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div id="box-marc-qtd">
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Quantidade</label>
+                                <input type="number" id="marc-qtd" min="1" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 1"
+                                       class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                            </div>
+                        </div>
+
+                        <div id="campos-marc-gavetas" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-2.5">
+                            <p id="label-gavetas-base" class="text-xs font-bold uppercase tracking-wider text-vosty-ink"></p>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade de Gavetas a Mais</label>
+                                    <input type="number" id="marc-gavetas-extra" min="0" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 2"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade de Gavetões</label>
+                                    <input type="number" id="marc-gavetoes-extra" min="0" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 2"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="campo-item-aparte" class="hidden bg-vosty-warm/80 p-3.5 rounded-lg border border-vosty-border space-y-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Item Comprado à Parte (Largura, Altura e Profundidade discriminados)
+                            </label>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <input type="text" id="marc-item-aparte-nome" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: Bancada / Tampo / Eletrodoméstico à parte"
+                                       class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                <input type="text" id="marc-item-aparte-medidas" oninput="atualizarAoVivoMarcenaria()" placeholder="Largura × Altura × Profundidade (Ex: 2.00m × 0.90m × 0.65m)"
+                                       class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Observações Específicas deste Móvel (Opcional)</label>
+                            <input type="text" id="marc-obs" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: LED nas laterais, puxadores, ferragens..."
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                        </div>
+
+                        <div id="live-preview-marc" class="hidden bg-vosty-warm border border-vosty-border rounded-lg p-4 space-y-1.5">
+                            <div class="flex justify-between items-start gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-vosty-charcoal">Pré-Visualização ao Vivo do Item</span>
+                                <span id="live-marc-valor" class="text-sm font-bold text-vosty-ink">0,00 €</span>
+                            </div>
+                            <p id="live-marc-titulo" class="text-xs font-bold text-vosty-ink"></p>
+                            <p id="live-marc-desc" class="text-[11px] text-vosty-muted leading-relaxed"></p>
+                        </div>
+
+                        <button type="button" onclick="adicionarMarcenaria()"
+                                class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-bold uppercase tracking-widest rounded py-3.5 transition shadow-xs">
+                            + Adicionar Móvel ao Orçamento
+                        </button>
+                    </div>
+
+                    <div id="panel-remodelacao" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5 text-vosty-ink">Item a ser remodelado *</label>
+                            <select id="rem-code" onchange="ajustarCamposRemodelacao(); atualizarAoVivoRemodelacao();"
+                                    class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                                <option value="" selected disabled>-- Escolha o item a ser remodelado --</option>
+                                <option value="REM-GER-STD">Remodelação Completa da Habitação — Gama Standard (Discriminado por Divisão e Especialidade)</option>
+                                <option value="REM-COZ-COMP">Remodelação de Cozinha — Completa (Discriminada por Especialidade)</option>
+                                <option value="REM-WC-COMP">Remodelação de Casa de Banho — Completa (Discriminada por Especialidade)</option>
+                                <option value="REM-QRT-COMP">Remodelação de Quarto — Completa (Discriminada por Especialidade)</option>
+                                <option value="REM-COR-COMP">Remodelação de Corredor / Hall de Entrada — Completa (Discriminada por Especialidade)</option>
+                                <option value="REM-PLD-PAR">Divisórias em Pladur (2 Faces + Lã + Barramento Juntas/Perímetro + Portas Internas)</option>
+                                <option value="REM-PLD-TET">Teto Falso em Pladur Completo (Estrutura + Placas 1,20×2,60 + Barramento + Pintura)</option>
+                                <option value="REM-PINT-INT">Pintura Interna (Robbialac — Primário + 2 Demãos)</option>
+                                <option value="REM-PINT-EXT">Pintura Externa (por m² — Primário + 2 Demãos)</option>
+                                <option value="REM-TELHADO">Pintura de Telhado e Reformas de Telhado</option>
+                                <option value="REM-BAR-PIN">Barramento Geral e Pintura</option>
+                                <option value="REM-CH-FLU">Pavimento Flutuante AC4 / AC5</option>
+                                <option value="REM-CH-CER">Pavimento / Revestimento Cerâmico</option>
+                                <option value="REM-CAN-HID">Canalização / Rede Hidráulica</option>
+                                <option value="REM-ELE-PON">Eletricidade &amp; Iluminação LED</option>
+                                <option value="REM-PRT-INT-BR">Porta Interior Completa (Branca — 2,00 m × 0,80 m)</option>
+                                <option value="REM-PRT-INT-LAC">Porta Interior Completa (Branco Lacado — 2,00 m × 0,80 m)</option>
+                                <option value="REM-PRT-INT-70">Porta Interior Completa (2,00 m × 0,70 m)</option>
+                                <option value="REM-PRT-COR-INT">Porta de Correr Interna</option>
+                                <option value="REM-PRT-BLI">Porta Blindada de Alta Segurança</option>
+                                <option value="REM-DEM-ENT">Demolições e Gestão de Entulho</option>
+                                <option value="REM-JAN-ELETRICO">Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore Elétrico</option>
+                                <option value="REM-JAN-ROLO">Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore de Rolo</option>
+                                <option value="REM-PORTA-PVC-ABRIR">Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Abrir)</option>
+                                <option value="REM-PORTA-PVC-CORRER">Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Correr)</option>
+                            </select>
+                        </div>
+
+                        <div id="campos-rem-qtd">
+                            <label id="label-rem-qtd" class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Área / Quantidade Estimada (m²)</label>
+                            <input type="number" id="rem-qtd" step="0.5" min="1" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 80"
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                        </div>
+
+                        <div id="campos-rem-pladur" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-4">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Medidas da Divisória em Pladur (Chapas 1,20 m × 2,60 m • 2 Lados + Barramento Encontros &amp; Perímetro)
+                            </p>
+                            <div class="grid sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Largura (m)</label>
+                                    <input type="number" id="pladur-largura" step="0.05" min="0.2" oninput="calcularAreaPladurAutomatica(); atualizarAoVivoRemodelacao();" placeholder="Ex: 3.50"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Altura (m)</label>
+                                    <input type="number" id="pladur-altura" step="0.05" min="0.2" oninput="calcularAreaPladurAutomatica(); atualizarAoVivoRemodelacao();" placeholder="Ex: 2.50"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Área Total por Parede (m²)</label>
+                                    <input type="number" id="pladur-area-m2" step="0.1" min="0.5" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 8.75"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+
+                            <div class="pt-1 flex flex-wrap items-end gap-6">
+                                <div class="w-44">
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade de paredes</label>
+                                    <input type="number" id="pladur-qtd-paredes" min="1" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 1"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div class="w-44">
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade de portas</label>
+                                    <input type="number" id="pladur-qtd-portas" min="0" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 1"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="campos-rem-teto" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Medidas do Teto Falso em Pladur (Chapas 1,20 m × 2,60 m • Barramento Encontros &amp; Perímetro a 4,00 €/m)
+                            </p>
+                            <div class="grid sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Largura (m)</label>
+                                    <input type="number" id="teto-largura" step="0.05" min="0.2" oninput="calcularAreaTetoAutomatica(); atualizarAoVivoRemodelacao();" placeholder="Ex: 4.00"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Comprimento / Altura (m)</label>
+                                    <input type="number" id="teto-altura" step="0.05" min="0.2" oninput="calcularAreaTetoAutomatica(); atualizarAoVivoRemodelacao();" placeholder="Ex: 5.00"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Área Total do Teto (m²)</label>
+                                    <input type="number" id="teto-area-m2" step="0.1" min="0.5" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 20.0"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="campos-rem-pintura" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Detalhes da Tinta &amp; Rendimento (Primário + 2 Demãos)
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Área a Pintar (m²)</label>
+                                    <input type="number" id="pintura-m2" step="1" min="1" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 180"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Cor / Acabamento Escolhido</label>
+                                    <input type="text" id="pintura-cor" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: Branco mate Robbialac"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="campos-rem-janelas" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-3">
+                            <p id="label-jan-titulo" class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Medidas em Caixilharia PVC com Vidro Duplo Acústico
+                            </p>
+                            <div id="grid-jan-campos" class="grid grid-cols-3 gap-3">
+                                <div id="box-jan-largura">
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Largura (m)</label>
+                                    <input type="number" id="jan-largura" step="0.05" min="0.3" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 1.50"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div id="box-jan-altura">
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Altura (m)</label>
+                                    <input type="number" id="jan-altura" step="0.05" min="0.3" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 1.20"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                                <div id="box-jan-qtd">
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade</label>
+                                    <input type="number" id="jan-qtd" min="1" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: 1"
+                                           class="w-full border border-vosty-border bg-white rounded px-3 py-2 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Notas Adicionais da Obra (Opcional)</label>
+                            <input type="text" id="rem-obs" oninput="atualizarAoVivoRemodelacao()" placeholder="Ex: Apartamento T2, acesso fácil, incluir remoção de entulho..."
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                        </div>
+
+                        <div id="live-preview-rem" class="hidden bg-vosty-warm border border-vosty-border rounded-lg p-4 space-y-1.5">
+                            <div class="flex justify-between items-start gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-vosty-charcoal">Pré-Visualização ao Vivo do Item</span>
+                                <span id="live-rem-valor" class="text-sm font-bold text-vosty-ink">0,00 €</span>
+                            </div>
+                            <p id="live-rem-titulo" class="text-xs font-bold text-vosty-ink"></p>
+                            <p id="live-rem-desc" class="text-[11px] text-vosty-muted leading-relaxed"></p>
+                        </div>
+
+                        <button type="button" onclick="adicionarRemodelacao()"
+                                class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-bold uppercase tracking-widest rounded py-3.5 transition shadow-xs">
+                            + Adicionar Item de Remodelação ao Orçamento
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO DO ORÇAMENTO & PDF (5 colunas) -->
+            <div class="lg:col-span-5 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-serif text-2xl font-bold text-vosty-ink">Pré-Visualização da Proposta (PDF)</h2>
+                    <span id="contador-itens" class="text-xs font-semibold bg-vosty-ink text-white rounded px-3 py-1">0 itens</span>
+                </div>
+
+                <!-- FOLHA DO ORÇAMENTO DO CLIENTE (PDF) -->
+                <div id="documento-pdf-cliente" class="pdf-sheet border border-vosty-border rounded-lg shadow-md p-6 sm:p-8 space-y-6">
+                    <div class="border-b-2 border-vosty-ink pb-4 flex justify-between items-start gap-4">
+                        <div>
+                            <p class="text-2xl font-bold tracking-tight text-vosty-ink leading-none">VOSTY DESIGN</p>
+                            <p class="text-xs font-semibold text-vosty-charcoal mt-1">VOSTY DESIGN Marcenaria e Remodelação</p>
+                            <p class="text-[11px] font-medium text-vosty-ink mt-0.5">Simulador oficial de marcenaria e remodelação</p>
+                            <p class="text-[11px] text-vosty-muted mt-0.5">Atuação: Portugal &amp; toda a Europa</p>
+                        </div>
+                        <div class="text-right text-[11px] text-vosty-muted space-y-0.5">
+                            <p class="font-bold text-vosty-ink" id="pdf-numero">PROPOSTA #VD-2026</p>
+                            <p id="pdf-data"></p>
+                            <p class="pt-1">Site: <strong class="text-vosty-ink">vostydesign.com</strong></p>
+                            <p class="whitespace-nowrap">WhatsApp: <strong class="text-vosty-ink">+351 923 189 914</strong></p>
+                            <p class="whitespace-nowrap">E-mail: <strong class="text-vosty-ink">vostydesign@gmail.com</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-vosty-warm/80 p-3.5 rounded border border-vosty-border text-xs space-y-1">
+                        <p><strong class="uppercase tracking-wider text-vosty-muted">Cliente:</strong> <span id="prev-nome" class="font-semibold text-vosty-ink">A preencher</span></p>
+                        <p><strong class="uppercase tracking-wider text-vosty-muted">Local da Obra:</strong> <span id="prev-local" class="font-semibold text-vosty-ink">Portugal / Toda a Europa</span></p>
+                        <p><strong class="uppercase tracking-wider text-vosty-muted">Contacto:</strong> <span id="prev-contato" class="text-vosty-ink">—</span></p>
+                        <p id="prev-anexo-linha" class="hidden text-vosty-ink font-medium pt-1">
+                            📎 Projeto / Referência anexada: <span id="prev-anexo-nome"></span>
+                        </p>
+                    </div>
+
+                    <div id="lista-itens-preview" class="space-y-4">
+                        <div class="text-center py-8 text-xs text-vosty-muted border border-dashed border-vosty-border rounded">
+                            Adicione móveis sob medida ou serviços de remodelação ao lado (ou carregue o PDF do projeto de referência) para visualizar aqui a descrição técnica completa e os valores.
+                        </div>
+                    </div>
+
+                    <div class="border-t-2 border-vosty-ink pt-4 space-y-2">
+                        <div class="flex justify-between items-center text-xs text-vosty-muted">
+                            <span>Subtotal Serviços &amp; Fabrico</span>
+                            <span id="prev-subtotal">0,00 €</span>
+                        </div>
+                        <div class="flex justify-between items-center text-base font-bold text-vosty-ink pt-1">
+                            <span>VALOR TOTAL ESTIMADO</span>
+                            <span id="prev-total" class="text-xl text-vosty-ink">0,00 €</span>
+                        </div>
+                        <p class="text-[10px] text-vosty-muted leading-relaxed pt-2">
+- Estimativa preliminar sujeita a confirmação técnica de medidas no local, escolha final de materiais e condições de acesso da obra. Site: vostydesign.com • E-mail: vostydesign@gmail.com • WhatsApp: +351 923 189 914.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- BOTÕES FINAIS -->
+                <div class="bg-white p-5 rounded-lg border border-vosty-border shadow-xs space-y-3">
+                    <button type="button" onclick="finalizarOrcamentoResumo()"
+                            class="w-full bg-vosty-ink hover:bg-vosty-charcoal text-white text-xs font-bold uppercase tracking-widest rounded py-3 px-4 transition">
+                        ✓ Finalizar Orçamento
+                    </button>
+
+                    <button type="button" id="btn-baixar-pdf-cliente" onclick="baixarPDFCliente()"
+                            class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-bold uppercase tracking-widest rounded py-3.5 px-4 transition flex items-center justify-center gap-2">
+                        📥 Descarregar Proposta Completa em PDF (Cliente)
+                    </button>
+
+                    <button type="button" id="btn-enviar-cliente" onclick="enviarParaCliente()"
+                            class="w-full bg-vosty-warm hover:bg-vosty-sand text-vosty-ink border border-vosty-ink/30 text-xs font-bold uppercase tracking-widest rounded py-3.5 px-4 transition flex items-center justify-center gap-2">
+                        ✉️ Enviar cópia para o e-mail do cliente
+                    </button>
+
+                    <button type="button" id="btn-fechar-vosty" onclick="finalizarComVosty()"
+                            class="w-full bg-vosty-ink hover:bg-vosty-charcoal text-white text-xs font-bold uppercase tracking-widest rounded py-4 px-4 transition shadow-sm flex items-center justify-center gap-2 text-center">
+                        Gostou desta proposta? Vamos fechar este projeto com a VOSTY DESIGN? Entre em contato
+                    </button>
+
+                    <p id="status-acao-final" class="hidden text-xs text-vosty-ink bg-vosty-warm border border-vosty-border rounded p-3 leading-relaxed"></p>
+
+                    <button type="button" onclick="limparTudo()"
+                            class="w-full text-xs text-vosty-muted hover:text-red-700 underline pt-1">
+                        Iniciar um novo orçamento limpo
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Janela de Confirmação ao Fechar Projeto com a VOSTY DESIGN -->
+    <div id="modal-fechar-projeto" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white border border-vosty-border rounded-lg max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-start justify-between gap-3 border-b border-vosty-border pb-3">
+                <h3 class="font-serif text-2xl font-bold text-vosty-ink">VOSTY DESIGN</h3>
+                <button type="button" onclick="fecharModalProjeto()" class="text-sm font-bold text-vosty-muted hover:text-vosty-ink px-2">✕</button>
+            </div>
+            <p class="text-sm text-vosty-ink leading-relaxed">
+                Ficamos muito felizes em saber que você gostou da nossa proposta e tem intenção de finalizar este projeto connosco.
+            </p>
+            <p class="text-sm text-vosty-ink leading-relaxed">
+                Logo, um dos nossos consultores ou da nossa equipa vai entrar em contacto consigo para avançarmos e finalizarmos todos os detalhes.
+            </p>
+            <div class="bg-vosty-warm border border-vosty-border rounded p-3 text-xs space-y-1 text-vosty-muted">
+                <p>E-mail: <strong class="text-vosty-ink">vostydesign@gmail.com</strong></p>
+                <p>WhatsApp: <strong class="text-vosty-ink">+351 923 189 914</strong></p>
+                <p>Site: <strong class="text-vosty-ink">vostydesign.com</strong></p>
+            </div>
+            <button type="button" onclick="fecharModalProjeto()"
+                    class="w-full bg-vosty-ink hover:bg-vosty-charcoal text-white text-xs font-bold uppercase tracking-widest rounded py-3 transition">
+                Fechar janela
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const VOSTY_EMAIL = 'vostydesign@gmail.com';
+        const WEB3FORMS_KEY = '7998f881-8c80-49f1-828b-d89000b31eb8';
+
+        const CHAPA_PLADUR_LARGURA = 1.20;
+        const CHAPA_PLADUR_ALTURA = 2.60;
+        const PRECO_VENDA_BARRAMENTO_METRO = 4.00;
+        const CUSTO_MAT_BARRAMENTO_METRO = 0.80;
+        const CUSTO_LAB_BARRAMENTO_METRO = 1.20;
+
+        let itensOrcamento = [];
+        let anexoAtual = null;
+
+        const hojeStr = new Date().toLocaleDateString('pt-PT');
+        const numProposta = 'PROPOSTA #VD-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('pdf-data').textContent = 'Data: ' + hojeStr;
+        document.getElementById('pdf-numero').textContent = numProposta;
+
+        const DETALHES_REMODELACAO_DIVISOES = {
+            COZINHA:
+                '1. REMODELAÇÃO DE COZINHA — Especialidades: ' +
+                '[A. Pavimentos] Remoção do pavimento existente; preparação e regularização da base; aplicação de betonilha de regularização quando necessária; fornecimento e aplicação de pavimento cerâmico (ou alternativamente pavimento vinílico / pavimento flutuante adequado à cozinha — conforme escolha do cliente); aplicação de rodapés novos; acabamentos, juntas e remates finais. ' +
+                '[B. Canalização e Águas] Substituição da canalização de água fria existente e água quente; instalação de novas tubagens de abastecimento; substituição das tubagens de esgoto; criação ou adaptação de pontos de água e de escoamento; preparação das ligações para lava-loiça, máquina de lavar loiça e máquina de lavar roupa (quando aplicável); instalação de válvulas de corte; testes de estanquidade e funcionamento. ' +
+                '[C. Instalação Elétrica] Remoção e substituição da instalação elétrica existente (quando prevista); nova cablagem elétrica; criação de novos pontos de alimentação; tomadas elétricas novas e tomadas específicas para forno, placa e outros equipamentos; pontos elétricos para exaustor, frigorífico e máquinas de lavar; novos interruptores; pontos de iluminação e iluminação LED (quando prevista); instalação ou adaptação do quadro elétrico e proteções (quando necessário); testes de funcionamento e segurança elétrica. ' +
+                '[D. Revestimentos de Paredes] Remoção dos azulejos existentes; preparação e regularização das paredes; correção de imperfeições; aplicação de novos revestimentos cerâmicos ou decorativos; rejuntamento; acabamentos e remates. ' +
+                '[E. Mobiliário e Equipamentos] Remoção do mobiliário de cozinha existente (quando incluída); fornecimento e montagem de móveis inferiores, móveis superiores e móveis de coluna/despenseiros (quando previstos); fornecimento e instalação de bancada; instalação de lava-loiça novo, torneira nova, acessórios e ferragens; preparação e instalação de equipamentos de cozinha (quando contratados); remates e acabamentos do mobiliário. ' +
+                '[F. Tetos e Iluminação] Remoção do revestimento de teto existente (quando necessária); execução de teto falso em gesso cartonado (estrutura e placas); tratamento de juntas; execução de sancas (quando previstas); novos pontos de iluminação, focos LED e luminária nova. ' +
+                '[G. Pintura e Acabamentos] Preparação das superfícies; correção de fissuras e imperfeições; aplicação de primário; pintura de paredes não revestidas e do teto; acabamentos finais e limpeza da área intervencionada.',
+            WC:
+                '2. REMODELAÇÃO DE CASA DE BANHO — Especialidades: ' +
+                '[A. Pavimentos] Remoção do pavimento existente; preparação e regularização da base; execução de impermeabilização; aplicação de novo pavimento cerâmico (ou alternativamente pavimento vinílico adequado a zonas húmidas — conforme escolha do cliente); rodapés ou remates apropriados; juntas e acabamentos. ' +
+                '[B. Revestimentos de Paredes] Remoção dos azulejos existentes; preparação e regularização das paredes; impermeabilização das zonas húmidas; aplicação de novos azulejos e revestimentos cerâmicos decorativos; rejuntamento; aplicação de silicone sanitário; acabamentos e remates. ' +
+                '[C. Canalização] Substituição da canalização de água fria, água quente e tubagens de esgoto; criação ou adaptação de pontos de água e de escoamento; instalação de novas válvulas de corte; preparação das ligações para lavatório, sanita, duche e bidé (quando aplicável); testes de estanquidade e funcionamento. ' +
+                '[D. Substituição da Banheira por Cabine de Duche] Remoção da banheira existente e revestimentos necessários; adaptação da canalização e do sistema de escoamento; preparação, fornecimento e instalação de base de duche nova; instalação de cabine ou resguardo de duche; novas torneiras, misturadoras, chuveiro e conjunto de duche; impermeabilização, silicone e acabamentos. ' +
+                '[E. Louças Sanitárias e Mobiliário] Remoção da sanita e lavatório existentes; fornecimento e instalação de sanita nova, autoclismo (quando aplicável), lavatório ou cuba nova, torneira nova e móvel inferior de casa de banho; instalação de espelho e acessórios sanitários (porta-toalhas, suporte de papel higiénico e outros); substituição do bidé (quando aplicável). ' +
+                '[F. Instalação Elétrica] Substituição ou adaptação da instalação elétrica existente; novas tomadas adequadas às zonas permitidas e novos interruptores; pontos de iluminação, iluminação LED, iluminação no espelho (quando prevista) e luminária nova no teto; verificação das proteções elétricas e testes de segurança. ' +
+                '[G. Tetos e Pintura] Remoção do teto existente (quando necessária); execução de teto falso em gesso cartonado hidrófugo adequado a zonas húmidas; tratamento de juntas; preparação de superfícies, primário e pintura com tinta adequada a ambientes húmidos. ' +
+                '[H. Acabamentos Gerais] Silicones sanitários; remates entre pavimentos e paredes; acabamentos junto à base de duche; ajustes de portas e acessórios; limpeza final da casa de banho.',
+            QUARTO:
+                '3. REMODELAÇÃO DE QUARTOS — Especialidades: ' +
+                '[A. Pavimentos] Remoção do pavimento existente; preparação e regularização da base; aplicação de pavimento flutuante, cerâmico ou vinílico (conforme escolha do cliente); instalação de manta ou isolamento acústico; fornecimento e aplicação de rodapés novos; acabamentos e remates junto às portas. ' +
+                '[B. Instalação Elétrica] Substituição da instalação elétrica existente (quando prevista); nova cablagem e criação de novos pontos elétricos; tomadas novas e interruptores novos; pontos de iluminação e pontos de luz junto às camas (quando previstos); preparação de pontos para televisão e pontos de rede/internet (quando previstos); iluminação LED e luminária nova no teto; testes de funcionamento. ' +
+                '[C. Paredes e Pintura] Preparação das paredes; reparação de fissuras e correção de imperfeições; aplicação de massa de acabamento e lixagem; aplicação de primário; pintura geral das paredes, pintura do teto e tinta decorativa (quando escolhida); acabamentos finais. ' +
+                '[D. Tetos] Reparação do teto existente (quando necessária); execução de teto falso em gesso cartonado (quando previsto); tratamento de juntas; preparação para iluminação embutida e instalação de focos LED; pintura e acabamento do teto. ' +
+                '[E. Carpintaria e Acabamentos] Substituição dos rodapés e guarnições (quando prevista); reparação ou substituição de portas interiores (quando contratada); ajuste de portas; instalação de ferragens e puxadores; acabamentos junto a roupeiros.',
+            CORREDOR:
+                '4. REMODELAÇÃO DE CORREDORES E HALLS DE ENTRADA — Especialidades: ' +
+                '[A. Pavimentos] Remoção do pavimento existente; preparação e regularização da base; aplicação de pavimento flutuante, cerâmico ou vinílico (conforme escolha do cliente); instalação de rodapés novos; acabamentos junto às portas e divisões adjacentes. ' +
+                '[B. Instalação Elétrica] Substituição ou adaptação da instalação elétrica; novas tomadas e novos interruptores; criação de novos pontos de iluminação, focos LED embutidos e luminárias novas; preparação de pontos para iluminação indireta; testes de funcionamento. ' +
+                '[C. Paredes e Pintura] Preparação das paredes; reparação de fissuras e correção de imperfeições; aplicação de massa de acabamento e lixagem; aplicação de primário; pintura geral das paredes e revestimentos decorativos (quando previstos); acabamentos finais. ' +
+                '[D. Tetos] Reparação do teto existente; execução de teto falso (quando previsto); tratamento de juntas; criação de sancas ou iluminação indireta (quando contratadas); instalação de focos LED e pintura do teto. ' +
+                '[E. Carpintaria e Acabamentos] Substituição de rodapés; reparação ou substituição de portas interiores (quando prevista); acabamento de guarnições, ajustes de portas e acabamentos de transição entre divisões.',
+            GERAIS:
+                '5. TRABALHOS GERAIS COMPLEMENTARES (REMODELAÇÃO COMPLETA DA HABITAÇÃO) — ' +
+                'Proteção das áreas que não serão intervencionadas; remoção de revestimentos e materiais existentes; demolições necessárias; recolha, transporte e remoção de entulho; preparação de superfícies; regularização de paredes e pavimentos; intervenções de canalização e elétricas; execução de tetos falsos; pintura geral; substituição de pavimentos e rodapés; carpintarias e acabamentos; limpeza final da obra. ' +
+                '(Nota: Discriminação separada entre fornecimento de materiais, mão de obra, remoção/demolição, recolha de entulho e acabamentos; alternativas de pavimento — cerâmico, flutuante ou vinílico — apresentadas para escolha única do cliente sem duplicação).'
+        };
+
+        const BASE_PRECOS = {
+            'COZ-MAD-INTBR': { category: 'Marcenaria Sob Medida', title: 'Cozinha com Interno Branco e Portas Amadeiradas', matCost: 145.00, labCost: 105.00, margin: 0.530, specs: 'Portas inteiras sob medida com acabamento amadeirado, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-MEL-BR': { category: 'Marcenaria Sob Medida', title: 'Cozinha Branca em Melamina', matCost: 135.00, labCost: 100.00, margin: 0.530, specs: 'Portas inteiras em melamina branca (Egger/Sonae/Finsa), interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-LAC-MATE': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Mate', matCost: 195.00, labCost: 140.00, margin: 0.530, specs: 'Portas inteiras lacadas mate, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-TERM-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha em Termolaminado Branco Brilho', matCost: 165.00, labCost: 120.00, margin: 0.530, specs: 'Portas inteiras em termolaminado branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-LAC-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Branco Brilho', matCost: 210.00, labCost: 150.00, margin: 0.530, specs: 'Portas inteiras lacadas branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-ILHA-PEN': { category: 'Marcenaria Sob Medida', title: 'Ilha ou Península de Cozinha Sob Medida', matCost: 215.00, labCost: 160.00, margin: 0.531, specs: 'Módulos sob medida para ilha ou península, interno em melamina branca de 16 mm, ferragens com amortecimento e discriminação de qualquer item comprado à parte.' },
+            'COZ-TORRE': { category: 'Marcenaria Sob Medida', title: 'Despenseiro / Torre de Fornos e Micro-ondas', matCost: 160.00, labCost: 115.00, margin: 0.530, specs: 'Torre vertical sob medida para forno e micro-ondas com portas inteiras, interno em melamina branca de 16 mm e ferragens com amortecimento.' },
+            'ROUP-COR-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr em Melamina Branca com Interno de 19 mm', matCost: 145.00, labCost: 103.00, margin: 0.549, specs: 'Roupeiro de correr em melamina branca com estrutura/interno de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-COR-LINHO-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr com Portas Brancas com Interior de Linho em 19 mm', matCost: 155.00, labCost: 110.00, margin: 0.530, specs: 'Portas brancas com interior em linho de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-MEL19': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas Melamina', matCost: 155.00, labCost: 110.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho e portas brancas em melamina, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-LED': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas com LED nas Laterais', matCost: 185.00, labCost: 130.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho, portas brancas e iluminação LED nas laterais, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-LAC': { category: 'Marcenaria Sob Medida', title: 'Closet / Roupeiro Lacado Branco, Portas em Lacado Branco', matCost: 180.00, labCost: 130.00, margin: 0.530, specs: 'Closet/roupeiro lacado branco com portas em lacado branco, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-COR-MAD': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr — Interno Linho e Portas Amadeiradas', matCost: 165.00, labCost: 118.00, margin: 0.530, specs: 'Roupeiro de correr com interior em linho e portas amadeiradas, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'CLOSET-ABERTO': { category: 'Marcenaria Sob Medida', title: 'Closet Aberto / Walk-in Closet', matCost: 150.00, labCost: 110.00, margin: 0.530, specs: 'Closet aberto / walk-in closet planejado sob medida, com gavetas de extração total e amortecimento e opção de gavetas/gavetões extras.' },
+            'SALA-TV-GAV': { category: 'Marcenaria Sob Medida', title: 'Painel de Televisão / Sala com Gavetas Incluídas', matCost: 120.00, labCost: 90.00, margin: 0.530, specs: 'Painel de televisão/sala com 2 gavetas incluídas de extração total e amortecimento (sem dobradiça de porta), com possibilidade de adicionar mais gavetas e gavetões.' },
+            'PAIN-RIP-DEC': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado Decorativo', matCost: 85.00, labCost: 65.00, margin: 0.524, specs: 'Painel ripado decorativo sob medida com réguas alinhadas e montagem completa.' },
+            'PAIN-RIP-SALA': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado de Televisão de Sala', matCost: 95.00, labCost: 70.00, margin: 0.530, specs: 'Painel ripado de televisão de sala sob medida com organização para cabos e instalação completa.' },
+            'COMODA-MESAS': { category: 'Marcenaria Sob Medida', title: 'Cómoda / Conjunto de Mesas de Cabeceira', matCost: 135.00, labCost: 100.00, margin: 0.530, specs: 'Cómoda e/ou conjunto de mesas de cabeceira sob medida com corrediças de extração total e amortecimento.' },
+            'SECRETARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Secretária / Móvel de Escritório', matCost: 125.00, labCost: 90.00, margin: 0.530, specs: 'Secretária / móvel de escritório sob medida com montagem completa.' },
+            'ENTRADA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel de Entrada / Sapateira / Consola', matCost: 130.00, labCost: 95.00, margin: 0.530, specs: 'Móvel de entrada / sapateira / consola sob medida com montagem completa.' },
+            'LAVANDARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel para Lavanderia', matCost: 145.00, labCost: 105.00, margin: 0.530, specs: 'Móvel para lavanderia sob medida com resistência à humidade e instalação completa.' },
+            'WC-MOV-SUSP': { category: 'Marcenaria Sob Medida', title: 'Móvel para Casa de Banho', matCost: 165.00, labCost: 120.00, margin: 0.521, specs: 'Móvel para casa de banho sob medida com proteção contra humidade e instalação completa.' },
+
+            'PORTA-BAT-80-BR': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branca)', unitPricing: true, matCost: 240.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 435.00, specs: 'Porta branca interna 2,00 m × 0,80 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
+            'PORTA-BAT-80-LAC': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branco Lacado)', unitPricing: true, matCost: 260.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 465.00, specs: 'Porta branca lacada interior 2,00 m × 0,80 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
+            'PORTA-BAT-70-BR': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,70 m Completa com Aro e Guarnição (Branca)', unitPricing: true, matCost: 230.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 420.00, specs: 'Porta branca interna 2,00 m × 0,70 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
+            'PORTA-BAT-70-LAC': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,70 m Completa com Aro e Guarnição (Branco Lacado)', unitPricing: true, matCost: 250.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 450.00, specs: 'Porta branca lacada interior 2,00 m × 0,70 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
+            'PORTA-COR-EMB-BR': { category: 'Marcenaria Sob Medida', title: 'Porta de Correr Interna Embutida Branca', matCost: 145.00, labCost: 95.00, margin: 0.530, specs: 'Porta de correr interna embutida branca completa com ferragens e instalação.' },
+
+            'REM-GER-STD': {
+                category: 'Remodelação',
+                title: 'Remodelação Completa da Habitação — Gama Standard',
+                matCost: 165.00,
+                labCost: 135.00,
+                margin: 0.500,
+                specs:
+                    'Remodelação completa da habitação reunindo todos os serviços discriminados por divisão e especialidade (separando fornecimento de materiais, mão de obra, remoção/demolição, recolha de entulho e acabamentos): ' +
+                    DETALHES_REMODELACAO_DIVISOES.COZINHA + ' | ' +
+                    DETALHES_REMODELACAO_DIVISOES.WC + ' | ' +
+                    DETALHES_REMODELACAO_DIVISOES.QUARTO + ' | ' +
+                    DETALHES_REMODELACAO_DIVISOES.CORREDOR + ' | ' +
+                    DETALHES_REMODELACAO_DIVISOES.GERAIS
+            },
+            'REM-COZ-COMP': {
+                category: 'Remodelação',
+                title: 'Remodelação de Cozinha — Completa',
+                matCost: 210.00,
+                labCost: 185.00,
+                margin: 0.500,
+                specs: DETALHES_REMODELACAO_DIVISOES.COZINHA
+            },
+            'REM-WC-COMP': {
+                category: 'Remodelação',
+                title: 'Remodelação de Casa de Banho — Completa',
+                matCost: 220.00,
+                labCost: 195.00,
+                margin: 0.500,
+                specs: DETALHES_REMODELACAO_DIVISOES.WC
+            },
+            'REM-QRT-COMP': {
+                category: 'Remodelação',
+                title: 'Remodelação de Quarto — Completa',
+                matCost: 135.00,
+                labCost: 115.00,
+                margin: 0.500,
+                specs: DETALHES_REMODELACAO_DIVISOES.QUARTO
+            },
+            'REM-COR-COMP': {
+                category: 'Remodelação',
+                title: 'Remodelação de Corredor / Hall de Entrada — Completa',
+                matCost: 125.00,
+                labCost: 110.00,
+                margin: 0.500,
+                specs: DETALHES_REMODELACAO_DIVISOES.CORREDOR
+            },
+            'REM-PLD-PAR': {
+                category: 'Remodelação',
+                title: 'Divisórias em Pladur (Paredes + Barramento + Portas Internas Brancas)',
+                matCost: 18.00,
+                labCost: 22.00,
+                margin: 0.500,
+                specs: 'Cálculo por m² multiplicado pela quantidade de paredes com chapas de 1,20 m × 2,60 m nas 2 faces, estrutura metálica, lã mineral, barramento completo de todos os encontros entre chapas e perímetros/cantos nos 2 lados (massa, fita e massa de acabamento), pintura e portas internas brancas conforme indicado.'
+            },
+            'REM-PLD-TET': {
+                category: 'Remodelação',
+                title: 'Teto Falso em Pladur Completo',
+                matCost: 16.50,
+                labCost: 21.00,
+                margin: 0.500,
+                specs: 'Estrutura metálica, apoios, chapas de pladur 1,20 m × 2,60 m, barramento completo de todos os encontros entre chapas e perímetros/cantos (massa, fita e massa de acabamento), lixamento e pintura.'
+            },
+            'REM-PINT-INT': { category: 'Remodelação', title: 'Pintura Interna (Robbialac — Primário + 2 Demãos)', matCost: 6.50, labCost: 12.00, margin: 0.500, specs: 'Preparação, 1 demão de primário e 2 demãos de tinta Robbialac, calculadas conforme área (m²), rendimento por lata e demãos.' },
+            'REM-PINT-EXT': { category: 'Remodelação', title: 'Pintura Externa (por m² — Primário + 2 Demãos)', matCost: 8.50, labCost: 14.50, margin: 0.500, specs: 'Pintura externa por m² com 1 demão de primário e 2 demãos de tinta exterior, calculada conforme área, rendimento por lata e demãos.' },
+            'REM-TELHADO': { category: 'Remodelação', title: 'Pintura de Telhado e Reformas de Telhado', matCost: 28.00, labCost: 34.00, margin: 0.500, specs: 'Limpeza, reforma/substituição de telhas e vedações, primário e aplicação de tinta/revestimento para telhado conforme área e rendimento.' },
+            'REM-BAR-PIN': { category: 'Remodelação', title: 'Barramento Geral e Pintura', matCost: 5.50, labCost: 12.50, margin: 0.500, specs: 'Preparação, barramento, lixamento, primário e 2 demãos de tinta.' },
+            'REM-CH-FLU': { category: 'Remodelação', title: 'Pavimento Flutuante AC4 / AC5', matCost: 19.00, labCost: 13.00, margin: 0.500, specs: 'Colocação de pavimento flutuante, base isolante, rodapés e acabamentos.' },
+            'REM-CH-CER': { category: 'Remodelação', title: 'Pavimento / Revestimento Cerâmico', matCost: 24.00, labCost: 24.00, margin: 0.500, specs: 'Assentamento de pavimento ou revestimento cerâmico com cola, nivelamento e betume.' },
+            'REM-CAN-HID': { category: 'Remodelação', title: 'Canalização / Rede Hidráulica', matCost: 45.00, labCost: 75.00, margin: 0.500, specs: 'Substituição e execução de rede hidráulica de água e esgotos.' },
+            'REM-ELE-PON': { category: 'Remodelação', title: 'Eletricidade & Iluminação LED', matCost: 22.00, labCost: 38.00, margin: 0.500, specs: 'Execução de pontos elétricos, cablagem e iluminação LED.' },
+
+            'REM-PRT-INT-BR': { category: 'Remodelação', title: 'Porta Interior Completa (Branca — 2,00 m × 0,80 m)', unitPricing: true, matCost: 240.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 435.00, specs: 'Porta branca interna de 2,00 m × 0,80 m completa com aro, guarnição, entrega/frete e instalação.' },
+            'REM-PRT-INT-LAC': { category: 'Remodelação', title: 'Porta Interior Completa (Branco Lacado — 2,00 m × 0,80 m)', unitPricing: true, matCost: 260.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 465.00, specs: 'Porta branca lacada interior de 2,00 m × 0,80 m completa com aro, guarnição, entrega/frete e instalação.' },
+            'REM-PRT-INT-70': { category: 'Remodelação', title: 'Porta Interior Completa (2,00 m × 0,70 m)', unitPricing: true, matCost: 230.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 420.00, specs: 'Porta branca interna de 2,00 m × 0,70 m completa com aro, guarnição, entrega/frete e instalação.' },
+            'REM-PRT-COR-INT': { category: 'Remodelação', title: 'Porta de Correr Interna', matCost: 220.00, labCost: 125.00, margin: 0.500, specs: 'Porta de correr interna completa com ferragens e montagem.' },
+            'REM-PRT-BLI': { category: 'Remodelação', title: 'Porta Blindada de Alta Segurança', matCost: 680.00, labCost: 270.00, margin: 0.500, specs: 'Porta blindada de segurança completa com instalação.' },
+            'REM-DEM-ENT': { category: 'Remodelação', title: 'Demolições e Gestão de Entulho', matCost: 8.00, labCost: 17.00, margin: 0.500, specs: 'Demolição e remoção/gestão de entulho.' },
+
+            'REM-JAN-ELETRICO': { category: 'Remodelação', title: 'Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore Elétrico', unitPricing: true, matCost: 460.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 765.00, specs: 'Janela em caixilharia PVC com vidro duplo acústico e estore elétrico, incluindo entrega/frete, remoção da janela anterior, acabamentos e instalação completa.' },
+            'REM-JAN-ROLO': { category: 'Remodelação', title: 'Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore de Rolo', unitPricing: true, matCost: 410.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 690.00, specs: 'Janela em caixilharia PVC com vidro duplo acústico e estore de rolo, incluindo entrega/frete, remoção da janela anterior, acabamentos e instalação completa.' },
+
+            'REM-PORTA-PVC-ABRIR': { category: 'Remodelação', title: 'Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Abrir)', matCost: 290.00, labCost: 130.00, margin: 0.250, specs: 'Porta branca de abertura em caixilharia PVC com vidro duplo acústico para vidro/sacada/varanda/lavanderia, com instalação completa.' },
+            'REM-PORTA-PVC-CORRER': { category: 'Remodelação', title: 'Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Correr)', matCost: 300.00, labCost: 135.00, margin: 0.250, specs: 'Porta branca de correr em caixilharia PVC com vidro duplo acústico para vidro/sacada/varanda/lavanderia, com instalação completa.' },
+
+            'COMP-VIDRO': { category: 'Complementar', title: 'Porta de Correr em Vidro Temperado / Laminado', matCost: 155.00, labCost: 85.00, margin: 0.500, specs: 'Porta de correr em vidro de segurança com ferragens e instalação.' },
+            'COMP-SILESTONE': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Silestone / Quartzo', matCost: 185.00, labCost: 95.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra Silestone / quartzo sob medida com instalação.' },
+            'COMP-DEKTON': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Dekton / Porcelânico', matCost: 230.00, labCost: 110.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra Dekton / porcelânico sob medida com instalação.' },
+            'COMP-GRANITO': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Natural', matCost: 135.00, labCost: 75.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra natural sob medida com instalação.' },
+            'COMP-SERRALHARIA': { category: 'Complementar', title: 'Serralharia Sob Medida (Estrutura Ferro / Divisória Vidro)', matCost: 160.00, labCost: 100.00, margin: 0.500, specs: 'Serralharia sob medida com estrutura metálica e instalação.' },
+            'COMP-ESPELHO': { category: 'Complementar', title: 'Espelho Sob Medida / Resguardo de Duche em Vidro Temperado', matCost: 90.00, labCost: 55.00, margin: 0.500, specs: 'Espelho sob medida ou resguardo de duche em vidro temperado com instalação.' }
+        };
+
+        const PROJETO_REFERENCIA_ITENS = [
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M01 — Casa de Banho: Gaveteiro Suspenso + Prateleira (0,60 m × 0,50 m × 0,20 m)',
+                subtitulo: 'Chapas Egger Branco Porcelana W1200 ST9 • Corrediças Hettich',
+                descricao: 'Gaveteiro suspenso (0,60 m × 0,50 m × 0,20 m) em MDF Branco Porcelana W1200 ST9 (Egger), puxador cava alumínio, corrediças Hettich + prateleira inferior (0,60 m × 0,40 m × 0,05 m).',
+                matCost: 105.00, labCost: 85.00, margin: 0.525
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M02 — Sala de Unhas: Bancada Lava-Pés & Letreiro VIP Nails (0,80 m × 0,55 m × 0,60 m)',
+                subtitulo: 'Nogueira Pacífico H3700 ST10 • Degrau (0,20 m × 0,40 m × 0,16 m)',
+                descricao: 'Bancada lava-pés (0,80 m × 0,55 m × 0,60 m) em Nogueira Pacífico H3700 ST10, degrau (0,20 m × 0,40 m × 0,16 m), gavetas cava, base estofada e letreiro VIP Nails em MDF colorido.',
+                matCost: 290.00, labCost: 230.00, margin: 0.523
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M03 — Sala de Unhas: Par de Bancadas de Manicure (0,85 m × 0,40 m × 0,85 m)',
+                subtitulo: '2 un. • Branco Porcelana W1200 ST9 • Gaveteiro 3 gavetas',
+                descricao: '2 bancadas de manicure (0,85 m × 0,40 m × 0,85 m) em Branco Porcelana W1200 ST9, gaveteiro lateral com 3 gavetas, nicho para catalisador e furação para aspirador e tomada.',
+                matCost: 310.00, labCost: 240.00, margin: 0.524
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M04 — Sala de Unhas: Armário Alto c/ Basculante AC (1,20 m × 0,30 m × 2,80 m)',
+                subtitulo: 'Nogueira Pacífico H3700 ST10 • LED embutido • 4 gavetas',
+                descricao: 'Armário alto (1,20 m × 0,30 m × 2,80 m) em Nogueira Pacífico H3700 ST10, porta basculante ripada para ar condicionado, LED embutido, portas de correr e 4 gavetas.',
+                matCost: 460.00, labCost: 360.00, margin: 0.525
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M05/M06 — Spa: Prateleiras LED (0,80 m × 1,80 m) & Móvel Alto Bancada (1,80 m × 0,55 m × 2,80 m)',
+                subtitulo: 'Nogueira / Branco • Basculante ripado AC • 4 gavetas & nichos LED',
+                descricao: 'Conjunto de prateleiras suspensas com LED (0,80 m × 1,80 m) + móvel alto de bancada Spa (1,80 m × 0,55 m × 2,80 m) em Nogueira/Branco com basculante ripado para AC, 4 gavetas e nichos iluminados.',
+                matCost: 785.00, labCost: 615.00, margin: 0.524
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M07/M09 — Recepção: Painel Ripado (1,45 m × 3,20 m), Balcão Logo LED (1,10 m × 1,35 m) & Armário (2,15 m × 2,50 m)',
+                subtitulo: 'Painel 3 nichos LED • Balcão recepção • Armário 3 portas correr',
+                descricao: 'Painel ripado com 3 nichos LED (1,45 m × 3,20 m), balcão de recepção (1,10 m × 1,35 m) com logo circular LED e armário de 3 portas de correr (2,15 m × 2,50 m).',
+                matCost: 1540.00, labCost: 1200.00, margin: 0.524
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M10/M12 — Lavatório: Móvel Principal (2,60 m × 2,50 m), Copa (2,00 m × 2,50 m) & Módulo Central (1,45 m × 0,65 m)',
+                subtitulo: 'Nichos toalhas LED • Tulha • Armário copa • Módulo central',
+                descricao: 'Móvel principal de lavatório (2,60 m × 2,50 m) com nichos para toalhas LED e tulha, armário de copa (2,00 m × 2,50 m) e módulo central (1,45 m × 0,65 m).',
+                matCost: 1695.00, labCost: 1310.00, margin: 0.524
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M13/M18 — Salão Principal: Bancada (4,50 m), Painel Ripado (3,65 m × 3,20 m), Porta Oculta & Montra',
+                subtitulo: 'Bancada 13 gavetas • Porta oculta • Divisória • Base sofá • Montra',
+                descricao: 'Bancada de cabeleireiro de 4,50 m (13 gavetas), painel ripado (3,65 m × 3,20 m) com porta oculta, painel divisor, base de sofá, painel lateral e bancada de montra.',
+                matCost: 3525.00, labCost: 2730.00, margin: 0.524
+            },
+            {
+                categoria: 'Marcenaria Sob Medida',
+                titulo: 'M19/M24 — Sótão / Depósito: 6 Módulos de Estantes (2,00 m; 1,90 m; 1,50 m; 2,00 m; 1,20 m e comp. × 0,50 m × 2,10 m)',
+                subtitulo: '6 módulos • Estrutura metálica & prateleiras MDF',
+                descricao: '6 módulos de estantes de armazenamento (2,00 m, 1,90 m, 1,50 m, 2,00 m, 1,20 m e módulo complementar × 0,50 m × 2,10 m) com estrutura metálica e prateleiras em MDF.',
+                matCost: 1080.00, labCost: 780.00, margin: 0.524
+            },
+            {
+                categoria: 'Complementar',
+                titulo: 'Marmoraria, Serralheria & Vidraçaria — Espelhos, Estruturas, Bancadas em Pedra & Vidros',
+                subtitulo: 'Espelhos moldura metal • Estrutura Spa • Pedras naturais • Vidros',
+                descricao: 'Espelhos com moldura metálica, estrutura metálica do Spa, bancadas em pedra natural/marmoraria, espelhos e vidros sob medida conforme projeto.',
+                matCost: 1560.00, labCost: 1115.00, margin: 0.523
+            }
+        ];
+
+        function formatarEuro(valor) {
+            return valor.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function calcularBarramentoPladur(largura, altura, numFaces, qtdSuperficies) {
+            const cols = Math.max(1, Math.ceil((largura - 1e-6) / CHAPA_PLADUR_LARGURA));
+            const rows = Math.max(1, Math.ceil((altura - 1e-6) / CHAPA_PLADUR_ALTURA));
+            const chapasPorFace = cols * rows;
+
+            const juntasInternasPorFace = ((cols - 1) * altura) + ((rows - 1) * largura);
+            const perimetroCantosPorFace = 2 * (largura + altura);
+
+            const metrosPorFace = juntasInternasPorFace + perimetroCantosPorFace;
+            const totalMetrosLineares = metrosPorFace * numFaces * qtdSuperficies;
+
+            return {
+                chapasTotais: chapasPorFace * numFaces * qtdSuperficies,
+                juntasInternas: Number((juntasInternasPorFace * numFaces * qtdSuperficies).toFixed(2)),
+                perimetroCantos: Number((perimetroCantosPorFace * numFaces * qtdSuperficies).toFixed(2)),
+                metrosLineares: Number(totalMetrosLineares.toFixed(2)),
+                precoBarramento: Number((totalMetrosLineares * PRECO_VENDA_BARRAMENTO_METRO).toFixed(2)),
+                matBarramento: Number((totalMetrosLineares * CUSTO_MAT_BARRAMENTO_METRO).toFixed(2)),
+                labBarramento: Number((totalMetrosLineares * CUSTO_LAB_BARRAMENTO_METRO).toFixed(2))
+            };
+        }
+
+        function setStatusAcao(msg) {
+            const el = document.getElementById('status-acao-final');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function fecharModalProjeto() {
+            document.getElementById('modal-fechar-projeto').classList.add('hidden');
+        }
+
+        function mudarAba(aba) {
+            const tabMarc = document.getElementById('tab-marcenaria');
+            const tabRem = document.getElementById('tab-remodelacao');
+            const panMarc = document.getElementById('panel-marcenaria');
+            const panRem = document.getElementById('panel-remodelacao');
+
+            if (aba === 'marcenaria') {
+                tabMarc.className = 'bg-vosty-ink text-white text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition shadow-xs';
+                tabRem.className = 'bg-vosty-warm text-vosty-ink border border-vosty-border text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition';
+                panMarc.classList.remove('hidden');
+                panRem.classList.add('hidden');
+            } else {
+                tabRem.className = 'bg-vosty-ink text-white text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition shadow-xs';
+                tabMarc.className = 'bg-vosty-warm text-vosty-ink border border-vosty-border text-xs font-bold uppercase tracking-wider rounded py-3 px-4 transition';
+                panRem.classList.remove('hidden');
+                panMarc.classList.add('hidden');
+            }
+        }
+
+        function ajustarCamposMarcenaria() {
+            const code = document.getElementById('marc-code').value;
+            const boxAparte = document.getElementById('campo-item-aparte');
+            const boxGav = document.getElementById('campos-marc-gavetas');
+            const labelGav = document.getElementById('label-gavetas-base');
+            const boxLarg = document.getElementById('box-marc-largura');
+            const boxAlt = document.getElementById('box-marc-altura');
+            const gridMed = document.getElementById('campos-marc-medidas');
+
+            const isPortaUnit = code && BASE_PRECOS[code] && BASE_PRECOS[code].unitPricing;
+            if (isPortaUnit) {
+                boxLarg.classList.add('hidden');
+                boxAlt.classList.add('hidden');
+                gridMed.className = 'grid grid-cols-1 gap-4';
+            } else {
+                boxLarg.classList.remove('hidden');
+                boxAlt.classList.remove('hidden');
+                gridMed.className = 'grid grid-cols-3 gap-4';
+            }
+
+            if (code && code.startsWith('COZ-')) {
+                boxAparte.classList.remove('hidden');
+            } else {
+                boxAparte.classList.add('hidden');
+            }
+
+            if (code && (code.startsWith('COZ-') || code.startsWith('ROUP-') || code.startsWith('CLOSET-') || code === 'SALA-TV-GAV')) {
+                boxGav.classList.remove('hidden');
+                if (code === 'SALA-TV-GAV') {
+                    labelGav.textContent = 'Incluído no item: 2 gavetas (extração total e amortecimento, sem dobradiça de porta). Acrescente mais se desejar:';
+                } else if (code.startsWith('COZ-')) {
+                    labelGav.textContent = 'Incluído no item: 1 jogo de gavetas com 4 gavetas + gaveta interna com divisor de talheres. Acrescente mais se desejar:';
+                } else {
+                    labelGav.textContent = 'Incluído no item: 4 jogos de gavetas + corrediças de extração total e amortecimento + dobradiças com amortecimento. Acrescente mais se desejar:';
+                }
+            } else {
+                boxGav.classList.add('hidden');
+            }
+        }
+
+        function ajustarCamposRemodelacao() {
+            const code = document.getElementById('rem-code').value;
+            const boxQtd = document.getElementById('campos-rem-qtd');
+            const boxPladur = document.getElementById('campos-rem-pladur');
+            const boxTeto = document.getElementById('campos-rem-teto');
+            const boxPintura = document.getElementById('campos-rem-pintura');
+            const boxJan = document.getElementById('campos-rem-janelas');
+            const labelQtd = document.getElementById('label-rem-qtd');
+            const labelJanTitulo = document.getElementById('label-jan-titulo');
+            const gridJan = document.getElementById('grid-jan-campos');
+            const boxJanLarg = document.getElementById('box-jan-largura');
+            const boxJanAlt = document.getElementById('box-jan-altura');
+
+            boxQtd.classList.add('hidden');
+            boxPladur.classList.add('hidden');
+            boxTeto.classList.add('hidden');
+            boxPintura.classList.add('hidden');
+            boxJan.classList.add('hidden');
+
+            if (!code) {
+                boxQtd.classList.remove('hidden');
+                return;
+            }
+
+            if (code === 'REM-PLD-PAR') {
+                boxPladur.classList.remove('hidden');
+            } else if (code === 'REM-PLD-TET') {
+                boxTeto.classList.remove('hidden');
+            } else if (code === 'REM-PINT-INT' || code === 'REM-PINT-EXT' || code === 'REM-TELHADO') {
+                boxPintura.classList.remove('hidden');
+            } else if (code === 'REM-JAN-ELETRICO' || code === 'REM-JAN-ROLO') {
+                boxJan.classList.remove('hidden');
+                labelJanTitulo.textContent = 'Quantidade de Janelas em Caixilharia PVC (Preço por Unidade)';
+                boxJanLarg.classList.add('hidden');
+                boxJanAlt.classList.add('hidden');
+                gridJan.className = 'grid grid-cols-1 gap-3';
+            } else if (code === 'REM-PORTA-PVC-ABRIR' || code === 'REM-PORTA-PVC-CORRER') {
+                boxJan.classList.remove('hidden');
+                labelJanTitulo.textContent = 'Medidas em Caixilharia PVC com Vidro Duplo Acústico (Margem 25%)';
+                boxJanLarg.classList.remove('hidden');
+                boxJanAlt.classList.remove('hidden');
+                gridJan.className = 'grid grid-cols-3 gap-3';
+            } else if (code && BASE_PRECOS[code] && BASE_PRECOS[code].unitPricing) {
+                boxQtd.classList.remove('hidden');
+                labelQtd.textContent = 'Quantidade de Portas (Unidades)';
+                document.getElementById('rem-qtd').placeholder = 'Ex: 1';
+            } else {
+                boxQtd.classList.remove('hidden');
+                labelQtd.textContent = 'Área / Quantidade Estimada (m²)';
+                document.getElementById('rem-qtd').placeholder = 'Ex: 80';
+            }
+        }
+
+        function calcularAreaPladurAutomatica() {
+            const larg = parseFloat(document.getElementById('pladur-largura').value);
+            const alt = parseFloat(document.getElementById('pladur-altura').value);
+            if (larg > 0 && alt > 0) {
+                document.getElementById('pladur-area-m2').value = (larg * alt).toFixed(2);
+            }
+        }
+
+        function calcularAreaTetoAutomatica() {
+            const larg = parseFloat(document.getElementById('teto-largura').value);
+            const alt = parseFloat(document.getElementById('teto-altura').value);
+            if (larg > 0 && alt > 0) {
+                document.getElementById('teto-area-m2').value = (larg * alt).toFixed(2);
+            }
+        }
+
+        function calcularLinha(itemBase, multiplicadorQtd, extraMatFixo = 0, extraLabFixo = 0) {
+            const totalMat = (itemBase.matCost * multiplicadorQtd) + extraMatFixo;
+            const totalLab = (itemBase.labCost * multiplicadorQtd) + extraLabFixo;
+            const custoOperacional = totalMat + totalLab;
+            const precoFinal = itemBase.unitPrice
+                ? (itemBase.unitPrice * multiplicadorQtd) + extraMatFixo + extraLabFixo
+                : custoOperacional / (1 - itemBase.margin);
+            const lucroLiquido = precoFinal - custoOperacional;
+            return {
+                totalMat: Number(totalMat.toFixed(2)),
+                totalLab: Number(totalLab.toFixed(2)),
+                custoOperacional: Number(custoOperacional.toFixed(2)),
+                lucroLiquido: Number(lucroLiquido.toFixed(2)),
+                precoFinal: Number(precoFinal.toFixed(2)),
+                marginPct: (itemBase.margin * 100).toFixed(1) + '%'
+            };
+        }
+
+        function carregarProjetoReferenciaCompleto(mostrarAviso = true) {
+            itensOrcamento = PROJETO_REFERENCIA_ITENS.map(ref => {
+                const calc = calcularLinha(ref, 1);
+                return {
+                    categoria: ref.categoria,
+                    titulo: ref.titulo,
+                    subtitulo: ref.subtitulo,
+                    descricao: ref.descricao,
+                    ...calc
+                };
+            });
+            atualizarPreview();
+            if (mostrarAviso) {
+                alert('Todos os itens do projeto de referência (medidas, materiais, valores e lucro) foram carregados no orçamento e no PDF!');
+            }
+        }
+
+        function montarObjetoMarcenaria(permitirSoSelecao = false) {
+            const code = document.getElementById('marc-code').value;
+            if (!code || !BASE_PRECOS[code]) return null;
+            const base = BASE_PRECOS[code];
+            const larg = parseFloat(document.getElementById('marc-largura').value);
+            const alt = parseFloat(document.getElementById('marc-altura').value);
+            const qtd = parseInt(document.getElementById('marc-qtd').value);
+            const gavExtra = parseInt(document.getElementById('marc-gavetas-extra').value) || 0;
+            const gavetoesExtra = parseInt(document.getElementById('marc-gavetoes-extra').value) || 0;
+            const obs = document.getElementById('marc-obs').value.trim();
+            const itemAparteNome = document.getElementById('marc-item-aparte-nome').value.trim();
+            const itemAparteMed = document.getElementById('marc-item-aparte-medidas').value.trim();
+
+            if (!permitirSoSelecao && !larg && !alt && !qtd && !gavExtra && !gavetoesExtra && !obs && !itemAparteNome && !itemAparteMed) return null;
+
+            const qVal = qtd > 0 ? qtd : 1;
+
+            if (base.unitPricing) {
+                const calc = calcularLinha(base, qVal, 0, 0);
+                const extraTexto = obs ? ` Observações: ${obs}.` : '';
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${qVal} un. (${formatarEuro(base.unitPrice)} / un.)`,
+                    subtitulo: extraTexto.trim(),
+                    descricao: base.specs + extraTexto,
+                    ...calc
+                };
+            }
+
+            const lVal = larg > 0 ? larg : 1;
+            const aVal = alt > 0 ? alt : 1;
+            const area = lVal * aVal * qVal;
+
+            const extraMat = (gavExtra * 28) + (gavetoesExtra * 48);
+            const extraLab = (gavExtra * 18) + (gavetoesExtra * 30);
+
+            const calc = calcularLinha(base, area, extraMat, extraLab);
+            let detalheMedida = `${qVal} un.`;
+            if (larg > 0 && alt > 0) {
+                detalheMedida = `${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${area.toFixed(2)} m²)`;
+            }
+
+            let extraTexto = '';
+            if (gavExtra > 0) extraTexto += ` +${gavExtra} gaveta(s) extra(s).`;
+            if (gavetoesExtra > 0) extraTexto += ` +${gavetoesExtra} gavetão(ões) extra(s).`;
+            if (itemAparteNome || itemAparteMed) {
+                extraTexto += ` Item comprado à parte: ${itemAparteNome || 'Item adicional'}${itemAparteMed ? ` (${itemAparteMed})` : ''}.`;
+            }
+            if (obs) extraTexto += ` Observações: ${obs}.`;
+
+            return {
+                categoria: base.category,
+                titulo: `${base.title} — ${detalheMedida}`,
+                subtitulo: extraTexto.trim(),
+                descricao: base.specs + extraTexto,
+                ...calc
+            };
+        }
+
+        function atualizarAoVivoMarcenaria() {
+            const obj = montarObjetoMarcenaria(false);
+            const box = document.getElementById('live-preview-marc');
+            if (!obj) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            document.getElementById('live-marc-titulo').textContent = obj.titulo;
+            document.getElementById('live-marc-valor').textContent = formatarEuro(obj.precoFinal);
+            document.getElementById('live-marc-desc').textContent = obj.descricao;
+        }
+
+        function limparCamposMarcenaria() {
+            document.getElementById('marc-code').selectedIndex = 0;
+            document.getElementById('marc-largura').value = '';
+            document.getElementById('marc-altura').value = '';
+            document.getElementById('marc-qtd').value = '';
+            document.getElementById('marc-gavetas-extra').value = '';
+            document.getElementById('marc-gavetoes-extra').value = '';
+            document.getElementById('marc-item-aparte-nome').value = '';
+            document.getElementById('marc-item-aparte-medidas').value = '';
+            document.getElementById('marc-obs').value = '';
+            document.getElementById('campo-item-aparte').classList.add('hidden');
+            document.getElementById('campos-marc-gavetas').classList.add('hidden');
+            document.getElementById('live-preview-marc').classList.add('hidden');
+            ajustarCamposMarcenaria();
+        }
+
+        function adicionarMarcenaria(silencioso = false) {
+            const obj = montarObjetoMarcenaria(true);
+            if (!obj) {
+                if (!silencioso) alert('Selecione primeiro o tipo de móvel.');
+                return false;
+            }
+            itensOrcamento.push(obj);
+            limparCamposMarcenaria();
+            atualizarPreview();
+            return true;
+        }
+
+        function montarObjetoRemodelacao(permitirSoSelecao = false) {
+            const code = document.getElementById('rem-code').value;
+            if (!code || !BASE_PRECOS[code]) return null;
+            const base = BASE_PRECOS[code];
+            const obs = document.getElementById('rem-obs').value.trim();
+
+            if (code === 'REM-PLD-PAR') {
+                const larg = parseFloat(document.getElementById('pladur-largura').value);
+                const alt = parseFloat(document.getElementById('pladur-altura').value);
+                const qtdParedes = parseInt(document.getElementById('pladur-qtd-paredes').value);
+                const areaInput = parseFloat(document.getElementById('pladur-area-m2').value);
+                const qtdPortas = parseInt(document.getElementById('pladur-qtd-portas').value);
+
+                if (!permitirSoSelecao && !larg && !alt && !qtdParedes && !areaInput && !qtdPortas && !obs) return null;
+
+                const pVal = qtdParedes > 0 ? qtdParedes : 1;
+                let lCalc = larg > 0 ? larg : 0;
+                let aCalc = alt > 0 ? alt : 0;
+                let areaUnitaria = areaInput > 0 ? areaInput : 0;
+
+                if (lCalc > 0 && aCalc > 0) {
+                    if (!areaUnitaria) areaUnitaria = lCalc * aCalc;
+                } else if (areaUnitaria > 0) {
+                    aCalc = 2.60;
+                    lCalc = areaUnitaria / aCalc;
+                } else {
+                    lCalc = 2.40;
+                    aCalc = 2.50;
+                    areaUnitaria = lCalc * aCalc;
+                }
+
+                const areaTotalParedes = areaUnitaria * pVal;
+                const portasVal = qtdPortas > 0 ? qtdPortas : 0;
+
+                const barr = calcularBarramentoPladur(lCalc, aCalc, 2, pVal);
+
+                const calcBase = calcularLinha(base, areaTotalParedes);
+                const extraMatPortas = portasVal * 230;
+                const extraLabPortas = portasVal * 50;
+
+                const totalMat = Number((calcBase.totalMat + barr.matBarramento + extraMatPortas).toFixed(2));
+                const totalLab = Number((calcBase.totalLab + barr.labBarramento + extraLabPortas).toFixed(2));
+                const custoOperacional = Number((totalMat + totalLab).toFixed(2));
+                const precoFinal = Number((calcBase.precoFinal + barr.precoBarramento + (portasVal * 420)).toFixed(2));
+                const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
+
+                const dimTexto = `${lCalc.toFixed(2)} m × ${aCalc.toFixed(2)} m = `;
+                const extraDesc = ` Medidas: ${dimTexto}${areaUnitaria.toFixed(2)} m² por parede × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² totais; paginação em chapas 1,20 m × 2,60 m (${barr.chapasTotais} chapas nos 2 lados) com ${barr.metrosLineares.toFixed(2)} m lineares de barramento (${barr.juntasInternas.toFixed(2)} m encontros entre chapas + ${barr.perimetroCantos.toFixed(2)} m perímetros/cantos); quantidade de portas internas brancas: ${portasVal}.${obs ? ` Observações: ${obs}.` : ''}`;
+
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${dimTexto}${areaUnitaria.toFixed(2)} m² × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² • ${barr.metrosLineares.toFixed(2)} m barramento • ${portasVal} porta(s)`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    totalMat,
+                    totalLab,
+                    custoOperacional,
+                    lucroLiquido,
+                    precoFinal,
+                    marginPct: (base.margin * 100).toFixed(1) + '%'
+                };
+            }
+
+            if (code === 'REM-PLD-TET') {
+                const larg = parseFloat(document.getElementById('teto-largura').value);
+                const alt = parseFloat(document.getElementById('teto-altura').value);
+                const areaInput = parseFloat(document.getElementById('teto-area-m2').value);
+
+                if (!permitirSoSelecao && !larg && !alt && !areaInput && !obs) return null;
+
+                let lCalc = larg > 0 ? larg : 0;
+                let aCalc = alt > 0 ? alt : 0;
+                let areaTeto = areaInput > 0 ? areaInput : 0;
+
+                if (lCalc > 0 && aCalc > 0) {
+                    if (!areaTeto) areaTeto = lCalc * aCalc;
+                } else if (areaTeto > 0) {
+                    lCalc = Math.sqrt(areaTeto);
+                    aCalc = areaTeto / lCalc;
+                } else {
+                    lCalc = 1.00;
+                    aCalc = 1.00;
+                    areaTeto = 1.00;
+                }
+
+                const barr = calcularBarramentoPladur(lCalc, aCalc, 1, 1);
+                const calcBase = calcularLinha(base, areaTeto);
+
+                const totalMat = Number((calcBase.totalMat + barr.matBarramento).toFixed(2));
+                const totalLab = Number((calcBase.totalLab + barr.labBarramento).toFixed(2));
+                const custoOperacional = Number((totalMat + totalLab).toFixed(2));
+                const precoFinal = Number((calcBase.precoFinal + barr.precoBarramento).toFixed(2));
+                const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
+
+                const dimTexto = (larg > 0 && alt > 0) ? `${lCalc.toFixed(2)} m × ${aCalc.toFixed(2)} m = ` : '';
+                const extraDesc = ` Medidas: ${dimTexto}${areaTeto.toFixed(2)} m²; paginação em chapas 1,20 m × 2,60 m (${barr.chapasTotais} chapas) com ${barr.metrosLineares.toFixed(2)} m lineares de barramento (${barr.juntasInternas.toFixed(2)} m encontros entre chapas + ${barr.perimetroCantos.toFixed(2)} m perímetros/cantos).${obs ? ` Observações: ${obs}.` : ''}`;
+
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${dimTexto}${areaTeto.toFixed(2)} m² • ${barr.metrosLineares.toFixed(2)} m barramento`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    totalMat,
+                    totalLab,
+                    custoOperacional,
+                    lucroLiquido,
+                    precoFinal,
+                    marginPct: (base.margin * 100).toFixed(1) + '%'
+                };
+            }
+
+            if (code === 'REM-PINT-INT' || code === 'REM-PINT-EXT' || code === 'REM-TELHADO') {
+                const areaPint = parseFloat(document.getElementById('pintura-m2').value);
+                const corPint = document.getElementById('pintura-cor').value.trim();
+                if (!permitirSoSelecao && !areaPint && !corPint && !obs) return null;
+                const aVal = areaPint > 0 ? areaPint : 1;
+                const calc = calcularLinha(base, aVal);
+                const extraDesc = `${corPint ? ` Cor/acabamento: ${corPint}.` : ''}${obs ? ` Observações: ${obs}.` : ''}`;
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${aVal.toFixed(2)} m²`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    ...calc
+                };
+            }
+
+            if (code === 'REM-JAN-ELETRICO' || code === 'REM-JAN-ROLO') {
+                const qtd = parseInt(document.getElementById('jan-qtd').value);
+                if (!permitirSoSelecao && !qtd && !obs) return null;
+
+                const qVal = qtd > 0 ? qtd : 1;
+                const calc = calcularLinha(base, qVal, 0, 0);
+                const extraDesc = `${obs ? ` Observações: ${obs}.` : ''}`;
+
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${qVal} un. (${formatarEuro(base.unitPrice)} / un.)`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    ...calc
+                };
+            }
+
+            if (code === 'REM-PORTA-PVC-ABRIR' || code === 'REM-PORTA-PVC-CORRER') {
+                const larg = parseFloat(document.getElementById('jan-largura').value);
+                const alt = parseFloat(document.getElementById('jan-altura').value);
+                const qtd = parseInt(document.getElementById('jan-qtd').value);
+                if (!permitirSoSelecao && !larg && !alt && !qtd && !obs) return null;
+
+                const lVal = larg > 0 ? larg : 1.20;
+                const aVal = alt > 0 ? alt : 1.20;
+                const qVal = qtd > 0 ? qtd : 1;
+                const areaUnit = lVal * aVal;
+                const areaFaturada = Math.max(1.20, areaUnit) * qVal;
+
+                const extraMat = (40 + 35) * qVal;
+                const extraLab = 25 * qVal;
+
+                const calc = calcularLinha(base, areaFaturada, extraMat, extraLab);
+                const extraDesc = `${obs ? ` Observações: ${obs}.` : ''}`;
+
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${(areaUnit * qVal).toFixed(2)} m²)`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    ...calc
+                };
+            }
+
+            if (base.unitPricing) {
+                const qtdUnit = parseInt(document.getElementById('rem-qtd').value);
+                if (!permitirSoSelecao && !qtdUnit && !obs) return null;
+                const qVal = qtdUnit > 0 ? qtdUnit : 1;
+                const calc = calcularLinha(base, qVal, 0, 0);
+                const extraDesc = `${obs ? ` Observações: ${obs}.` : ''}`;
+                return {
+                    categoria: base.category,
+                    titulo: `${base.title} — ${qVal} un. (${formatarEuro(base.unitPrice)} / un.)`,
+                    subtitulo: extraDesc.trim(),
+                    descricao: base.specs + extraDesc,
+                    ...calc
+                };
+            }
+
+            const qtdPadrao = parseFloat(document.getElementById('rem-qtd').value);
+            if (!permitirSoSelecao && !qtdPadrao && !obs) return null;
+            const qVal = qtdPadrao > 0 ? qtdPadrao : 1;
+            const calc = calcularLinha(base, qVal);
+            const extraDesc = `${obs ? ` Observações: ${obs}.` : ''}`;
+
+            return {
+                categoria: base.category,
+                titulo: `${base.title} — ${qVal} m²`,
+                subtitulo: extraDesc.trim(),
+                descricao: base.specs + extraDesc,
+                ...calc
+            };
+        }
+
+        function atualizarAoVivoRemodelacao() {
+            const obj = montarObjetoRemodelacao(false);
+            const box = document.getElementById('live-preview-rem');
+            if (!obj) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            document.getElementById('live-rem-titulo').textContent = obj.titulo;
+            document.getElementById('live-rem-valor').textContent = formatarEuro(obj.precoFinal);
+            document.getElementById('live-rem-desc').textContent = obj.descricao;
+        }
+
+        function limparCamposRemodelacao() {
+            document.getElementById('rem-code').selectedIndex = 0;
+            document.getElementById('rem-qtd').value = '';
+            document.getElementById('pladur-largura').value = '';
+            document.getElementById('pladur-altura').value = '';
+            document.getElementById('pladur-qtd-paredes').value = '';
+            document.getElementById('pladur-area-m2').value = '';
+            document.getElementById('pladur-qtd-portas').value = '';
+            document.getElementById('teto-largura').value = '';
+            document.getElementById('teto-altura').value = '';
+            document.getElementById('teto-area-m2').value = '';
+            document.getElementById('pintura-m2').value = '';
+            document.getElementById('pintura-cor').value = '';
+            document.getElementById('jan-largura').value = '';
+            document.getElementById('jan-altura').value = '';
+            document.getElementById('jan-qtd').value = '';
+            document.getElementById('rem-obs').value = '';
+            document.getElementById('live-preview-rem').classList.add('hidden');
+            ajustarCamposRemodelacao();
+        }
+
+        function adicionarRemodelacao(silencioso = false) {
+            const obj = montarObjetoRemodelacao(true);
+            if (!obj) {
+                if (!silencioso) alert('Selecione primeiro o item a ser remodelado.');
+                return false;
+            }
+            itensOrcamento.push(obj);
+            limparCamposRemodelacao();
+            atualizarPreview();
+            return true;
+        }
+
+        function consolidarItemEmEdicao() {
+            let adicionou = false;
+            const marcCode = document.getElementById('marc-code').value;
+            if (marcCode && BASE_PRECOS[marcCode]) {
+                const objMarc = montarObjetoMarcenaria(true);
+                if (objMarc) {
+                    itensOrcamento.push(objMarc);
+                    limparCamposMarcenaria();
+                    adicionou = true;
+                }
+            }
+            const remCode = document.getElementById('rem-code').value;
+            if (remCode && BASE_PRECOS[remCode]) {
+                const objRem = montarObjetoRemodelacao(true);
+                if (objRem) {
+                    itensOrcamento.push(objRem);
+                    limparCamposRemodelacao();
+                    adicionou = true;
+                }
+            }
+            if (adicionou) {
+                atualizarPreview();
+            }
+            return adicionou;
+        }
+
+        function adicionarItemDoProjeto() {
+            const code = document.getElementById('proj-tipo-item').value;
+            const base = BASE_PRECOS[code];
+            if (!base) return;
+            const larg = parseFloat(document.getElementById('proj-largura').value) || 1;
+            const alt = parseFloat(document.getElementById('proj-altura').value) || 1;
+            const nota = document.getElementById('proj-nota-leitura').value.trim();
+            const area = larg * alt;
+
+            if (code === 'REM-PLD-PAR' || code === 'REM-PLD-TET') {
+                const numFaces = code === 'REM-PLD-PAR' ? 2 : 1;
+                const barr = calcularBarramentoPladur(larg, alt, numFaces, 1);
+                const calcBase = calcularLinha(base, area);
+                const totalMat = Number((calcBase.totalMat + barr.matBarramento).toFixed(2));
+                const totalLab = Number((calcBase.totalLab + barr.labBarramento).toFixed(2));
+                const custoOperacional = Number((totalMat + totalLab).toFixed(2));
+                const precoFinal = Number((calcBase.precoFinal + barr.precoBarramento).toFixed(2));
+                const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
+
+                itensOrcamento.push({
+                    categoria: base.category,
+                    titulo: `${base.title} — ${larg.toFixed(2)} m × ${alt.toFixed(2)} m (${area.toFixed(2)} m²) • ${barr.metrosLineares.toFixed(2)} m barramento`,
+                    subtitulo: nota ? `Leitura do projeto: ${nota}` : 'Item extraído do projeto/referência',
+                    descricao: base.specs + ` Barramento incluído (${barr.metrosLineares.toFixed(2)} m lineares entre chapas e perímetros).` + (nota ? ` Detalhes do projeto: ${nota}.` : ''),
+                    totalMat,
+                    totalLab,
+                    custoOperacional,
+                    lucroLiquido,
+                    precoFinal,
+                    marginPct: (base.margin * 100).toFixed(1) + '%'
+                });
+            } else {
+                const calc = base.unitPricing ? calcularLinha(base, 1) : calcularLinha(base, area);
+                itensOrcamento.push({
+                    categoria: base.category,
+                    titulo: base.unitPricing
+                        ? `${base.title} — 1 un. (${larg.toFixed(2)} m × ${alt.toFixed(2)} m)`
+                        : `${base.title} — ${larg.toFixed(2)} m × ${alt.toFixed(2)} m (${area.toFixed(2)} m²)`,
+                    subtitulo: nota ? `Leitura do projeto: ${nota}` : 'Item extraído do projeto/referência',
+                    descricao: base.specs + (nota ? ` Detalhes do projeto: ${nota}.` : ''),
+                    ...calc
+                });
+            }
+
+            document.getElementById('proj-largura').value = '';
+            document.getElementById('proj-altura').value = '';
+            document.getElementById('proj-nota-leitura').value = '';
+            atualizarPreview();
+        }
+
+        function processarFicheiro(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            anexoAtual = file;
+            const box = document.getElementById('analise-projeto-box');
+            const nomeEl = document.getElementById('arquivo-nome');
+            const statusEl = document.getElementById('arquivo-status');
+            const imgContainer = document.getElementById('preview-imagem-container');
+            const imgEl = document.getElementById('preview-imagem-anexo');
+
+            box.classList.remove('hidden');
+            nomeEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+
+            const nomeUpper = file.name.toUpperCase();
+            if (nomeUpper.includes('MARCENARIA') || nomeUpper.includes('MARMORARIA') || nomeUpper.includes('SERRALHERIA') || nomeUpper.includes('VIRE')) {
+                carregarProjetoReferenciaCompleto(false);
+                statusEl.textContent = '✓ Projeto de referência reconhecido! Todos os itens (medidas, materiais, valores e lucro) foram preenchidos automaticamente na proposta ao lado.';
+            } else {
+                statusEl.textContent = '✓ Projeto / imagem carregado. Pode extrair itens pelas medidas acima, adicionar itens complementares ou adicionar na secção 3.';
+            }
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imgEl.src = e.target.result;
+                    imgContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            atualizarPreview();
+        }
+
+        function limparAnexo() {
+            anexoAtual = null;
+            document.getElementById('input-arquivo').value = '';
+            document.getElementById('input-camera').value = '';
+            document.getElementById('analise-projeto-box').classList.add('hidden');
+            atualizarPreview();
+        }
+
+        function adicionarComplementar() {
+            const code = document.getElementById('comp-tipo').value;
+            const spec = document.getElementById('comp-spec').value.trim();
+            const larg = parseFloat(document.getElementById('comp-largura').value) || 1;
+            const alt = parseFloat(document.getElementById('comp-altura').value) || 1;
+            const qtd = parseInt(document.getElementById('comp-qtd').value) || 1;
+
+            const base = BASE_PRECOS[code];
+            const areaTotal = Math.max(0.5, larg * alt) * qtd;
+            const calc = calcularLinha(base, areaTotal);
+
+            itensOrcamento.push({
+                categoria: base.category,
+                titulo: `${base.title} — ${qtd} un. (${larg.toFixed(2)} m × ${alt.toFixed(2)} m = ${areaTotal.toFixed(2)} m²)`,
+                subtitulo: spec ? `Especificação: ${spec}` : '',
+                descricao: base.specs + (spec ? ` Especificação: ${spec}.` : ''),
+                ...calc
+            });
+
+            document.getElementById('comp-spec').value = '';
+            document.getElementById('comp-largura').value = '';
+            document.getElementById('comp-altura').value = '';
+            document.getElementById('comp-qtd').value = '';
+            atualizarPreview();
+        }
+
+        function removerItem(index) {
+            itensOrcamento.splice(index, 1);
+            atualizarPreview();
+        }
+
+        function atualizarPreview() {
+            const nome = document.getElementById('cliente-nome').value.trim() || 'A preencher';
+            const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
+            const whats = document.getElementById('cliente-whatsapp').value.trim();
+            const email = document.getElementById('cliente-email').value.trim();
+            const contatoStr = [whats, email].filter(Boolean).join(' • ') || '—';
+
+            document.getElementById('prev-nome').textContent = nome;
+            document.getElementById('prev-local').textContent = local;
+            document.getElementById('prev-contato').textContent = contatoStr;
+
+            const anexoLinha = document.getElementById('prev-anexo-linha');
+            if (anexoAtual) {
+                anexoLinha.classList.remove('hidden');
+                document.getElementById('prev-anexo-nome').textContent = anexoAtual.name;
+            } else {
+                anexoLinha.classList.add('hidden');
+            }
+
+            const listaEl = document.getElementById('lista-itens-preview');
+            document.getElementById('contador-itens').textContent = `${itensOrcamento.length} ${itensOrcamento.length === 1 ? 'item' : 'itens'}`;
+
+            if (itensOrcamento.length === 0) {
+                listaEl.innerHTML = `
+                    <div class="text-center py-8 text-xs text-vosty-muted border border-dashed border-vosty-border rounded">
+                        Adicione móveis sob medida ou serviços de remodelação ao lado (ou carregue o PDF do projeto de referência) para visualizar aqui a descrição técnica completa e os valores.
+                    </div>`;
+                document.getElementById('prev-subtotal').textContent = '0,00 €';
+                document.getElementById('prev-total').textContent = '0,00 €';
+                return;
+            }
+
+            let somaCliente = 0;
+
+            listaEl.innerHTML = itensOrcamento.map((item, idx) => {
+                somaCliente += item.precoFinal;
+
+                return `
+                    <div class="pdf-break-avoid border border-vosty-border rounded p-4 bg-white space-y-2 relative">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-vosty-charcoal">${item.categoria}</span>
+                                <h4 class="text-sm font-bold text-vosty-ink leading-snug">${idx + 1}. ${item.titulo}</h4>
+                                ${item.subtitulo ? `<p class="text-[11px] font-medium text-vosty-muted mt-0.5">${item.subtitulo}</p>` : ''}
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="block text-sm font-bold text-vosty-ink">${formatarEuro(item.precoFinal)}</span>
+                                <button type="button" onclick="removerItem(${idx})"
+                                        class="text-[10px] text-red-700 hover:underline mt-1">
+                                    Remover
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-vosty-warm/80 p-2.5 rounded border-l-2 border-vosty-ink text-[11px] text-vosty-ink/90 leading-relaxed">
+                            <strong>O que será executado:</strong> ${item.descricao}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('prev-subtotal').textContent = formatarEuro(somaCliente);
+            document.getElementById('prev-total').textContent = formatarEuro(somaCliente);
+        }
+
+        function limparTextoPDF(txt) {
+            return String(txt || '')
+                .replace(/—/g, '-')
+                .replace(/×/g, 'x')
+                .replace(/•/g, '|')
+                .replace(/€/g, 'EUR');
+        }
+
+        function gerarPDFDireto(nomeCliente) {
+            const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || (typeof jsPDF !== 'undefined' ? jsPDF : null);
+            if (!JsPDFCtor) {
+                alert('Erro ao carregar gerador de PDF. Recarregue a página com Ctrl + F5.');
+                return '';
+            }
+
+            const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+            let y = 18;
+
+            doc.setFillColor(31, 36, 33);
+            doc.rect(14, 12, 182, 24, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(16);
+            doc.text('VOSTY DESIGN', 18, 21);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.text('VOSTY DESIGN Marcenaria e Remodelacao | Portugal & Toda a Europa', 18, 27);
+            doc.text('vostydesign.com | WhatsApp: +351 923 189 914 | vostydesign@gmail.com', 18, 32);
+
+            doc.setFont('helvetica', 'bold');
+            doc.text(limparTextoPDF(numProposta), 192, 21, { align: 'right' });
+            doc.setFont('helvetica', 'normal');
+            doc.text('Data: ' + hojeStr, 192, 27, { align: 'right' });
+
+            y = 44;
+            doc.setTextColor(31, 36, 33);
+            const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
+            const whats = document.getElementById('cliente-whatsapp').value.trim() || '-';
+            const email = document.getElementById('cliente-email').value.trim() || '-';
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text(limparTextoPDF('Cliente: ' + nomeCliente), 14, y);
+            doc.setFont('helvetica', 'normal');
+            doc.text(limparTextoPDF('Local da Obra: ' + local), 14, y + 5);
+            doc.text(limparTextoPDF('Contacto: ' + whats + ' | E-mail: ' + email), 14, y + 10);
+
+            y += 18;
+            doc.setDrawColor(31, 36, 33);
+            doc.line(14, y, 196, y);
+            y += 7;
+
+            let totalCliente = 0;
+
+            itensOrcamento.forEach((it, idx) => {
+                totalCliente += it.precoFinal;
+                const tituloLimpo = limparTextoPDF(`${idx + 1}. ${it.titulo}`);
+                const valorLimpo = limparTextoPDF(formatarEuro(it.precoFinal));
+                const descLimpa = limparTextoPDF('O que sera executado: ' + it.descricao);
+
+                const linhasTitulo = doc.splitTextToSize(tituloLimpo, 145);
+                const linhasDesc = doc.splitTextToSize(descLimpa, 178);
+                const alturaBloco = (linhasTitulo.length * 5) + (linhasDesc.length * 4.2) + 8;
+
+                if (y + alturaBloco > 275) {
+                    doc.addPage();
+                    y = 18;
+                }
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.text(linhasTitulo, 14, y);
+                doc.text(valorLimpo, 196, y, { align: 'right' });
+                y += linhasTitulo.length * 5;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.5);
+                doc.setTextColor(75, 80, 77);
+                doc.text(linhasDesc, 14, y);
+                doc.setTextColor(31, 36, 33);
+                y += (linhasDesc.length * 4.2) + 5;
+            });
+
+            if (y > 260) {
+                doc.addPage();
+                y = 20;
+            }
+
+            doc.setDrawColor(31, 36, 33);
+            doc.line(14, y, 196, y);
+            y += 8;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.text('VALOR TOTAL ESTIMADO:', 14, y);
+            doc.text(limparTextoPDF(formatarEuro(totalCliente)), 196, y, { align: 'right' });
+
+            y += 8;
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8);
+            doc.setTextColor(94, 100, 95);
+            const notaRodape = doc.splitTextToSize(
+                'Estimativa preliminar sujeita a confirmacao tecnica de medidas no local e escolha final de materiais. Site: vostydesign.com | E-mail: vostydesign@gmail.com | WhatsApp: +351 923 189 914.',
+                182
+            );
+            doc.text(notaRodape, 14, y);
+
+            const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+            doc.save(nomeArquivo);
+            return nomeArquivo;
+        }
+
+        function montarDadosInternosVosty(tipoEvento) {
+            const nome = document.getElementById('cliente-nome').value.trim() || 'Cliente';
+            const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
+            const email = document.getElementById('cliente-email').value.trim() || 'Não informado';
+            const whats = document.getElementById('cliente-whatsapp').value.trim() || 'Não informado';
+
+            let tMat = 0, tLab = 0, tLucro = 0, tTotal = 0;
+            const linhasItens = itensOrcamento.map((it, i) => {
+                tMat += it.totalMat;
+                tLab += it.totalLab;
+                tLucro += it.lucroLiquido;
+                tTotal += it.precoFinal;
+                return `${i + 1}. ${it.titulo} | Material: ${formatarEuro(it.totalMat)} | Mão de obra: ${formatarEuro(it.totalLab)} | Lucro: ${formatarEuro(it.lucroLiquido)} | Venda: ${formatarEuro(it.precoFinal)}`;
+            }).join('\n');
+
+            return {
+                assunto: `${tipoEvento} — ${nome} | Venda: ${formatarEuro(tTotal)} | Lucro: ${formatarEuro(tLucro)}`,
+                cliente: nome,
+                local: local,
+                whatsapp: whats,
+                emailCliente: email,
+                custoMaterial: formatarEuro(tMat),
+                maoDeObra: formatarEuro(tLab),
+                lucro: formatarEuro(tLucro),
+                valorVenda: formatarEuro(tTotal),
+                itens: linhasItens
+            };
+        }
+
+        function enviarNotificacaoVosty(dados) {
+            fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    access_key: WEB3FORMS_KEY,
+                    subject: dados.assunto,
+                    from_name: 'Simulador VOSTY DESIGN',
+                    Cliente: dados.cliente,
+                    Telemovel_WhatsApp: dados.whatsapp,
+                    Email_Cliente: dados.emailCliente,
+                    Localidade_Obra: dados.local,
+                    Custo_Material: dados.custoMaterial,
+                    Mao_de_Obra: dados.maoDeObra,
+                    Lucro_VOSTY_DESIGN: dados.lucro,
+                    Valor_de_Venda: dados.valorVenda,
+                    Detalhes: dados.itens
+                })
+            }).catch(() => {});
+        }
+
+        function finalizarOrcamentoResumo() {
+            consolidarItemEmEdicao();
+            if (itensOrcamento.length === 0) {
+                alert('Adicione pelo menos um item ao orçamento antes de finalizar.');
+                return;
+            }
+            atualizarPreview();
+            document.getElementById('documento-pdf-cliente').scrollIntoView({ behavior: 'smooth' });
+            setStatusAcao('✓ Orçamento finalizado e atualizado na pré-visualização.');
+        }
+
+        function baixarPDFCliente() {
+            consolidarItemEmEdicao();
+            if (itensOrcamento.length === 0) {
+                alert('Adicione pelo menos um móvel ou serviço de remodelação antes de descarregar o PDF.');
+                return;
+            }
+            atualizarPreview();
+            const nomeCliente = document.getElementById('cliente-nome').value.trim() || 'Cliente';
+            const nomeArquivo = gerarPDFDireto(nomeCliente);
+
+            const dadosVosty = montarDadosInternosVosty('PDF Descarregado — VOSTY DESIGN');
+            enviarNotificacaoVosty(dadosVosty);
+
+            setStatusAcao(`✓ PDF "${nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
+        }
+
+        function enviarParaCliente() {
+            consolidarItemEmEdicao();
+            if (itensOrcamento.length === 0) {
+                alert('Adicione pelo menos um item ao orçamento primeiro.');
+                return;
+            }
+            const emailCliente = document.getElementById('cliente-email').value.trim();
+            if (!emailCliente) {
+                alert('Preencha o E-mail do cliente no passo 1 para enviar a cópia.');
+                return;
+            }
+
+            const nome = document.getElementById('cliente-nome').value.trim() || 'Cliente';
+            const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
+            const nomeArquivoPDF = gerarPDFDireto(nome);
+
+            let total = 0;
+            const linhasItensCompletas = itensOrcamento.map((it, i) => {
+                total += it.precoFinal;
+                return `${i + 1}. ${it.titulo} — ${formatarEuro(it.precoFinal)}\n   Detalhes: ${it.descricao}`;
+            }).join('\n\n');
+
+            const assunto = encodeURIComponent(`${numProposta} — VOSTY DESIGN (${nome})`);
+            const corpo = encodeURIComponent(
+                `Olá ${nome},\n\n` +
+                `Segue a proposta detalhada da VOSTY DESIGN (${numProposta} | Data: ${hojeStr}).\n` +
+                `Local da obra: ${local}\n` +
+                `PDF completo descarregado no dispositivo: ${nomeArquivoPDF}\n\n` +
+                `ITENS E DESCRIÇÃO COMPLETA:\n\n${linhasItensCompletas}\n\n` +
+                `VALOR TOTAL ESTIMADO: ${formatarEuro(total)}\n\n` +
+                `VOSTY DESIGN Marcenaria e Remodelação\n` +
+                `Site: vostydesign.com | WhatsApp: +351 923 189 914 | E-mail: vostydesign@gmail.com`
+            );
+
+            const dadosVosty = montarDadosInternosVosty('Proposta Enviada ao Cliente — VOSTY DESIGN');
+            enviarNotificacaoVosty(dadosVosty);
+
+            setStatusAcao(
+                `✓ PDF completo "${nomeArquivoPDF}" descarregado e o seu programa de e-mail foi aberto com a proposta preenchida para ${emailCliente} (anexe o PDF "${nomeArquivoPDF}" se quiser enviá-lo junto e clique em Enviar — sem passar por filtros de spam externos).`
+            );
+
+            window.location.href = `mailto:${encodeURIComponent(emailCliente)}?cc=${encodeURIComponent(VOSTY_EMAIL)}&subject=${assunto}&body=${corpo}`;
+        }
+
+        function finalizarComVosty() {
+            consolidarItemEmEdicao();
+            if (itensOrcamento.length === 0) {
+                alert('Adicione pelo menos um item ao orçamento antes de avançar.');
+                return;
+            }
+
+            document.getElementById('modal-fechar-projeto').classList.remove('hidden');
+
+            const dadosVosty = montarDadosInternosVosty('INTENÇÃO DE FECHAR PROJETO — VOSTY DESIGN');
+            enviarNotificacaoVosty(dadosVosty);
+
+            setStatusAcao(`✓ Intenção de fechar projeto registada e enviada para ${VOSTY_EMAIL} com Custo do Material, Mão de Obra, Lucro e Valor de Venda.`);
+        }
+
+        function limparTudo() {
+            itensOrcamento = [];
+            limparAnexo();
+            limparCamposMarcenaria();
+            limparCamposRemodelacao();
+            document.getElementById('cliente-nome').value = '';
+            document.getElementById('cliente-local').value = '';
+            document.getElementById('cliente-whatsapp').value = '';
+            document.getElementById('cliente-email').value = '';
+            document.getElementById('status-acao-final').classList.add('hidden');
+            atualizarPreview();
+        }
+    </script>
 </body>
 </html>
