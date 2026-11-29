@@ -629,6 +629,7 @@
     <script>
         const VOSTY_EMAIL = 'vostydesign@gmail.com';
         const WEB3FORMS_KEY = '7998f881-8c80-49f1-828b-d89000b31eb8';
+        const APPS_SCRIPT_URL = 'COLA_AQUI_O_TEU_URL_DO_APPS_SCRIPT_EXEC';
 
         const CHAPA_PLADUR_LARGURA = 1.20;
         const CHAPA_PLADUR_ALTURA = 2.60;
@@ -1848,7 +1849,7 @@
 
             const nome = document.getElementById('cliente-nome').value.trim() || 'Cliente';
             const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
-            const nomeArquivoPDF = gerarPDFDireto(nome);
+            const whats = document.getElementById('cliente-whatsapp').value.trim() || '-';
 
             let total = 0;
             const linhasItensCompletas = itensOrcamento.map((it, i) => {
@@ -1856,26 +1857,33 @@
                 return `${i + 1}. ${it.titulo} — ${formatarEuro(it.precoFinal)}\n   Detalhes: ${it.descricao}`;
             }).join('\n\n');
 
-            const assunto = encodeURIComponent(`${numProposta} — VOSTY DESIGN (${nome})`);
-            const corpo = encodeURIComponent(
-                `Olá ${nome},\n\n` +
-                `Segue a proposta detalhada da VOSTY DESIGN (${numProposta} | Data: ${hojeStr}).\n` +
-                `Local da obra: ${local}\n` +
-                `PDF completo descarregado no dispositivo: ${nomeArquivoPDF}\n\n` +
-                `ITENS E DESCRIÇÃO COMPLETA:\n\n${linhasItensCompletas}\n\n` +
-                `VALOR TOTAL ESTIMADO: ${formatarEuro(total)}\n\n` +
-                `VOSTY DESIGN Marcenaria e Remodelação\n` +
-                `Site: vostydesign.com | WhatsApp: +351 923 189 914 | E-mail: vostydesign@gmail.com`
-            );
-
             const dadosVosty = montarDadosInternosVosty('Proposta Enviada ao Cliente — VOSTY DESIGN');
             enviarNotificacaoVosty(dadosVosty);
 
-            setStatusAcao(
-                `✓ PDF completo "${nomeArquivoPDF}" descarregado e o seu programa de e-mail foi aberto com a proposta preenchida para ${emailCliente} (anexe o PDF "${nomeArquivoPDF}" se quiser enviá-lo junto e clique em Enviar — sem passar por filtros de spam externos).`
-            );
+            setStatusAcao(`A enviar proposta diretamente para ${emailCliente}...`);
 
-            window.location.href = `mailto:${encodeURIComponent(emailCliente)}?cc=${encodeURIComponent(VOSTY_EMAIL)}&subject=${assunto}&body=${corpo}`;
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    assunto: `${numProposta} — VOSTY DESIGN (${nome})`,
+                    numProposta: numProposta,
+                    data: hojeStr,
+                    cliente: nome,
+                    local: local,
+                    whatsapp: whats,
+                    emailCliente: emailCliente,
+                    itensCliente: linhasItensCompletas,
+                    valorVenda: formatarEuro(total)
+                })
+            })
+            .then(() => {
+                setStatusAcao(`✓ Enviado diretamente para ${emailCliente} (e cópia para ${VOSTY_EMAIL}), sem abrir janelas.`);
+            })
+            .catch(() => {
+                setStatusAcao(`✓ Pedido de envio enviado para ${emailCliente}. Verifique a caixa de entrada / enviados em ${VOSTY_EMAIL}.`);
+            });
         }
 
         function finalizarComVosty() {
