@@ -1752,8 +1752,28 @@
 
             const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
             const isMobile = /Android|iPhone|iPad|iPod|Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
+            const isInAppBrowser = /Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
 
-            if (isMobile) {
+            if (isInAppBrowser) {
+                const pdfDataUri = doc.output('datauristring');
+                const novaAba = window.open('', '_blank');
+                if (novaAba) {
+                    novaAba.document.write(
+                        '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                        '<title>' + nomeArquivo + '</title></head>' +
+                        '<body style="margin:0;background:#1F2421;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;height:100vh">' +
+                        '<div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;background:#1F2421;font-size:13px">' +
+                        '<span><strong>VOSTY DESIGN</strong> — Proposta PDF</span>' +
+                        '<a href="' + pdfDataUri + '" download="' + nomeArquivo + '" style="background:#fff;color:#1F2421;padding:6px 12px;border-radius:4px;text-decoration:none;font-weight:bold">Guardar PDF</a>' +
+                        '</div>' +
+                        '<iframe src="' + pdfDataUri + '" style="flex:1;width:100%;border:0;background:#fff"></iframe>' +
+                        '</body></html>'
+                    );
+                    novaAba.document.close();
+                } else {
+                    window.location.href = pdfDataUri;
+                }
+            } else if (isMobile) {
                 const pdfBlob = doc.output('blob');
                 const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
 
@@ -1774,9 +1794,6 @@
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
-                    setTimeout(() => {
-                        window.location.href = blobUrl;
-                    }, 300);
                 }
             } else {
                 doc.save(nomeArquivo);
@@ -1815,6 +1832,40 @@
         }
 
         function enviarNotificacaoVosty(dados) {
+            const resumoInterno =
+                `=== RESUMO INTERNO VOSTY DESIGN (CONFIDENCIAL) ===\n` +
+                `Proposta: ${numProposta} | Data: ${hojeStr}\n` +
+                `Cliente: ${dados.cliente}\n` +
+                `WhatsApp: ${dados.whatsapp}\n` +
+                `E-mail do Cliente: ${dados.emailCliente}\n` +
+                `Local da Obra: ${dados.local}\n\n` +
+                `CUSTO DE MATERIAL: ${dados.custoMaterial}\n` +
+                `MÃO DE OBRA: ${dados.maoDeObra}\n` +
+                `LUCRO VOSTY DESIGN: ${dados.lucro}\n` +
+                `VALOR DE VENDA AO CLIENTE: ${dados.valorVenda}\n\n` +
+                `ITENS DISCRIMINADOS:\n${dados.itens}`;
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    assunto: dados.assunto,
+                    numProposta: numProposta,
+                    data: hojeStr,
+                    cliente: dados.cliente,
+                    local: dados.local,
+                    whatsapp: dados.whatsapp,
+                    emailCliente: VOSTY_EMAIL,
+                    itensCliente: resumoInterno,
+                    valorVenda: dados.valorVenda,
+                    custoMaterial: dados.custoMaterial,
+                    maoDeObra: dados.maoDeObra,
+                    lucro: dados.lucro,
+                    internoVosty: true
+                })
+            }).catch(() => {});
+
             fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
                 headers: {
