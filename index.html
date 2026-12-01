@@ -906,9 +906,20 @@
             };
         }
 
-        function setStatusAcao(msg) {
+        function setStatusAcao(msg, htmlExtra = '') {
             const el = document.getElementById('status-acao-final');
-            el.textContent = msg;
+            if (htmlExtra) {
+                el.innerHTML = '';
+                const p = document.createElement('p');
+                p.textContent = msg;
+                el.appendChild(p);
+                const div = document.createElement('div');
+                div.className = 'mt-2';
+                div.innerHTML = htmlExtra;
+                el.appendChild(div);
+            } else {
+                el.textContent = msg;
+            }
             el.classList.remove('hidden');
         }
 
@@ -1653,7 +1664,7 @@
             const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || (typeof jsPDF !== 'undefined' ? jsPDF : null);
             if (!JsPDFCtor) {
                 alert('Erro ao carregar gerador de PDF. Recarregue a página com Ctrl + F5.');
-                return '';
+                return { nomeArquivo: '', blobUrl: '', dataUri: '', isInAppBrowser: false };
             }
 
             const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
@@ -1751,61 +1762,57 @@
             doc.text(notaRodape, 14, y);
 
             const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
-            const isMobile = /Android|iPhone|iPad|iPod|Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
-            const isInAppBrowser = /Instagram|FBAN|FBAV|WhatsApp/i.test(navigator.userAgent);
+            const ua = navigator.userAgent || '';
+            const isInAppBrowser = /Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
+            const isMobile = /Android|iPhone|iPad|iPod|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
 
-            if (isInAppBrowser) {
-                const pdfBlob = doc.output('blob');
-                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-                const blobUrl = URL.createObjectURL(pdfBlob);
+            const pdfBlob = doc.output('blob');
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            const dataUri = doc.output('datauristring');
 
-                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                    navigator.share({
-                        files: [pdfFile],
-                        title: nomeArquivo
-                    }).catch(() => {
-                        const link = document.createElement('a');
-                        link.href = blobUrl;
-                        link.download = nomeArquivo;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                    });
-                } else {
-                    const link = document.createElement('a');
-                    link.href = blobUrl;
-                    link.download = nomeArquivo;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                }
-            } else if (isMobile) {
-                const pdfBlob = doc.output('blob');
-                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-
-                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                    navigator.share({
-                        files: [pdfFile],
-                        title: nomeArquivo
-                    }).catch(() => {
-                        const blobUrl = URL.createObjectURL(pdfBlob);
-                        window.open(blobUrl, '_blank');
-                    });
-                } else {
-                    const blobUrl = URL.createObjectURL(pdfBlob);
+            function abrirOuBaixarNoTelemovel() {
+                const novaJanela = window.open(blobUrl, '_blank');
+                if (!novaJanela) {
                     const link = document.createElement('a');
                     link.href = blobUrl;
                     link.download = nomeArquivo;
                     link.target = '_blank';
+                    link.rel = 'noopener';
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
+                }
+            }
+
+            if (isInAppBrowser) {
+                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    navigator.share({
+                        files: [pdfFile],
+                        title: nomeArquivo
+                    }).catch(() => {
+                        abrirOuBaixarNoTelemovel();
+                    });
+                } else {
+                    abrirOuBaixarNoTelemovel();
+                }
+            } else if (isMobile) {
+                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    navigator.share({
+                        files: [pdfFile],
+                        title: nomeArquivo
+                    }).catch(() => {
+                        abrirOuBaixarNoTelemovel();
+                    });
+                } else {
+                    abrirOuBaixarNoTelemovel();
                 }
             } else {
                 doc.save(nomeArquivo);
             }
 
-            return nomeArquivo;
+            return { nomeArquivo, blobUrl, dataUri, isInAppBrowser };
         }
 
         function montarDadosInternosVosty(tipoEvento) {
@@ -1914,12 +1921,30 @@
             }
             atualizarPreview();
             const nomeCliente = document.getElementById('cliente-nome').value.trim() || 'Cliente';
-            const nomeArquivo = gerarPDFDireto(nomeCliente);
+            const resPdf = gerarPDFDireto(nomeCliente);
 
             const dadosVosty = montarDadosInternosVosty('PDF Descarregado — VOSTY DESIGN');
             enviarNotificacaoVosty(dadosVosty);
 
-            setStatusAcao(`✓ PDF "${nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
+            if (resPdf.isInAppBrowser && resPdf.blobUrl) {
+                const botoesInstagram = `
+                    <div class="flex flex-col gap-2 pt-1">
+                        <a href="${resPdf.blobUrl}" target="_blank" rel="noopener"
+                           class="w-full text-center bg-vosty-ink text-white text-xs font-bold uppercase tracking-wider rounded py-2.5 px-3">
+                            📄 Abrir / Guardar PDF Agora
+                        </a>
+                        <span class="text-[11px] text-vosty-muted">
+                            Se o navegador do Instagram bloquear o download automático, toque nos <strong>3 pontinhos (•••)</strong> no canto superior direito e escolha <strong>"Abrir no navegador"</strong> (Chrome / Safari).
+                        </span>
+                    </div>
+                `;
+                setStatusAcao(
+                    `✓ PDF "${resPdf.nomeArquivo}" gerado e resumo enviado para ${VOSTY_EMAIL}.`,
+                    botoesInstagram
+                );
+            } else {
+                setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
+            }
         }
 
         function enviarParaCliente() {
