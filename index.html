@@ -6,7 +6,6 @@
     <title>VOSTY DESIGN | Simulador oficial de marcenaria e remodelação</title>
     <meta name="description" content="Simulador oficial de marcenaria e remodelação — VOSTY DESIGN Marcenaria e Remodelação em Portugal e toda a Europa.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -512,14 +511,14 @@
                 </section>
             </div>
 
-            <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO DO ORÇAMENTO & PDF (5 colunas) -->
+            <!-- COLUNA DIREITA: PRÉ-VISUALIZAÇÃO DO ORÇAMENTO (5 colunas) -->
             <div class="lg:col-span-5 space-y-5">
                 <div class="flex items-center justify-between">
-                    <h2 class="font-serif text-2xl font-bold text-vosty-ink">Pré-Visualização da Proposta (PDF)</h2>
+                    <h2 class="font-serif text-2xl font-bold text-vosty-ink">Pré-Visualização da Proposta</h2>
                     <span id="contador-itens" class="text-xs font-semibold bg-vosty-ink text-white rounded px-3 py-1">0 itens</span>
                 </div>
 
-                <!-- FOLHA DO ORÇAMENTO DO CLIENTE (PDF) -->
+                <!-- FOLHA DO ORÇAMENTO DO CLIENTE -->
                 <div id="documento-pdf-cliente" class="pdf-sheet border border-vosty-border rounded-lg shadow-md p-6 sm:p-8 space-y-6">
                     <div class="border-b-2 border-vosty-ink pb-4 flex justify-between items-start gap-4">
                         <div>
@@ -574,11 +573,6 @@
                         ✓ Finalizar Orçamento
                     </button>
 
-                    <button type="button" id="btn-baixar-pdf-cliente" onclick="baixarPDFCliente()"
-                            class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-bold uppercase tracking-widest rounded py-3.5 px-4 transition flex items-center justify-center gap-2">
-                        📥 Descarregar Proposta Completa em PDF (Cliente)
-                    </button>
-
                     <button type="button" id="btn-enviar-cliente" onclick="enviarParaCliente()"
                             class="w-full bg-vosty-warm hover:bg-vosty-sand text-vosty-ink border border-vosty-ink/30 text-xs font-bold uppercase tracking-widest rounded py-3.5 px-4 transition flex items-center justify-center gap-2">
                         ✉️ Enviar cópia para o e-mail do cliente
@@ -586,7 +580,7 @@
 
                     <button type="button" id="btn-fechar-vosty" onclick="finalizarComVosty()"
                             class="w-full bg-vosty-ink hover:bg-vosty-charcoal text-white text-xs font-bold uppercase tracking-widest rounded py-4 px-4 transition shadow-sm flex items-center justify-center gap-2 text-center">
-                        Gostou desta proposta? Vamos fechar este projeto com a VOSTY DESIGN? Entre em contato
+                        Gostou desta proposta? Vamos fechar este projeto com a VOSTY DESIGN? Clique aqui
                     </button>
 
                     <p id="status-acao-final" class="hidden text-xs text-vosty-ink bg-vosty-warm border border-vosty-border rounded p-3 leading-relaxed"></p>
@@ -600,28 +594,6 @@
 
         </div>
     </main>
-
-    <!-- Visualizador Interno de PDF (para Instagram / WebView) -->
-    <div id="modal-visualizador-pdf" class="fixed inset-0 z-50 hidden bg-black/80 flex flex-col">
-        <div class="bg-vosty-ink text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
-            <div class="min-w-0">
-                <p id="modal-pdf-titulo" class="text-xs font-bold truncate">Proposta VOSTY DESIGN</p>
-                <p id="modal-pdf-subtitulo" class="text-[11px] text-white/75">PDF completo gerado</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="btn-salvar-pdf-modal" onclick="salvarArquivoPdfDoModal()"
-                        class="bg-white text-vosty-ink text-xs font-bold rounded px-3 py-2">
-                    Salvar
-                </button>
-                <button type="button" onclick="fecharModalPdf()"
-                        class="bg-white/15 text-white text-xs font-bold rounded px-3 py-2">
-                    Fechar ✕
-                </button>
-            </div>
-        </div>
-        <div id="modal-pdf-paginas" class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col items-center bg-neutral-800">
-        </div>
-    </div>
 
     <!-- Janela de Confirmação ao Fechar Projeto com a VOSTY DESIGN -->
     <div id="modal-fechar-projeto" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
@@ -661,7 +633,6 @@
 
         let itensOrcamento = [];
         let anexoAtual = null;
-        let ultimoPdfGerado = null;
 
         const hojeStr = new Date().toLocaleDateString('pt-PT');
         const numProposta = 'PROPOSTA #VD-' + Math.floor(1000 + Math.random() * 9000);
@@ -1098,7 +1069,7 @@
             });
             atualizarPreview();
             if (mostrarAviso) {
-                alert('Todos os itens do projeto de referência (medidas, materiais, valores e lucro) foram carregados no orçamento e no PDF!');
+                alert('Todos os itens do projeto de referência (medidas, materiais, valores e lucro) foram carregados no orçamento!');
             }
         }
 
@@ -1664,240 +1635,6 @@
             document.getElementById('prev-total').textContent = formatarEuro(somaCliente);
         }
 
-        function limparTextoPDF(txt) {
-            return String(txt || '')
-                .replace(/—/g, '-')
-                .replace(/×/g, 'x')
-                .replace(/•/g, '|')
-                .replace(/€/g, 'EUR');
-        }
-
-        function carregarPdfJsParaVisualizador() {
-            return new Promise((resolve) => {
-                if (window.pdfjsLib) {
-                    resolve(window.pdfjsLib);
-                    return;
-                }
-                const script = document.createElement('script');
-                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-                script.onload = () => {
-                    if (window.pdfjsLib) {
-                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                        resolve(window.pdfjsLib);
-                    } else {
-                        resolve(null);
-                    }
-                };
-                script.onerror = () => resolve(null);
-                document.head.appendChild(script);
-            });
-        }
-
-        function fecharModalPdf() {
-            document.getElementById('modal-visualizador-pdf').classList.add('hidden');
-        }
-
-        function dispararDownloadDireto(pdfBlob, nomeArquivo) {
-            const blobUrl = URL.createObjectURL(pdfBlob);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = nomeArquivo;
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-                URL.revokeObjectURL(blobUrl);
-            }, 15000);
-        }
-
-        function salvarArquivoPdfDoModal() {
-            if (!ultimoPdfGerado) return;
-            const { nomeArquivo, pdfBlob } = ultimoPdfGerado;
-            const subtituloEl = document.getElementById('modal-pdf-subtitulo');
-            if (pdfBlob) {
-                dispararDownloadDireto(pdfBlob, nomeArquivo);
-            }
-            if (subtituloEl) {
-                subtituloEl.textContent = 'Download iniciado. Se o Instagram bloquear o ficheiro, use "Enviar cópia para o e-mail".';
-            }
-        }
-
-        async function abrirPdfCompletoNoInstagram(pdfInfo) {
-            const modal = document.getElementById('modal-visualizador-pdf');
-            const tituloEl = document.getElementById('modal-pdf-titulo');
-            const subtituloEl = document.getElementById('modal-pdf-subtitulo');
-            const container = document.getElementById('modal-pdf-paginas');
-
-            tituloEl.textContent = pdfInfo.nomeArquivo;
-            if (subtituloEl) subtituloEl.textContent = 'PDF completo gerado';
-            container.innerHTML = '<p class="text-white text-xs py-6">A abrir PDF completo...</p>';
-            modal.classList.remove('hidden');
-
-            const pdfjs = await carregarPdfJsParaVisualizador();
-            if (!pdfjs || !pdfInfo.arrayBuffer) {
-                container.innerHTML = '';
-                const iframe = document.createElement('iframe');
-                iframe.src = pdfInfo.blobUrl;
-                iframe.className = 'w-full h-full bg-white rounded';
-                container.appendChild(iframe);
-                return;
-            }
-
-            try {
-                const loadingTask = pdfjs.getDocument({ data: new Uint8Array(pdfInfo.arrayBuffer.slice(0)) });
-                const pdf = await loadingTask.promise;
-                container.innerHTML = '';
-
-                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const viewportBase = page.getViewport({ scale: 1 });
-                    const larguraAlvo = Math.min(window.innerWidth - 24, 820);
-                    const escala = Math.max(1.5, (larguraAlvo / viewportBase.width) * (window.devicePixelRatio || 1.5));
-                    const viewport = page.getViewport({ scale: escala });
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = viewport.width;
-                    canvas.height = viewport.height;
-                    canvas.style.width = '100%';
-                    canvas.style.maxWidth = '820px';
-                    canvas.style.height = 'auto';
-                    canvas.className = 'bg-white shadow-lg rounded';
-
-                    const ctx = canvas.getContext('2d');
-                    await page.render({ canvasContext: ctx, viewport }).promise;
-                    container.appendChild(canvas);
-                }
-            } catch (e) {
-                container.innerHTML = '';
-                const iframe = document.createElement('iframe');
-                iframe.src = pdfInfo.blobUrl;
-                iframe.className = 'w-full h-full bg-white rounded';
-                container.appendChild(iframe);
-            }
-        }
-
-        function gerarPDFDireto(nomeCliente) {
-            const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || (typeof jsPDF !== 'undefined' ? jsPDF : null);
-            if (!JsPDFCtor) {
-                alert('Erro ao carregar gerador de PDF. Recarregue a página com Ctrl + F5.');
-                return { nomeArquivo: '', blobUrl: '', dataUri: '', isInAppBrowser: false };
-            }
-
-            const doc = new JsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-            let y = 18;
-
-            doc.setFillColor(31, 36, 33);
-            doc.rect(14, 12, 182, 24, 'F');
-
-            doc.setTextColor(255, 255, 255);
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(16);
-            doc.text('VOSTY DESIGN', 18, 21);
-
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(9);
-            doc.text('VOSTY DESIGN Marcenaria e Remodelacao | Portugal & Toda a Europa', 18, 27);
-            doc.text('vostydesign.com | WhatsApp: +351 923 189 914 | vostydesign@gmail.com', 18, 32);
-
-            doc.setFont('helvetica', 'bold');
-            doc.text(limparTextoPDF(numProposta), 192, 21, { align: 'right' });
-            doc.setFont('helvetica', 'normal');
-            doc.text('Data: ' + hojeStr, 192, 27, { align: 'right' });
-
-            y = 44;
-            doc.setTextColor(31, 36, 33);
-            const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
-            const whats = document.getElementById('cliente-whatsapp').value.trim() || '-';
-            const email = document.getElementById('cliente-email').value.trim() || '-';
-
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(10);
-            doc.text(limparTextoPDF('Cliente: ' + nomeCliente), 14, y);
-            doc.setFont('helvetica', 'normal');
-            doc.text(limparTextoPDF('Local da Obra: ' + local), 14, y + 5);
-            doc.text(limparTextoPDF('Contacto: ' + whats + ' | E-mail: ' + email), 14, y + 10);
-
-            y += 18;
-            doc.setDrawColor(31, 36, 33);
-            doc.line(14, y, 196, y);
-            y += 7;
-
-            let totalCliente = 0;
-
-            itensOrcamento.forEach((it, idx) => {
-                totalCliente += it.precoFinal;
-                const tituloLimpo = limparTextoPDF(`${idx + 1}. ${it.titulo}`);
-                const valorLimpo = limparTextoPDF(formatarEuro(it.precoFinal));
-                const descLimpa = limparTextoPDF('O que sera executado: ' + it.descricao);
-
-                const linhasTitulo = doc.splitTextToSize(tituloLimpo, 145);
-                const linhasDesc = doc.splitTextToSize(descLimpa, 178);
-                const alturaBloco = (linhasTitulo.length * 5) + (linhasDesc.length * 4.2) + 8;
-
-                if (y + alturaBloco > 275) {
-                    doc.addPage();
-                    y = 18;
-                }
-
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(10);
-                doc.text(linhasTitulo, 14, y);
-                doc.text(valorLimpo, 196, y, { align: 'right' });
-                y += linhasTitulo.length * 5;
-
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(8.5);
-                doc.setTextColor(75, 80, 77);
-                doc.text(linhasDesc, 14, y);
-                doc.setTextColor(31, 36, 33);
-                y += (linhasDesc.length * 4.2) + 5;
-            });
-
-            if (y > 260) {
-                doc.addPage();
-                y = 20;
-            }
-
-            doc.setDrawColor(31, 36, 33);
-            doc.line(14, y, 196, y);
-            y += 8;
-
-            doc.setFont('helvetica', 'bold');
-            doc.setFontSize(12);
-            doc.text('VALOR TOTAL ESTIMADO:', 14, y);
-            doc.text(limparTextoPDF(formatarEuro(totalCliente)), 196, y, { align: 'right' });
-
-            y += 8;
-            doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8);
-            doc.setTextColor(94, 100, 95);
-            const notaRodape = doc.splitTextToSize(
-                'Estimativa preliminar sujeita a confirmacao tecnica de medidas no local e escolha final de materiais. Site: vostydesign.com | E-mail: vostydesign@gmail.com | WhatsApp: +351 923 189 914.',
-                182
-            );
-            doc.text(notaRodape, 14, y);
-
-            const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
-            const ua = navigator.userAgent || '';
-            const isInAppBrowser = /Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
-
-            const arrayBuffer = doc.output('arraybuffer');
-            const pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
-            const blobUrl = URL.createObjectURL(pdfBlob);
-            const dataUri = doc.output('datauristring');
-
-            ultimoPdfGerado = { nomeArquivo, pdfBlob, blobUrl, dataUri, arrayBuffer };
-
-            if (isInAppBrowser) {
-                abrirPdfCompletoNoInstagram(ultimoPdfGerado);
-            } else {
-                dispararDownloadDireto(pdfBlob, nomeArquivo);
-            }
-
-            return { nomeArquivo, blobUrl, dataUri, isInAppBrowser };
-        }
-
         function montarDadosInternosVosty(tipoEvento) {
             const nome = document.getElementById('cliente-nome').value.trim() || 'Cliente';
             const local = document.getElementById('cliente-local').value.trim() || 'Portugal / Toda a Europa';
@@ -1994,22 +1731,6 @@
             atualizarPreview();
             document.getElementById('documento-pdf-cliente').scrollIntoView({ behavior: 'smooth' });
             setStatusAcao('✓ Orçamento finalizado e atualizado na pré-visualização.');
-        }
-
-        function baixarPDFCliente() {
-            consolidarItemEmEdicao();
-            if (itensOrcamento.length === 0) {
-                alert('Adicione pelo menos um móvel ou serviço de remodelação antes de descarregar o PDF.');
-                return;
-            }
-            atualizarPreview();
-            const nomeCliente = document.getElementById('cliente-nome').value.trim() || 'Cliente';
-            const resPdf = gerarPDFDireto(nomeCliente);
-
-            const dadosVosty = montarDadosInternosVosty('PDF Descarregado — VOSTY DESIGN');
-            enviarNotificacaoVosty(dadosVosty);
-
-            setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" gerado com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
         }
 
         function enviarParaCliente() {
