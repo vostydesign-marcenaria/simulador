@@ -601,23 +601,17 @@
         </div>
     </main>
 
-    <!-- Visualizador Interno de PDF (para Instagram / WebView sem sair da página) -->
+    <!-- Visualizador Interno de PDF (para Instagram / WebView) -->
     <div id="modal-visualizador-pdf" class="fixed inset-0 z-50 hidden bg-black/80 flex flex-col">
         <div class="bg-vosty-ink text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
             <div class="min-w-0">
                 <p id="modal-pdf-titulo" class="text-xs font-bold truncate">Proposta VOSTY DESIGN</p>
-                <p class="text-[11px] text-white/75">PDF completo gerado • Pode visualizar, partilhar ou guardar</p>
+                <p class="text-[11px] text-white/75">PDF completo gerado</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="btn-partilhar-pdf-modal" onclick="partilharOuDescarregarPdfAtual()"
-                        class="bg-white text-vosty-ink text-[11px] font-bold uppercase tracking-wider rounded px-3 py-2">
-                    Guardar / Partilhar
-                </button>
-                <button type="button" onclick="fecharModalPdf()"
-                        class="bg-white/15 text-white text-xs font-bold rounded px-3 py-2">
-                    Fechar ✕
-                </button>
-            </div>
+            <button type="button" onclick="fecharModalPdf()"
+                    class="bg-white/15 text-white text-xs font-bold rounded px-3 py-2 shrink-0">
+                Fechar ✕
+            </button>
         </div>
         <div id="modal-pdf-paginas" class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col items-center bg-neutral-800">
         </div>
@@ -929,20 +923,9 @@
             };
         }
 
-        function setStatusAcao(msg, htmlExtra = '') {
+        function setStatusAcao(msg) {
             const el = document.getElementById('status-acao-final');
-            if (htmlExtra) {
-                el.innerHTML = '';
-                const p = document.createElement('p');
-                p.textContent = msg;
-                el.appendChild(p);
-                const div = document.createElement('div');
-                div.className = 'mt-2';
-                div.innerHTML = htmlExtra;
-                el.appendChild(div);
-            } else {
-                el.textContent = msg;
-            }
+            el.textContent = msg;
             el.classList.remove('hidden');
         }
 
@@ -1760,31 +1743,18 @@
             }
         }
 
-        function partilharOuDescarregarPdfAtual() {
-            if (!ultimoPdfGerado) return;
-            const { pdfBlob, nomeArquivo, dataUri } = ultimoPdfGerado;
-            const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-
-            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                navigator.share({
-                    files: [pdfFile],
-                    title: nomeArquivo
-                }).catch(() => {
-                    const link = document.createElement('a');
-                    link.href = dataUri;
-                    link.download = nomeArquivo;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                });
-            } else {
-                const link = document.createElement('a');
-                link.href = dataUri;
-                link.download = nomeArquivo;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
+        function acionarDownloadDireto(dataUri, nomeArquivo) {
+            try {
+                const a = document.createElement('a');
+                a.href = dataUri;
+                a.download = nomeArquivo;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                }, 500);
+            } catch (_) {}
         }
 
         function gerarPDFDireto(nomeCliente) {
@@ -1901,25 +1871,16 @@
             ultimoPdfGerado = { nomeArquivo, pdfBlob, blobUrl, dataUri, arrayBuffer };
 
             if (isInAppBrowser) {
+                acionarDownloadDireto(dataUri, nomeArquivo);
                 abrirPdfCompletoNoInstagram(ultimoPdfGerado);
+            } else if (isMobile) {
+                acionarDownloadDireto(dataUri, nomeArquivo);
                 const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
                 if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
                     navigator.share({
                         files: [pdfFile],
                         title: nomeArquivo
                     }).catch(() => {});
-                }
-            } else if (isMobile) {
-                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                    navigator.share({
-                        files: [pdfFile],
-                        title: nomeArquivo
-                    }).catch(() => {
-                        doc.save(nomeArquivo);
-                    });
-                } else {
-                    doc.save(nomeArquivo);
                 }
             } else {
                 doc.save(nomeArquivo);
@@ -2039,26 +2000,7 @@
             const dadosVosty = montarDadosInternosVosty('PDF Descarregado — VOSTY DESIGN');
             enviarNotificacaoVosty(dadosVosty);
 
-            if (resPdf.isInAppBrowser) {
-                const botoesInstagram = `
-                    <div class="flex flex-col gap-2 pt-1">
-                        <button type="button" onclick="abrirPdfCompletoNoInstagram(ultimoPdfGerado)"
-                           class="w-full text-center bg-vosty-ink text-white text-xs font-bold uppercase tracking-wider rounded py-2.5 px-3">
-                            📄 Ver PDF Completo Agora
-                        </button>
-                        <button type="button" onclick="partilharOuDescarregarPdfAtual()"
-                           class="w-full text-center bg-vosty-slatebtn text-white text-xs font-bold uppercase tracking-wider rounded py-2.5 px-3">
-                            📥 Guardar / Partilhar Ficheiro PDF
-                        </button>
-                    </div>
-                `;
-                setStatusAcao(
-                    `✓ PDF "${resPdf.nomeArquivo}" aberto aqui no Instagram e resumo enviado para ${VOSTY_EMAIL}.`,
-                    botoesInstagram
-                );
-            } else {
-                setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
-            }
+            setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
         }
 
         function enviarParaCliente() {
