@@ -606,10 +606,10 @@
         <div class="bg-vosty-ink text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
             <div class="min-w-0">
                 <p id="modal-pdf-titulo" class="text-xs font-bold truncate">Proposta VOSTY DESIGN</p>
-                <p class="text-[11px] text-white/75">PDF completo gerado</p>
+                <p id="modal-pdf-subtitulo" class="text-[11px] text-white/75">PDF completo gerado</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="salvarArquivoPdfDoModal()"
+                <button type="button" id="btn-salvar-pdf-modal" onclick="salvarArquivoPdfDoModal()"
                         class="bg-white text-vosty-ink text-xs font-bold rounded px-3 py-2">
                     Salvar
                 </button>
@@ -1705,36 +1705,45 @@
                     const arquivoPdf = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
                     if (!navigator.canShare || navigator.canShare({ files: [arquivoPdf] })) {
                         await navigator.share({
-                            title: nomeArquivo,
-                            files: [arquivoPdf]
+                            files: [arquivoPdf],
+                            title: nomeArquivo
                         });
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-                        return;
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
+                        return true;
                     }
                 } catch (err) {
                     if (err && err.name === 'AbortError') {
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-                        return;
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
+                        return false;
                     }
                 }
             }
 
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = nomeArquivo;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-                URL.revokeObjectURL(blobUrl);
-            }, 15000);
+            try {
+                const novaJanela = window.open(blobUrl, '_blank');
+                if (!novaJanela) {
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = nomeArquivo;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => {
+                        if (a.parentNode) a.parentNode.removeChild(a);
+                    }, 1000);
+                }
+            } catch (e) {}
+
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
+            return true;
         }
 
         async function salvarArquivoPdfDoModal() {
             if (!ultimoPdfGerado) return;
-            const { nomeArquivo, pdfBlob } = ultimoPdfGerado;
+            const { nomeArquivo, pdfBlob, dataUri } = ultimoPdfGerado;
+            const subtituloEl = document.getElementById('modal-pdf-subtitulo');
+            const btnSalvar = document.getElementById('btn-salvar-pdf-modal');
 
             if (typeof window.showSaveFilePicker === 'function') {
                 try {
@@ -1748,21 +1757,60 @@
                     const writable = await handle.createWritable();
                     await writable.write(pdfBlob);
                     await writable.close();
+                    if (subtituloEl) subtituloEl.textContent = 'PDF guardado com sucesso';
                     return;
                 } catch (err) {
                     if (err && err.name === 'AbortError') return;
                 }
             }
 
-            await dispararDownloadBlob(pdfBlob, nomeArquivo);
+            if (navigator.share && typeof File !== 'undefined') {
+                try {
+                    const arquivoPdf = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
+                    if (!navigator.canShare || navigator.canShare({ files: [arquivoPdf] })) {
+                        await navigator.share({
+                            files: [arquivoPdf],
+                            title: nomeArquivo
+                        });
+                        if (subtituloEl) subtituloEl.textContent = 'Escolha "Guardar nos Ficheiros / Transferências"';
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            const a = document.createElement('a');
+            a.href = dataUri || URL.createObjectURL(pdfBlob);
+            a.download = nomeArquivo;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+            }, 1500);
+
+            if (btnSalvar) {
+                const textoOriginal = btnSalvar.textContent;
+                btnSalvar.textContent = 'A guardar...';
+                setTimeout(() => {
+                    btnSalvar.textContent = textoOriginal;
+                }, 1500);
+            }
+            if (subtituloEl) {
+                subtituloEl.textContent = 'Se o Instagram bloquear o guardar direto, toque nos 3 pontos (⋮) → "Abrir no navegador"';
+            }
         }
 
         async function abrirPdfCompletoNoInstagram(pdfInfo) {
             const modal = document.getElementById('modal-visualizador-pdf');
             const tituloEl = document.getElementById('modal-pdf-titulo');
+            const subtituloEl = document.getElementById('modal-pdf-subtitulo');
             const container = document.getElementById('modal-pdf-paginas');
 
             tituloEl.textContent = pdfInfo.nomeArquivo;
+            if (subtituloEl) subtituloEl.textContent = 'PDF completo gerado';
             container.innerHTML = '<p class="text-white text-xs py-6">A abrir PDF completo...</p>';
             modal.classList.remove('hidden');
 
