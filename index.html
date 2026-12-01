@@ -1741,65 +1741,50 @@
 
         async function salvarArquivoPdfDoModal() {
             if (!ultimoPdfGerado) return;
-            const { nomeArquivo, pdfBlob, dataUri } = ultimoPdfGerado;
+            const { nomeArquivo, dataUri } = ultimoPdfGerado;
             const subtituloEl = document.getElementById('modal-pdf-subtitulo');
             const btnSalvar = document.getElementById('btn-salvar-pdf-modal');
 
-            if (typeof window.showSaveFilePicker === 'function') {
-                try {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: nomeArquivo,
-                        types: [{
-                            description: 'Ficheiro PDF',
-                            accept: { 'application/pdf': ['.pdf'] }
-                        }]
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(pdfBlob);
-                    await writable.close();
-                    if (subtituloEl) subtituloEl.textContent = 'PDF guardado com sucesso';
-                    return;
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
-            }
-
-            if (navigator.share && typeof File !== 'undefined') {
-                try {
-                    const arquivoPdf = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-                    if (!navigator.canShare || navigator.canShare({ files: [arquivoPdf] })) {
-                        await navigator.share({
-                            files: [arquivoPdf],
-                            title: nomeArquivo
-                        });
-                        if (subtituloEl) subtituloEl.textContent = 'Escolha "Guardar nos Ficheiros / Transferências"';
-                        return;
-                    }
-                } catch (err) {
-                    if (err && err.name === 'AbortError') return;
-                }
-            }
-
-            const a = document.createElement('a');
-            a.href = dataUri || URL.createObjectURL(pdfBlob);
-            a.download = nomeArquivo;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-            }, 1500);
-
+            const textoOriginal = btnSalvar ? btnSalvar.textContent : 'Salvar';
             if (btnSalvar) {
-                const textoOriginal = btnSalvar.textContent;
-                btnSalvar.textContent = 'A guardar...';
-                setTimeout(() => {
-                    btnSalvar.textContent = textoOriginal;
-                }, 1500);
+                btnSalvar.disabled = true;
+                btnSalvar.textContent = 'A preparar...';
             }
             if (subtituloEl) {
-                subtituloEl.textContent = 'Se o Instagram bloquear o guardar direto, toque nos 3 pontos (⋮) → "Abrir no navegador"';
+                subtituloEl.textContent = 'A gerar ligação externa para guardar o PDF...';
+            }
+
+            try {
+                const base64Limpo = (dataUri || '').split(',')[1] || '';
+                const resposta = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        acao: 'gerarLinkPdf',
+                        nomeArquivo: nomeArquivo,
+                        pdfBase64: base64Limpo
+                    })
+                });
+
+                const dados = await resposta.json();
+                if (dados && dados.ok && dados.fileId) {
+                    const linkExterno = APPS_SCRIPT_URL + '?id=' + encodeURIComponent(dados.fileId);
+                    if (subtituloEl) {
+                        subtituloEl.textContent = 'A abrir ligação de transferência...';
+                    }
+                    window.location.href = linkExterno;
+                    return;
+                }
+                throw new Error('Falha ao obter link');
+            } catch (err) {
+                if (subtituloEl) {
+                    subtituloEl.textContent = 'Não foi possível gerar o link agora. Tente novamente ou use "Enviar cópia para o e-mail".';
+                }
+            } finally {
+                if (btnSalvar) {
+                    btnSalvar.disabled = false;
+                    btnSalvar.textContent = textoOriginal;
+                }
             }
         }
 
