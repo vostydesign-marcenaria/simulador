@@ -1697,94 +1697,29 @@
             document.getElementById('modal-visualizador-pdf').classList.add('hidden');
         }
 
-        async function dispararDownloadBlob(pdfBlob, nomeArquivo) {
+        function dispararDownloadDireto(pdfBlob, nomeArquivo) {
             const blobUrl = URL.createObjectURL(pdfBlob);
-
-            if (navigator.share && typeof File !== 'undefined') {
-                try {
-                    const arquivoPdf = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-                    if (!navigator.canShare || navigator.canShare({ files: [arquivoPdf] })) {
-                        await navigator.share({
-                            files: [arquivoPdf],
-                            title: nomeArquivo
-                        });
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
-                        return true;
-                    }
-                } catch (err) {
-                    if (err && err.name === 'AbortError') {
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
-                        return false;
-                    }
-                }
-            }
-
-            try {
-                const novaJanela = window.open(blobUrl, '_blank');
-                if (!novaJanela) {
-                    const a = document.createElement('a');
-                    a.href = blobUrl;
-                    a.download = nomeArquivo;
-                    a.target = '_blank';
-                    a.rel = 'noopener noreferrer';
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => {
-                        if (a.parentNode) a.parentNode.removeChild(a);
-                    }, 1000);
-                }
-            } catch (e) {}
-
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 20000);
-            return true;
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = nomeArquivo;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+            }, 15000);
         }
 
-        async function salvarArquivoPdfDoModal() {
+        function salvarArquivoPdfDoModal() {
             if (!ultimoPdfGerado) return;
-            const { nomeArquivo, dataUri } = ultimoPdfGerado;
+            const { nomeArquivo, pdfBlob } = ultimoPdfGerado;
             const subtituloEl = document.getElementById('modal-pdf-subtitulo');
-            const btnSalvar = document.getElementById('btn-salvar-pdf-modal');
-
-            const textoOriginal = btnSalvar ? btnSalvar.textContent : 'Salvar';
-            if (btnSalvar) {
-                btnSalvar.disabled = true;
-                btnSalvar.textContent = 'A preparar...';
+            if (pdfBlob) {
+                dispararDownloadDireto(pdfBlob, nomeArquivo);
             }
             if (subtituloEl) {
-                subtituloEl.textContent = 'A gerar ligação externa para guardar o PDF...';
-            }
-
-            try {
-                const base64Limpo = (dataUri || '').split(',')[1] || '';
-                const resposta = await fetch(APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        acao: 'gerarLinkPdf',
-                        nomeArquivo: nomeArquivo,
-                        pdfBase64: base64Limpo
-                    })
-                });
-
-                const dados = await resposta.json();
-                if (dados && dados.ok && dados.fileId) {
-                    const linkExterno = APPS_SCRIPT_URL + '?id=' + encodeURIComponent(dados.fileId);
-                    if (subtituloEl) {
-                        subtituloEl.textContent = 'A abrir ligação de transferência...';
-                    }
-                    window.location.href = linkExterno;
-                    return;
-                }
-                throw new Error('Falha ao obter link');
-            } catch (err) {
-                if (subtituloEl) {
-                    subtituloEl.textContent = 'Não foi possível gerar o link agora. Tente novamente ou use "Enviar cópia para o e-mail".';
-                }
-            } finally {
-                if (btnSalvar) {
-                    btnSalvar.disabled = false;
-                    btnSalvar.textContent = textoOriginal;
-                }
+                subtituloEl.textContent = 'Download iniciado. Se o Instagram bloquear o ficheiro, use "Enviar cópia para o e-mail".';
             }
         }
 
@@ -1957,7 +1892,7 @@
             if (isInAppBrowser) {
                 abrirPdfCompletoNoInstagram(ultimoPdfGerado);
             } else {
-                dispararDownloadBlob(pdfBlob, nomeArquivo);
+                dispararDownloadDireto(pdfBlob, nomeArquivo);
             }
 
             return { nomeArquivo, blobUrl, dataUri, isInAppBrowser };
