@@ -608,10 +608,16 @@
                 <p id="modal-pdf-titulo" class="text-xs font-bold truncate">Proposta VOSTY DESIGN</p>
                 <p class="text-[11px] text-white/75">PDF completo gerado</p>
             </div>
-            <button type="button" onclick="fecharModalPdf()"
-                    class="bg-white/15 text-white text-xs font-bold rounded px-3 py-2 shrink-0">
-                Fechar ✕
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="salvarArquivoPdfDoModal()"
+                        class="bg-white text-vosty-ink text-xs font-bold rounded px-3 py-2">
+                    Salvar
+                </button>
+                <button type="button" onclick="fecharModalPdf()"
+                        class="bg-white/15 text-white text-xs font-bold rounded px-3 py-2">
+                    Fechar ✕
+                </button>
+            </div>
         </div>
         <div id="modal-pdf-paginas" class="flex-1 overflow-y-auto p-3 space-y-3 flex flex-col items-center bg-neutral-800">
         </div>
@@ -1691,6 +1697,38 @@
             document.getElementById('modal-visualizador-pdf').classList.add('hidden');
         }
 
+        async function salvarArquivoPdfDoModal() {
+            if (!ultimoPdfGerado) return;
+            const { nomeArquivo, pdfBlob, dataUri } = ultimoPdfGerado;
+
+            if (typeof window.showSaveFilePicker === 'function') {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: nomeArquivo,
+                        types: [{
+                            description: 'Ficheiro PDF',
+                            accept: { 'application/pdf': ['.pdf'] }
+                        }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(pdfBlob);
+                    await writable.close();
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            const a = document.createElement('a');
+            a.href = dataUri || URL.createObjectURL(pdfBlob);
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+            }, 500);
+        }
+
         async function abrirPdfCompletoNoInstagram(pdfInfo) {
             const modal = document.getElementById('modal-visualizador-pdf');
             const tituloEl = document.getElementById('modal-pdf-titulo');
@@ -1741,20 +1779,6 @@
                 iframe.className = 'w-full h-full bg-white rounded';
                 container.appendChild(iframe);
             }
-        }
-
-        function acionarDownloadDireto(dataUri, nomeArquivo) {
-            try {
-                const a = document.createElement('a');
-                a.href = dataUri;
-                a.download = nomeArquivo;
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => {
-                    if (a.parentNode) a.parentNode.removeChild(a);
-                }, 500);
-            } catch (_) {}
         }
 
         function gerarPDFDireto(nomeCliente) {
@@ -1861,7 +1885,6 @@
             const nomeArquivo = 'Proposta_VOSTY_DESIGN_' + nomeCliente.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
             const ua = navigator.userAgent || '';
             const isInAppBrowser = /Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
-            const isMobile = /Android|iPhone|iPad|iPod|Instagram|FBAN|FBAV|WhatsApp/i.test(ua);
 
             const arrayBuffer = doc.output('arraybuffer');
             const pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
@@ -1871,17 +1894,7 @@
             ultimoPdfGerado = { nomeArquivo, pdfBlob, blobUrl, dataUri, arrayBuffer };
 
             if (isInAppBrowser) {
-                acionarDownloadDireto(dataUri, nomeArquivo);
                 abrirPdfCompletoNoInstagram(ultimoPdfGerado);
-            } else if (isMobile) {
-                acionarDownloadDireto(dataUri, nomeArquivo);
-                const pdfFile = new File([pdfBlob], nomeArquivo, { type: 'application/pdf' });
-                if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                    navigator.share({
-                        files: [pdfFile],
-                        title: nomeArquivo
-                    }).catch(() => {});
-                }
             } else {
                 doc.save(nomeArquivo);
             }
@@ -2000,7 +2013,7 @@
             const dadosVosty = montarDadosInternosVosty('PDF Descarregado — VOSTY DESIGN');
             enviarNotificacaoVosty(dadosVosty);
 
-            setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" descarregado no seu dispositivo com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
+            setStatusAcao(`✓ PDF "${resPdf.nomeArquivo}" gerado com todas as informações e resumo enviado para ${VOSTY_EMAIL}.`);
         }
 
         function enviarParaCliente() {
