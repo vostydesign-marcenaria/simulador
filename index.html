@@ -1,1271 +1,1205 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VOSTY DESIGN — Simulador de Orçamento de Carpintaria &amp; Remodelações (Teste)</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-  :root {
-    --bg: #f4f5f7;
-    --card: #ffffff;
-    --ink: #17202a;
-    --muted: #5d6d7e;
-    --line: #dce1e7;
-    --brand: #1f3a52;
-    --brand-2: #b8860b;
-    --accent: #2e6f95;
-    --ok: #1e8449;
-    --warn: #b9770e;
-    --soft: #eef3f8;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    line-height: 1.45;
-  }
-  header {
-    background: linear-gradient(135deg, #132536 0%, #1f3a52 65%, #2b4f6e 100%);
-    color: #fff;
-    padding: 18px 24px;
-    border-bottom: 4px solid var(--brand-2);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-  .brand-wrap { display: flex; align-items: center; gap: 14px; }
-  .brand-logo {
-    width: 48px; height: 48px; border-radius: 10px;
-    background: rgba(255,255,255,0.1);
-    border: 1.5px solid rgba(255,255,255,0.3);
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 18px; letter-spacing: 1px; color: #f7dc6f;
-  }
-  header h1 { margin: 0; font-size: 19px; letter-spacing: 0.4px; }
-  header p { margin: 2px 0 0; font-size: 12.5px; color: #d6e4f0; }
-  .badge-test {
-    background: #f39c12; color: #17202a; font-weight: 700;
-    font-size: 11px; padding: 3px 8px; border-radius: 999px; margin-left: 8px;
-    text-transform: uppercase;
-  }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  button {
-    cursor: pointer; border: 1px solid transparent; border-radius: 8px;
-    padding: 8px 13px; font-size: 13px; font-weight: 600;
-    transition: all 0.15s ease;
-  }
-  .btn-primary { background: var(--brand-2); color: #fff; }
-  .btn-primary:hover { filter: brightness(1.06); }
-  .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.4); }
-  .btn-outline:hover { background: rgba(255,255,255,0.12); }
-  .btn-secondary { background: var(--soft); color: var(--brand); border-color: var(--line); }
-  .btn-secondary:hover { background: #e1eaf3; }
-  .btn-danger { background: #fdecea; color: #a93226; border-color: #f5b7b1; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOSTY Design | Receba o Seu Orçamento Agora — Marcenaria & Remodelações em Lisboa e Regiões</title>
+  <meta name="description" content="Receba o seu orçamento agora com o simulador online da VOSTY Design. Calcule na hora móveis sob medida, cozinhas, roupeiros, pladur, pintura e remodelações em Lisboa e regiões.">
 
-  .container {
-    max-width: 1440px; margin: 18px auto; padding: 0 18px 40px;
-    display: grid; grid-template-columns: 470px 1fr; gap: 20px; align-items: start;
-  }
-  @media (max-width: 1120px) {
-    .container { grid-template-columns: 1fr; }
-  }
-  .panel {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  }
-  .panel-title {
-    margin: 0 0 12px; font-size: 15px; color: var(--brand);
-    border-bottom: 1px solid var(--line); padding-bottom: 8px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-  .form-group.full { grid-column: 1 / -1; }
-  label { font-size: 12px; font-weight: 600; color: #2c3e50; }
-  input, select, textarea {
-    width: 100%; padding: 8px 10px; border: 1px solid #c8d1dc;
-    border-radius: 7px; font-size: 13px; background: #fff; color: var(--ink);
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(46,111,149,0.14);
-  }
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --bg-soft: #faf7f2;
+      --card: #ffffff;
+      --border: #e4d8c8;
+      --caramel: #a67c52;
+      --caramel-dark: #8c633c;
+      --caramel-light: #efe5d8;
+      --brown-deep: #4a3728;
+      --text: #3b2f26;
+      --muted: #7c6b5d;
+      --green: #2e7d5b;
+      --green-hover: #236347;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+    .container { max-width: 900px; margin: 0 auto; }
 
-  /* Configurador Integrado */
-  .config-box {
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
-    padding: 12px; margin: 10px 0 14px; display: none;
-  }
-  .config-box.active { display: block; }
-  .config-header {
-    font-size: 12.5px; font-weight: 700; color: var(--brand);
-    margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .layout-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px;
-  }
-  .layout-card {
-    border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 6px;
-    background: #fff; text-align: center; cursor: pointer; transition: all 0.15s;
-  }
-  .layout-card.selected {
-    border-color: var(--brand); background: #eaf2f8; box-shadow: 0 0 0 2px rgba(31,58,82,0.15);
-  }
-  .layout-card svg { width: 100%; height: 48px; display: block; }
-  .layout-name { font-size: 10.5px; font-weight: 700; color: #1e293b; margin-top: 2px; }
-  .layout-sub { font-size: 9.5px; color: var(--muted); }
+    .header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(74, 55, 40, 0.05);
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .brand-left { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      width: 50px; height: 50px; border-radius: 14px; background: var(--caramel);
+      color: #ffffff; font-weight: 800; letter-spacing: 1px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand-title h1 { margin: 0; font-size: 21px; color: var(--brown-deep); letter-spacing: 0.8px; }
+    .brand-title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); font-weight: 500; }
 
-  .walls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-  .check-row {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-    font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
-  }
-  .check-row label { display: flex; align-items: center; gap: 5px; font-weight: 600; cursor: pointer; }
-  .check-row input[type="checkbox"] { width: auto; margin: 0; }
+    .top-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .btn-link {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; text-decoration: none;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--brown-deep); transition: 0.2s;
+    }
+    .btn-link:hover { background: var(--caramel-light); border-color: var(--caramel); }
 
-  /* Upload PDF / Imagem */
-  .upload-box {
-    border: 1.5px dashed #8fa4b8; border-radius: 10px; padding: 11px;
-    background: #fafbfd; margin-bottom: 12px;
-  }
-  .status-msg {
-    font-size: 11.5px; margin-top: 6px; padding: 6px 9px; border-radius: 6px;
-    background: #eef6fc; color: #1b4f72; display: none;
-  }
-  .status-msg.show { display: block; }
-  .status-msg.warn { background: #fef9e7; color: #7d6608; border: 1px solid #f9e79f; }
+    .cta-banner {
+      background: linear-gradient(135deg, #a67c52 0%, #8c633c 100%);
+      color: #ffffff; border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
+      text-align: center; box-shadow: 0 8px 22px rgba(140, 99, 60, 0.22);
+    }
+    .cta-banner h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+    .cta-banner p { margin: 5px 0 0; font-size: 13px; opacity: 0.94; }
 
-  /* Lista de itens adicionados */
-  .items-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .item-card {
-    border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
-    background: #fcfdfe; display: flex; justify-content: space-between; gap: 10px;
-  }
-  .item-card-title { font-size: 13px; font-weight: 700; color: var(--brand); }
-  .item-card-meta { font-size: 11.5px; color: var(--muted); }
-  .item-card-price { font-weight: 700; font-size: 13px; text-align: right; white-space: nowrap; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 15px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: 0.25s; text-align: center;
+    }
+    .tab-btn:hover { border-color: var(--caramel); color: var(--brown-deep); }
+    .tab-btn.active {
+      border-color: var(--caramel); background: var(--caramel); color: #ffffff;
+      box-shadow: 0 6px 16px rgba(166, 124, 82, 0.28);
+    }
 
-  /* Painel Equipa / Margem */
-  .team-bar {
-    background: #f4f6f9; border: 1px solid #d5dde6; border-radius: 9px;
-    padding: 10px 12px; margin-top: 12px; font-size: 12px;
-  }
-  .team-controls { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid #dce1e7; }
-  .team-controls.open { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(74, 55, 40, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 16px; font-size: 16px; color: var(--brown-deep);
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .grid, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
-  /* Prancha de Proposta / Projeto */
-  .proposal-sheet {
-    background: #fff; border: 1px solid var(--line); border-radius: 12px;
-    padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-  }
-  .prop-header {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    border-bottom: 2px solid var(--brand); padding-bottom: 14px; margin-bottom: 18px;
-    gap: 16px; flex-wrap: wrap;
-  }
-  .prop-brand h2 { margin: 0; color: var(--brand); font-size: 21px; }
-  .prop-brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
-  .prop-meta { text-align: right; font-size: 12px; color: #34495e; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #d8c8b6;
+      background: var(--bg-soft); color: var(--text); font-size: 14px; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--caramel); background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(166, 124, 82, 0.14);
+    }
 
-  .board-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px;
-  }
-  @media (max-width: 780px) {
-    .board-grid { grid-template-columns: 1fr; }
-  }
-  .board-card {
-    border: 1px solid var(--line); border-radius: 10px; padding: 10px;
-    background: #fafbfd;
-  }
-  .board-card.wide { grid-column: 1 / -1; }
-  .board-label {
-    font-size: 11px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.5px; color: var(--brand); margin-bottom: 6px;
-    display: flex; justify-content: space-between;
-  }
-  .board-card svg, .board-card canvas {
-    width: 100%; height: auto; border-radius: 6px; background: #fff;
-    border: 1px solid #e2e8f0; display: block;
-  }
+    .live-estimate-box {
+      background: linear-gradient(135deg, #faf7f2 0%, #f1e6d6 100%);
+      border: 2px solid var(--caramel); border-radius: 14px;
+      padding: 16px 18px; margin-top: 16px;
+    }
+    .live-estimate-top {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .live-estimate-label { font-size: 13px; font-weight: 700; color: var(--brown-deep); }
+    .live-estimate-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .live-estimate-value { font-size: 26px; font-weight: 800; color: var(--caramel-dark); }
+    .live-equipa-line {
+      margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--caramel);
+      font-size: 12px; color: #6e5214; font-weight: 600;
+    }
 
-  table.budget-table {
-    width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 12.5px;
-  }
-  table.budget-table th {
-    background: var(--brand); color: #fff; text-align: left; padding: 8px 10px;
-  }
-  table.budget-table td {
-    border-bottom: 1px solid var(--line); padding: 8px 10px; vertical-align: top;
-  }
-  table.budget-table tr:nth-child(even) td { background: #f9fbfd; }
-  .num { text-align: right; white-space: nowrap; }
+    .nota-legal {
+      background: #ffffff; border-left: 4px solid var(--caramel);
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 11px 14px; border-radius: 8px; margin-top: 12px;
+      font-size: 12px; color: var(--text); line-height: 1.55;
+    }
+    .nota-legal strong { color: var(--brown-deep); }
 
-  .totals-box {
-    margin-left: auto; max-width: 360px; background: #f8fafc;
-    border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px;
-    font-size: 13px;
-  }
-  .tot-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
-  .tot-final {
-    display: flex; justify-content: space-between; font-size: 16px;
-    font-weight: 800; color: var(--brand); border-top: 2px solid var(--brand);
-    padding-top: 7px; margin-top: 6px;
-  }
+    .ai-box {
+      background: var(--bg-soft); border: 1.5px dashed var(--caramel); border-radius: 14px;
+      padding: 18px; text-align: center;
+    }
+    .ai-box strong { color: var(--brown-deep); font-size: 15px; }
+    .ai-box p { margin: 6px 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .btn-ai {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px;
+      background: var(--caramel); color: #fff; border-radius: 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer; border: none; transition: 0.2s;
+    }
+    .btn-ai:hover { background: var(--caramel-dark); }
 
-  .notes-box {
-    margin-top: 16px; background: #f9fafb; border-left: 4px solid var(--brand-2);
-    padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #334155;
-  }
-  .excluded-notice {
-    margin-top: 10px; background: #fffbeb; border: 1px solid #fde68a;
-    color: #78350f; padding: 9px 12px; border-radius: 8px; font-size: 11.5px;
-    display: none;
-  }
-  .excluded-notice.show { display: block; }
+    .hint { font-size: 12px; color: var(--green); margin-top: 6px; font-weight: 600; }
+    .hidden { display: none !important; }
 
-  @media print {
-    header, .left-col, .no-print { display: none !important; }
-    .container { display: block; max-width: 100%; padding: 0; margin: 0; }
-    .proposal-sheet { border: none; box-shadow: none; padding: 0; }
-  }
-</style>
+    .btn {
+      width: 100%; padding: 14px; border-radius: 11px; border: none; font-size: 15px;
+      font-weight: 700; cursor: pointer; transition: 0.2s; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-add {
+      background: var(--caramel-light); color: var(--brown-deep);
+      border: 1px solid var(--caramel); margin-top: 14px;
+    }
+    .btn-add:hover { background: #e5d5c0; }
+    .btn-preview {
+      background: #ffffff; color: var(--brown-deep);
+      border: 1.5px solid var(--brown-deep); margin-top: 10px;
+    }
+    .btn-preview:hover { background: var(--bg-soft); }
+    .btn-finish {
+      background: var(--caramel); color: #fff; margin-top: 10px; font-size: 16px;
+      box-shadow: 0 5px 15px rgba(166, 124, 82, 0.28);
+    }
+    .btn-finish:hover { background: var(--caramel-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-hover); }
+
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 15px; margin-bottom: 9px; gap: 10px;
+    }
+    .item-info strong { display: block; font-size: 14px; color: var(--brown-deep); }
+    .item-info span { font-size: 12px; color: var(--muted); }
+    .btn-del { background: #fbe9e7; color: #b71c1c; border: 1px solid #f5c6cb; border-radius: 7px; padding: 6px 11px; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+    #proposta-box {
+      background: #ffffff; border-radius: 18px; padding: 26px;
+      margin-top: 20px; border: 2px solid var(--caramel);
+      box-shadow: 0 12px 30px rgba(74, 55, 40, 0.09);
+    }
+    .prop-header {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .prop-badge {
+      display: inline-block; background: var(--caramel); color: #ffffff;
+      font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 20px; letter-spacing: 0.5px;
+    }
+    .prop-header h3 { margin: 8px 0 4px; font-size: 21px; color: var(--brown-deep); }
+    .prop-contact { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+    th { background: var(--bg-soft); text-align: left; padding: 11px; border-bottom: 1.5px solid var(--border); color: var(--brown-deep); }
+    td { padding: 11px; border-bottom: 1px solid #f1eae0; }
+    .total-box {
+      text-align: right; font-size: 20px; font-weight: 800; color: var(--brown-deep);
+      margin-top: 14px; padding: 12px 16px; background: var(--bg-soft); border-radius: 10px;
+    }
+
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    @media (max-width: 600px) { .action-grid { grid-template-columns: 1fr; } }
+
+    .equipa-panel {
+      background: #fdf8eb; border: 1px solid #e6c875; border-radius: 11px;
+      padding: 14px; margin-top: 14px; font-size: 13px; color: #6e5214; line-height: 1.6;
+    }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin: 26px 0 14px; line-height: 1.7; }
+    .footer a { color: var(--brown-deep); font-weight: 600; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-
-<header>
-  <div class="brand-wrap">
-    <div class="brand-logo">VD</div>
-    <div>
-      <h1>VOSTY DESIGN — Carpintaria &amp; Remodelações <span class="badge-test">Versão de Teste</span></h1>
-      <p>Simulador calibrado por acabamento (Branco &lt; Amadeirado &lt; Termolaminado &lt; Lacado) • Sem pedra/serralharia/vidro</p>
-    </div>
-  </div>
-  <div class="top-actions no-print">
-    <button class="btn-outline" onclick="window.print()">Imprimir / Guardar PDF</button>
-    <button class="btn-primary" onclick="exportarResumoTexto()">Copiar Resumo</button>
-  </div>
-</header>
-
 <div class="container">
-  <!-- COLUNA ESQUERDA: FORMULÁRIO & CONFIGURADOR -->
-  <div class="left-col panel">
-    <h2 class="panel-title">
-      <span>1. Dados do Cliente &amp; Projeto</span>
-    </h2>
 
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="cliente-nome">Nome do Cliente</label>
-        <input id="cliente-nome" type="text" placeholder="Ex.: João Silva" oninput="renderProposta()">
-      </div>
-      <div class="form-group">
-        <label for="cliente-ref">Referência / Obra</label>
-        <input id="cliente-ref" type="text" placeholder="Ex.: Apartamento T3 — Lisboa" oninput="renderProposta()">
-      </div>
-    </div>
-
-    <!-- UPLOAD DE PDF / IMAGEM (LIMPA E LÊ DINAMICAMENTE) -->
-    <div class="upload-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <label for="pdf-upload" style="margin:0;">Carregar PDF ou Imagem de Projeto (substitui itens anteriores)</label>
-        <button type="button" class="btn-danger btn-sm" onclick="limparTudoManual()">Limpar Base Atual</button>
-      </div>
-      <input id="pdf-upload" type="file" accept=".pdf,image/*" onchange="handleFileUpload(event)">
-      <div id="upload-status" class="status-msg"></div>
-    </div>
-
-    <h2 class="panel-title">
-      <span>2. Adicionar / Configurar Item</span>
-    </h2>
-
-    <div class="form-group">
-      <label for="tipo-item">Tipologia do Móvel / Serviço</label>
-      <select id="tipo-item" onchange="onTipoItemChange()">
-        <optgroup label="Cozinhas (Base Validada ~15.430 € c/ colunas)">
-          <option value="cozinha_branca">Cozinha — Melamina Branca</option>
-          <option value="cozinha_amadeirada">Cozinha — Tom Amadeirado</option>
-          <option value="cozinha_termolaminado">Cozinha — Termolaminado (Mate / Brilho)</option>
-          <option value="cozinha_lacada_mate">Cozinha — Lacada Mate</option>
-          <option value="cozinha_lacada_brilho">Cozinha — Lacada Alto Brilho</option>
-        </optgroup>
-        <optgroup label="Roupeiros &amp; Closets (Base Calibrada ~367,50 €/m²)">
-          <option value="roupeiro_branco">Roupeiro / Closet — Branco Melamina / Linho</option>
-          <option value="roupeiro_amadeirado">Roupeiro / Closet — Amadeirado (EGGER / Innovus)</option>
-          <option value="roupeiro_termolaminado">Roupeiro / Closet — Termolaminado</option>
-          <option value="roupeiro_lacado">Roupeiro / Closet — Lacado (Mate / Brilho)</option>
-        </optgroup>
-        <optgroup label="Outros Itens de Carpintaria">
-          <option value="prateleiras_painel">Prateleiras &amp; Painel Revestido</option>
-          <option value="mesa_parede">Mesa Dobrável / Bancada Carpintaria</option>
-        </optgroup>
-      </select>
-    </div>
-
-    <!-- CONFIGURADOR VISUAL INTEGRADO PARA COZINHAS -->
-    <div id="config-cozinha" class="config-box">
-      <div class="config-header">
-        <span>Configurador de Cozinha (6 Formatos)</span>
-        <span id="coz-medida-resumo" style="color:var(--accent);"></span>
-      </div>
-      <div class="layout-grid" id="cozinha-layouts"></div>
-      <div class="walls-grid" id="cozinha-paredes-inputs"></div>
-      <div class="form-group" style="margin-top:8px; margin-bottom:4px;">
-        <label for="coz-descricao-rapida">Preencher por descrição (opcional)</label>
-        <input id="coz-descricao-rapida" type="text" placeholder="Ex.: em L 3.20m + 2.40m, altura 2.50m, com ilha 1.80m" oninput="aplicarTextoCozinha(this.value)">
-      </div>
-      <div class="check-row">
-        <label><input type="checkbox" id="coz-colunas" checked onchange="syncConfigToMain()"> Colunas altas / despenseiro</label>
-        <label><input type="checkbox" id="coz-led" checked onchange="renderProposta()"> Iluminação LED</label>
-      </div>
-    </div>
-
-    <!-- CONFIGURADOR VISUAL INTEGRADO PARA ROUPEIROS / CLOSETS -->
-    <div id="config-roupeiro" class="config-box">
-      <div class="config-header">
-        <span>Configurador de Roupeiro / Closet</span>
-        <span id="roup-area-resumo" style="color:var(--accent);"></span>
-      </div>
-      <div class="form-grid">
-        <div class="form-group" style="margin-bottom:4px;">
-          <label for="roup-tipo-porta">Tipo de Portas</label>
-          <select id="roup-tipo-porta" onchange="syncConfigToMain()">
-            <option value="abrir">Portas de abrir</option>
-            <option value="correr">Portas de correr</option>
-            <option value="sem_portas">Sem portas (Aberto / Closet)</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin-bottom:4px;">
-          <label for="roup-acabamento-visual">Acabamento / Cor (Todo o Móvel)</label>
-          <select id="roup-acabamento-visual" onchange="onRoupeiroAcabamentoChange()">
-            <option value="branco">Branco Melamina / Linho Cancun</option>
-            <option value="amadeirado">Carvalho / Amadeirado (Feelwood)</option>
-            <option value="termolaminado">Termolaminado (Mate / Brilho)</option>
-            <option value="lacado">Lacado (Mate / Alto Brilho)</option>
-          </select>
+  <div class="header">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="logo-box">VD</div>
+        <div class="brand-title">
+          <h1>VOSTY DESIGN</h1>
+          <p>MARCENARIA & REMODELAÇÕES • LISBOA E REGIÕES</p>
         </div>
       </div>
-      <div class="check-row">
-        <label><input type="checkbox" id="roup-led" onchange="syncConfigToMain()"> Iluminação LED nas laterais</label>
-        <label><input type="checkbox" id="roup-gavetas" checked onchange="syncConfigToMain()"> Gavetas c/ amortecimento</label>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:12px; color:var(--green); font-weight:600;">☁️ Cloud Sincronizado</span>
+        <button type="button" onclick="alternarModoEquipa()" style="background:var(--bg-soft); border:1px solid var(--border); border-radius:7px; padding:5px 9px; font-size:11px; color:var(--muted); cursor:pointer;">🔒 Equipa</button>
       </div>
     </div>
 
-    <div class="form-grid">
-      <div class="form-group">
-        <label id="lbl-medida-1" for="medida-1">Largura / Comprimento (m)</label>
-        <input id="medida-1" type="number" step="0.01" min="0.01" value="" placeholder="Ex.: 1.69" oninput="renderProposta()">
+    <div class="top-links">
+      <a href="https://vostydesign.com" target="_blank" class="btn-link">Site: vostydesign.com</a>
+      <a href="https://instagram.com/vostydesign_remodelações" target="_blank" class="btn-link">Instagram: @vostydesign_remodelações</a>
+      <a href="mailto:vostydesign@gmail.com" class="btn-link">E-mail: vostydesign@gmail.com</a>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <h2>Receba o Seu Orçamento Agora</h2>
+    <p>Escolha abaixo entre Marcenaria Sob Medida ou Remodelação, indique as medidas e veja o valor estimado na hora.</p>
+  </div>
+
+  <div class="tabs">
+    <button type="button" id="tabMarcenaria" class="tab-btn active" onclick="mudarAba('marcenaria')">Simulador de Marcenaria</button>
+    <button type="button" id="tabRemodelacao" class="tab-btn" onclick="mudarAba('remodelacao')">Simulador de Remodelação</button>
+  </div>
+
+  <div class="card">
+    <h2>1. Dados do Cliente</h2>
+    <div class="grid">
+      <div>
+        <label>Nome Completo *</label>
+        <input type="text" id="clienteNome" placeholder="Ex.: João Silva" autocomplete="new-password">
       </div>
-      <div class="form-group">
-        <label id="lbl-medida-2" for="medida-2">Altura (m)</label>
-        <input id="medida-2" type="number" step="0.01" min="0.01" value="" placeholder="Ex.: 2.56" oninput="renderProposta()">
+      <div>
+        <label>Telemóvel / WhatsApp *</label>
+        <input type="tel" id="clienteTel" placeholder="Ex.: +351 912 345 678" autocomplete="new-password">
       </div>
-      <div class="form-group">
-        <label for="item-qtd">Quantidade</label>
-        <input id="item-qtd" type="number" step="1" min="1" value="1" oninput="renderProposta()">
+      <div>
+        <label>E-mail do Cliente</label>
+        <input type="email" id="clienteEmail" placeholder="Ex.: cliente@email.com" autocomplete="new-password">
       </div>
-      <div class="form-group">
-        <label for="item-ferragens">Ferragens</label>
-        <select id="item-ferragens" onchange="renderProposta()">
-          <option value="standard">Standard Amortecimento (1.00x)</option>
-          <option value="jnf">Ferragens JNF / Blum (1.12x)</option>
-          <option value="premium">Blum Legrabox / Top (1.24x)</option>
+      <div>
+        <label>Localidade (Lisboa e regiões)</label>
+        <input type="text" id="clienteLocal" placeholder="Ex.: Lisboa, Oeiras, Sintra, Almada..." autocomplete="new-password">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Leitura de Projeto ou Planta (Opcional)</h2>
+    <div class="ai-box">
+      <strong>Tem uma planta, projeto 3D ou desenho próprio?</strong>
+      <p>Anexe aqui o seu projeto arquitetónico, projeto de design de interiores ou o esboço que você mesmo realizou, para fazermos a leitura automática das medidas e ambientes.</p>
+      <input type="file" id="ficheiroProjeto" accept=".pdf,image/*" class="hidden" onchange="processarProjetoIA(event)">
+      <button type="button" class="btn-ai" onclick="document.getElementById('ficheiroProjeto').click()">Carregar Projeto / Planta (PDF ou Imagem)</button>
+      <div id="statusIA" class="hint hidden"></div>
+    </div>
+  </div>
+
+  <div class="card" id="secMarcenaria">
+    <h2>3. Configurar Móvel / Marcenaria Sob Medida</h2>
+    <div class="grid">
+      <div>
+        <label>Tipo de Móvel / Item</label>
+        <select id="tipoMovel" onchange="aoTrocarMovel()">
+          <option value="">-- Selecione o tipo de móvel --</option>
+          <optgroup label="Cozinhas & Áreas Gourmet">
+            <option value="cozinha_amadeirada">Cozinha em Tom Amadeirado</option>
+            <option value="cozinha_branca_melamina">Cozinha Branca em Melamina</option>
+            <option value="cozinha_lacada">Cozinha Lacada (Mate)</option>
+            <option value="cozinha_termolaminado_brilho">Cozinha em Termolaminado Branco Brilho</option>
+            <option value="cozinha_lacada_brilho">Cozinha Lacada Branca Brilho</option>
+            <option value="ilha_cozinha">Ilha ou Península de Cozinha Sob Medida</option>
+            <option value="despenseiro_coluna">Despenseiro / Torre de Fornos e Micro-ondas</option>
+          </optgroup>
+          <optgroup label="Roupeiros & Closets">
+            <option value="roupeiro_correr_branco_19">Roupeiro de Correr em Melamina Branca com Interno em 19mm</option>
+            <option value="roupeiro_linho_branco">Roupeiro / Closet Melamina 19mm Interno Linho, Portas Brancas Melamina</option>
+            <option value="roupeiro_linho_leds">Roupeiro / Closet Melamina 19mm Interno Linho, Portas Brancas com LEDs nas Laterais</option>
+            <option value="closet_lacado_branco">Closet / Roupeiro Lacado Branco, Portas em Lacado Branco</option>
+            <option value="roupeiro_correr_amadeirado">Roupeiro de Correr Amadeirado</option>
+            <option value="closet_aberto">Closet Aberto / Walk-in Closet</option>
+          </optgroup>
+          <optgroup label="Sala, Escritório & Hall">
+            <option value="painel_tv_gavetas">Painel de Televisão / Sala com Gavetas Incluídas</option>
+            <option value="painel_ripado">Painel Ripado Decorativo</option>
+            <option value="comoda_mesas">Cómoda / Conjunto de Mesas de Cabeceira</option>
+            <option value="secretaria_office">Secretária / Móvel de Escritório Home Office</option>
+            <option value="movel_entrada">Móvel de Entrada / Sapateira / Consola</option>
+          </optgroup>
+          <optgroup label="Lavandaria & Casa de Banho">
+            <option value="moveis_lavandaria">Móveis para Lavandaria (Armários / Coluna Técnica)</option>
+            <option value="moveis_casa_banho">Móveis para Casa de Banho (Suspenso / Bancada Sob Medida)</option>
+          </optgroup>
+          <optgroup label="Portas Interiores">
+            <option value="porta_batente_2x80">Porta de Batente 2,00 m × 0,80 m (Completa c/ aro e guarnições)</option>
+            <option value="porta_batente_2x70">Porta de Batente 2,00 m × 0,70 m (Completa c/ aro e guarnições)</option>
+            <option value="porta_correr_interior">Porta de Correr Interior (Embutida ou à Face)</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div>
+        <label>Tipo de Ferragens</label>
+        <select id="tipoFerragem" onchange="atualizarEstimativaAoVivoMarc()">
+          <option value="standard">Standard (Amortecimento Suave)</option>
+          <option value="blum_emuca">Premium Blum Legrabox + Emuca</option>
+        </select>
+      </div>
+
+      <div id="boxAcabamentoPorta" class="hidden" style="grid-column: 1 / -1;">
+        <label>Acabamento da Porta Interior *</label>
+        <select id="acabamentoPorta" onchange="atualizarEstimativaAoVivoMarc()">
+          <option value="Lacada Branca">Lacada Branca</option>
+          <option value="Lacada (Outra Cor / Mate)">Lacada (Outra Cor / Mate)</option>
+          <option value="Tom Amadeirado">Tom Amadeirado</option>
+          <option value="Branca Melamina">Branca Melamina</option>
         </select>
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="item-obs">Descrição / Notas de Execução</label>
-      <textarea id="item-obs" rows="2" placeholder="Ex.: Estrutura completa, prateleiras, gavetas c/ amortecimento, ferragens incluídas..."></textarea>
+    <div class="grid-4" style="margin-top:14px;">
+      <div>
+        <label>Largura (m)</label>
+        <input type="number" id="larguraMarc" step="0.05" min="0" placeholder="Ex.: 3.00" oninput="aoDigitarMedidaMarc()" autocomplete="off">
+      </div>
+      <div>
+        <label>Altura (m)</label>
+        <input type="number" id="alturaMarc" step="0.05" min="0" placeholder="Ex.: 2.50" oninput="aoDigitarMedidaMarc()" autocomplete="off">
+      </div>
+      <div>
+        <label>Profundidade (m) — Opcional</label>
+        <input type="number" id="profundidadeMarc" step="0.05" min="0" placeholder="Ex.: 0.60" oninput="atualizarEstimativaAoVivoMarc()" autocomplete="off">
+      </div>
+      <div>
+        <label>Área Total (m²)</label>
+        <input type="number" id="m2Marc" step="0.05" min="0" placeholder="Auto ou manual" oninput="atualizarEstimativaAoVivoMarc()" autocomplete="off">
+      </div>
     </div>
 
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary" style="flex:1;" onclick="adicionarItem()">+ Adicionar ao Orçamento</button>
-      <button class="btn-secondary" onclick="carregarExemploCalibrado()">Carregar Exemplo</button>
+    <div class="grid" style="margin-top:14px;">
+      <div>
+        <label>Quantidade de Unidades</label>
+        <input type="number" id="qtdMarc" min="1" value="1" oninput="atualizarEstimativaAoVivoMarc()" autocomplete="off">
+      </div>
+      <div>
+        <label>Observações / Detalhes (Opcional)</label>
+        <input type="text" id="obsMarc" placeholder="Ex.: Carvalho natural, puxador oculto..." autocomplete="off">
+      </div>
+
+      <div id="boxGavetas" class="hidden" style="grid-column: 1 / -1;">
+        <label>Quantidade Total de Gavetas no Roupeiro (4 gavetas padrão já incluídas)</label>
+        <input type="number" id="qtdGavetas" min="4" value="4" oninput="atualizarEstimativaAoVivoMarc()" autocomplete="off">
+        <div class="hint">✔ Inclui 4 gavetas padrão. Gavetas extras acima de 4 acrescentam corrediças e montagem automaticamente.</div>
+      </div>
     </div>
 
-    <!-- LISTA DE ITENS -->
-    <div id="lista-itens" class="items-list"></div>
+    <div class="live-estimate-box">
+      <div class="live-estimate-top">
+        <div>
+          <div class="live-estimate-label">Valor Estimado Deste Móvel / Item:</div>
+          <div class="live-estimate-sub" id="liveDetalheMarc">Selecione o tipo de móvel e introduza a largura, altura ou m² para ver o valor na hora.</div>
+        </div>
+        <div class="live-estimate-value" id="liveValorMarc">€ 0,00</div>
+      </div>
+      <div id="liveEquipaMarc" class="live-equipa-line hidden"></div>
+    </div>
 
-    <!-- PAINEL EQUIPA (PIN 2026) -->
-    <div class="team-bar">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>Painel Interno da Equipa</strong>
-        <button class="btn-secondary btn-sm" onclick="toggleTeamPanel()">Desbloquear (PIN)</button>
+    <div class="nota-legal">
+      <strong>NOTA IMPORTANTE:</strong> Os valores apresentados constituem uma estimativa tentativamente preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito à visita técnica ao local, levantamento rigoroso de medidas e verificações das condições de instalação e validação final das especificações técnicas pelo cliente.
+    </div>
+
+    <button type="button" class="btn btn-add" onclick="adicionarMarcenaria()">+ Adicionar Novo Item</button>
+    <button type="button" class="btn btn-preview" onclick="preVisualizarOrcamento()">Pré-Visualizar Orçamento</button>
+    <button type="button" class="btn btn-finish" onclick="finalizarOrcamento()">Finalizar Orçamento</button>
+  </div>
+
+  <div class="card hidden" id="secRemodelacao">
+    <h2>3. Configurar Obra / Remodelação (Lisboa e Regiões)</h2>
+    <div class="grid">
+      <div style="grid-column: 1 / -1;">
+        <label>Categoria de Serviço / Remodelação</label>
+        <select id="tipoObra" onchange="aoTrocarObra()">
+          <option value="">-- Selecione o serviço de remodelação --</option>
+          <optgroup label="Remodelações Completas & Por Divisão">
+            <option value="remodelacao_geral">Remodelação Geral de Imóvel (Chave na Mão)</option>
+            <option value="espaco_comercial">Remodelação de Espaço Comercial / Conversão para Moradia</option>
+            <option value="cozinha_obra">Remodelação de Cozinha Completa (Obra Civil + Canalização + Eletricidade)</option>
+            <option value="wc_obra">Remodelação de Casa de Banho Completa (Demolição, Impermeabilização e Loiças)</option>
+            <option value="quarto_obra">Remodelação de Quarto Completo (Pavimento, Pintura, Rodapés e Eletricidade)</option>
+            <option value="sala_obra">Remodelação de Sala Completa (Pavimento, Pintura, Rodapés e Iluminação)</option>
+          </optgroup>
+          <optgroup label="Pladur / Drywall (Separados)">
+            <option value="divisorias_pladur">Divisórias em Pladur / Drywall (Paredes Interiores c/ Estrutura, Lã Mineral, Barramento e Pintura)</option>
+            <option value="teto_falso_pladur">Teto Falso em Pladur / Drywall (Estrutura Suspensa, Tabicas, Barramento e Pintura)</option>
+          </optgroup>
+          <optgroup label="Pintura Profissional (Primário + 2 Demãos)">
+            <option value="pintura_interior">Pintura Interior Profissional (Imóvel Completo ou Divisões Específicas)</option>
+            <option value="pintura_exterior">Pintura Exterior de Fachadas / Moradias (Lavagem, Primário + 2 Demãos)</option>
+            <option value="pintura_telhado">Pintura e Impermeabilização de Telhado (Limpeza, Primário + 2 Demãos Membrana/Telha)</option>
+          </optgroup>
+          <optgroup label="Pavimentos, Revestimentos & Instalações">
+            <option value="demolicao_reboco">Demolições, Remoção de Entulho e Regularização / Reboco de Paredes</option>
+            <option value="pavimento_flutuante">Fornecimento e Aplicação de Pavimento Flutuante / Vinílico</option>
+            <option value="revestimento_ceramico">Assentamento de Revestimentos Cerâmicos / Azulejos e Mosaicos</option>
+            <option value="canalizacao_aguas">Substituição de Rede de Canalização (Águas e Esgotos)</option>
+            <option value="eletricidade_led">Instalação Elétrica Geral, Quadro e Iluminação Embutida</option>
+            <option value="portas_obra">Fornecimento e Instalação de Portas Interiores e Portas Blindadas</option>
+          </optgroup>
+        </select>
       </div>
-      <div id="team-controls" class="team-controls">
-        <div id="pin-gate" style="display:flex; gap:6px;">
-          <input id="pin-input" type="password" placeholder="PIN (ex.: 2026)" style="max-width:140px;">
-          <button class="btn-primary btn-sm" onclick="validarPin()">Entrar</button>
-        </div>
-        <div id="margin-panel" style="display:none; margin-top:6px;">
-          <label for="margem-input">Margem Interna (%): <strong id="margem-label">53%</strong></label>
-          <input id="margem-input" type="range" min="15" max="70" step="1" value="53" oninput="atualizarMargem(this.value)">
-          <div id="custo-interno-resumo" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+
+      <div id="boxTipologia" class="hidden">
+        <label>Tipologia do Imóvel</label>
+        <select id="tipologiaImovel" onchange="atualizarEstimativaAoVivoObra()">
+          <option value="T0 / Estúdio">T0 / Estúdio</option>
+          <option value="T1">T1</option>
+          <option value="T2" selected>T2</option>
+          <option value="T3">T3</option>
+          <option value="T4 ou superior">T4 ou superior</option>
+        </select>
+      </div>
+      <div id="boxQtdWC" class="hidden">
+        <label>Quantidade de Casas de Banho (1 WC incluída no padrão)</label>
+        <input type="number" id="qtdWC" min="1" value="1" oninput="atualizarEstimativaAoVivoObra()" autocomplete="off">
+      </div>
+
+      <div id="boxComercialTipo" class="hidden" style="grid-column: 1 / -1;">
+        <label>Finalidade do Espaço Comercial</label>
+        <select id="finalidadeComercial" onchange="atualizarEstimativaAoVivoObra()">
+          <option value="Remodelação de Loja / Escritório / Espaço Comercial">Remodelação de Loja / Escritório / Espaço Comercial</option>
+          <option value="Conversão de Espaço Comercial para Habitação / Moradia">Conversão de Espaço Comercial para Habitação / Moradia</option>
+        </select>
+      </div>
+      <div id="boxComercialDesc" class="hidden" style="grid-column: 1 / -1;">
+        <label>Em que pretende transformar este espaço? *</label>
+        <textarea id="descTransformacao" rows="2" placeholder="Ex.: Transformar loja de 65 m² num apartamento T2 com cozinha aberta e 1 WC..."></textarea>
+      </div>
+
+      <div id="boxPinturaDivisoes" class="hidden" style="grid-column: 1 / -1;">
+        <label>Divisões a Pintar (Ex.: Apartamento completo, ou apenas Sala e 2 Quartos)</label>
+        <input type="text" id="divisoesPintura" placeholder="Ex.: Apenas Sala de Estar e Quarto Principal (sem cozinha)" autocomplete="off">
+      </div>
+
+      <div id="boxPladurPortas" class="hidden" style="grid-column: 1 / -1; background:var(--bg-soft); padding:13px; border-radius:11px; border:1px solid var(--border);">
+        <div class="grid-3">
+          <div>
+            <label>Incluir Portas Interiores nas Divisórias?</label>
+            <select id="incluirPortasPladur" onchange="aoAlterarPortasPladur()">
+              <option value="nao">Não (Apenas as divisórias em pladur)</option>
+              <option value="sim">Sim (Incluir portas interiores completas)</option>
+            </select>
+          </div>
+          <div id="subQtdPortasPladur" class="hidden">
+            <label>Quantidade de Portas Interiores</label>
+            <input type="number" id="qtdPortasPladur" min="1" value="1" oninput="atualizarEstimativaAoVivoObra()" autocomplete="off">
+          </div>
+          <div id="subAcabPortasPladur" class="hidden">
+            <label>Acabamento das Portas</label>
+            <select id="acabPortasPladur" onchange="atualizarEstimativaAoVivoObra()">
+              <option value="Lacada Branca">Lacada Branca</option>
+              <option value="Tom Amadeirado">Tom Amadeirado</option>
+              <option value="Branca Melamina">Branca Melamina</option>
+            </select>
+          </div>
         </div>
       </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:14px;">
+      <div>
+        <label>Largura (m)</label>
+        <input type="number" id="larguraObra" step="0.05" min="0" placeholder="Ex.: 2.50" oninput="aoDigitarMedidaObra()" autocomplete="off">
+      </div>
+      <div>
+        <label>Altura (m)</label>
+        <input type="number" id="alturaObra" step="0.05" min="0" placeholder="Ex.: 2.50" oninput="aoDigitarMedidaObra()" autocomplete="off">
+      </div>
+      <div>
+        <label>Quantidade (Paredes / Ambientes)</label>
+        <input type="number" id="qtdObra" min="1" value="1" oninput="aoDigitarMedidaObra()" autocomplete="off">
+      </div>
+      <div>
+        <label>Área Total (m²) *</label>
+        <input type="number" id="areaObra" step="0.1" min="0" placeholder="Auto ou manual" oninput="atualizarEstimativaAoVivoObra()" autocomplete="off">
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <label>Observações Técnicas (Opcional)</label>
+      <input type="text" id="obsObra" placeholder="Ex.: Inclui isolamento térmico/acústico, loiças suspensas..." autocomplete="off">
+    </div>
+
+    <div class="live-estimate-box">
+      <div class="live-estimate-top">
+        <div>
+          <div class="live-estimate-label">Valor Estimado Deste Serviço de Remodelação:</div>
+          <div class="live-estimate-sub" id="liveDetalheObra">Selecione o serviço e introduza a largura, altura ou área total (m²) para ver o valor na hora.</div>
+        </div>
+        <div class="live-estimate-value" id="liveValorObra">€ 0,00</div>
+      </div>
+      <div id="liveEquipaObra" class="live-equipa-line hidden"></div>
+    </div>
+
+    <div class="nota-legal">
+      <strong>NOTA IMPORTANTE:</strong> Os valores apresentados constituem uma estimativa tentativamente preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito à visita técnica ao local, levantamento rigoroso de medidas e verificações das condições de instalação e validação final das especificações técnicas pelo cliente.
+    </div>
+
+    <button type="button" class="btn btn-add" onclick="adicionarRemodelacao()">+ Adicionar Novo Item</button>
+    <button type="button" class="btn btn-preview" onclick="preVisualizarOrcamento()">Pré-Visualizar Orçamento</button>
+    <button type="button" class="btn btn-finish" onclick="finalizarOrcamento()">Finalizar Orçamento</button>
+  </div>
+
+  <div class="card">
+    <h2>4. Itens no Orçamento (<span id="contadorItens">0</span>)</h2>
+    <div id="listaItens">
+      <p style="color:var(--muted); font-size:13px;">Nenhum item adicionado ainda. Configure acima e clique em "Adicionar Novo Item".</p>
     </div>
   </div>
 
-  <!-- COLUNA DIREITA: PRANCHA TÉCNICA & PROPOSTA FINAL -->
-  <div class="proposal-sheet" id="proposal-sheet">
-    <div class="prop-header">
-      <div class="prop-brand">
-        <h2>VOSTY DESIGN — Marcenaria &amp; Remodelações</h2>
-        <p>Projetos por medida • Cozinhas • Roupeiros &amp; Closets • Execução profissional</p>
+  <div id="proposta-box" class="hidden">
+    <div id="area-pdf">
+      <div class="prop-header">
+        <span class="prop-badge">PRÉ-PROPOSTA COMERCIAL & TÉCNICA</span>
+        <h3>VOSTY Design | Marcenaria & Remodelações</h3>
+        <div class="prop-contact">
+          Atendimento: <strong>Lisboa e regiões</strong> • Tel/WhatsApp: <strong>+351 923 189 914</strong><br>
+          Site: <strong>vostydesign.com</strong> • Instagram: <strong>@vostydesign_remodelações</strong> • E-mail: <strong>vostydesign@gmail.com</strong>
+        </div>
       </div>
-      <div class="prop-meta">
-        <div><strong>Data:</strong> <span id="prop-data"></span></div>
-        <div><strong>Cliente:</strong> <span id="prop-cliente">A definir</span></div>
-        <div><strong>Obra / Ref.:</strong> <span id="prop-ref">Proposta de Carpintaria</span></div>
+
+      <div style="font-size:13px; margin-bottom:14px; background:var(--bg-soft); padding:13px; border-radius:10px; border:1px solid var(--border); line-height:1.6;">
+        <strong>Cliente:</strong> <span id="propCliente">-</span> &nbsp;|&nbsp; <strong>Telemóvel:</strong> <span id="propTel">-</span><br>
+        <strong>E-mail:</strong> <span id="propEmail">-</span> &nbsp;|&nbsp; <strong>Localidade:</strong> <span id="propLocal">-</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Descrição do Serviço / Móvel</th>
+            <th>Dimensões / Qtd</th>
+            <th style="text-align:right;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaProposta"></tbody>
+      </table>
+
+      <div class="total-box">
+        Estimativa Total: <span id="valorTotalProposta">€ 0,00</span>
+      </div>
+
+      <div id="painelEquipa" class="equipa-panel hidden">
+        <strong>Análise Financeira Interna (VOSTY Design — Marcenaria 53% | Remodelação 50%):</strong><br>
+        • Custo Total de Materiais & Ferragens (Chapas, Blum/Emuca, Leroy Merlin/Brico/Obramat): <strong id="eqMaterial">€ 0,00</strong><br>
+        • Custo Total de Mão de Obra (Fabrico, Montagem & Obra Lisboa): <strong id="eqMaoObra">€ 0,00</strong><br>
+        • Lucro Líquido Previsto (53% Marcenaria / 50% Remodelação): <strong id="eqLucro">€ 0,00</strong>
+      </div>
+
+      <div class="nota-legal">
+        <strong>NOTA IMPORTANTE:</strong> Os valores apresentados constituem uma estimativa tentativamente preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito à visita técnica ao local, levantamento rigoroso de medidas e verificações das condições de instalação e validação final das especificações técnicas pelo cliente.
       </div>
     </div>
 
-    <div id="excluded-notice" class="excluded-notice"></div>
-
-    <!-- PRANCHA VISUAL (ALÇADOS, PLANTA, LATERAIS, INTERNO, PERSPETIVA 3D) -->
-    <div class="board-grid">
-      <div class="board-card">
-        <div class="board-label">
-          <span>1. Vista Frontal Cotada</span>
-          <span id="tag-acabamento-1">Branco Melamina</span>
-        </div>
-        <svg id="svg-frontal" viewBox="0 0 420 230"></svg>
-      </div>
-
-      <div class="board-card">
-        <div class="board-label">
-          <span>2. Vista em Planta de Topo</span>
-          <span id="tag-layout-2">Layout</span>
-        </div>
-        <svg id="svg-planta" viewBox="0 0 420 230"></svg>
-      </div>
-
-      <div class="board-card">
-        <div class="board-label">
-          <span>3. Vista Lateral &amp; Profundidade</span>
-          <span>Corte Técnico</span>
-        </div>
-        <svg id="svg-lateral" viewBox="0 0 420 210"></svg>
-      </div>
-
-      <div class="board-card">
-        <div class="board-label">
-          <span>4. Vista Interna dos Módulos</span>
-          <span>Organização &amp; Ferragens</span>
-        </div>
-        <svg id="svg-interno" viewBox="0 0 420 210"></svg>
-      </div>
-
-      <div class="board-card wide">
-        <div class="board-label">
-          <span>5. Perspetiva Arquitetónica 3D</span>
-          <span id="tag-perspetiva">Simulação Visual</span>
-        </div>
-        <canvas id="canvas-3d" width="900" height="310"></canvas>
-      </div>
+    <div class="action-grid">
+      <button type="button" class="btn btn-green" onclick="enviarWhatsAppEmpresa()">Enviar para WhatsApp VOSTY Design</button>
+      <button type="button" class="btn btn-finish" style="margin-top:0;" onclick="enviarWhatsAppCliente()">Enviar Cópia para o Meu WhatsApp</button>
+      <button type="button" class="btn btn-add" style="margin-top:0;" onclick="enviarEmailEmpresa()">Enviar para vostydesign@gmail.com</button>
+      <button type="button" class="btn btn-add" style="margin-top:0;" onclick="baixarPDF()">Descarregar Proposta PDF</button>
     </div>
-
-    <!-- TABELA DE ORÇAMENTO DISCRIMINADO -->
-    <table class="budget-table">
-      <thead>
-        <tr>
-          <th style="width:28%;">Item / Tipologia</th>
-          <th style="width:18%;">Acabamento &amp; Medidas</th>
-          <th style="width:34%;">O Que Será Executado</th>
-          <th class="num" style="width:8%;">Qtd</th>
-          <th class="num" style="width:12%;">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody id="budget-tbody"></tbody>
-    </table>
-
-    <div class="totals-box">
-      <div class="tot-row"><span>Subtotal Carpintaria:</span><strong id="tot-subtotal">0,00 €</strong></div>
-      <div class="tot-row"><span>IVA (23% — referência):</span><span id="tot-iva">0,00 €</strong></div>
-      <div class="tot-final"><span>Total Estimado (s/ IVA):</span><span id="tot-geral">0,00 €</strong></div>
-    </div>
-
-    <div class="notes-box">
-      <strong>Condições &amp; Exclusões de Carpintaria:</strong>
-      Esta proposta abrange exclusivamente trabalhos de marcenaria/carpintaria indicados. Itens de <strong>marmoraria / pedra / bancadas em pedra</strong>, <strong>serralharia</strong>, <strong>vidraçaria</strong>, eletrodomésticos, canalizações, eletricidade e pintura não entram no cálculo automático salvo indicação expressa.
-    </div>
+    <button type="button" class="btn" style="background:var(--bg-soft); color:var(--muted); border:1px solid var(--border); margin-top:10px;" onclick="limparTudo()">Iniciar Novo Orçamento Limpo</button>
   </div>
+
+  <div class="footer">
+    <strong>VOSTY Design</strong> — Marcenaria & Remodelações • Lisboa e regiões<br>
+    Site: <a href="https://vostydesign.com" target="_blank">vostydesign.com</a> &nbsp;•&nbsp;
+    Instagram: <a href="https://instagram.com/vostydesign_remodelações" target="_blank">@vostydesign_remodelações</a> &nbsp;•&nbsp;
+    E-mail: <a href="mailto:vostydesign@gmail.com">vostydesign@gmail.com</a>
+  </div>
+
 </div>
 
 <script>
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-}
+  const CLOUD_URL = "COLE_AQUI_O_SEU_LINK_DO_GOOGLE_APPS_SCRIPT";
+  const EMAIL_VOSTY = "vostydesign@gmail.com";
+  const MARGEM_MARCENARIA = 0.53;
+  const MARGEM_REMODELACAO = 0.50;
+  const TEXTO_NOTA_LEGAL = "NOTA IMPORTANTE: Os valores apresentados constituem uma estimativa tentativamente preliminar com base nas dimensões e acabamentos selecionados. O orçamento final vinculativo está sujeito à visita técnica ao local, levantamento rigoroso de medidas e verificações das condições de instalação e validação final das especificações técnicas pelo cliente.";
 
-// ============================================================================
-// 1. TABELA CALIBRADA POR ACABAMENTO E TIPO DE MÓVEL
-// Hierarquia real de chapas: Branco Melamina < Amadeirado < Termolaminado < Lacado
-// Armário 10 (1.69m x 2.56m = 4.3264 m²) = 1.590,00 € -> ~367,51 €/m² em branco/linho
-// ============================================================================
-const CATALOGO = {
-  // Cozinhas: mantida a base validada (~15.430 € para cozinha completa com colunas)
-  cozinha_branca: {
-    nome: "Cozinha — Melamina Branca",
-    familia: "cozinha", acabamento: "Branco Melamina", corHex: "#f4f6f8", bordaHex: "#cbd5e1",
-    custoMat: 185.00, custoMO: 135.00, modo: "cozinha",
-    execucao: "Móveis inferiores e superiores em melamina branca, frentes e módulos com dobradiças e gavetas com amortecimento, montagem incluída."
-  },
-  cozinha_amadeirada: {
-    nome: "Cozinha — Tom Amadeirado",
-    familia: "cozinha", acabamento: "Amadeirado", corHex: "#b6895b", bordaHex: "#8c6239",
-    custoMat: 215.00, custoMO: 148.00, modo: "cozinha",
-    execucao: "Estrutura interior e módulos em melamina com frentes em acabamento amadeirado texturizado, ferragens com amortecimento e montagem."
-  },
-  cozinha_termolaminado: {
-    nome: "Cozinha — Termolaminado (Mate / Brilho)",
-    familia: "cozinha", acabamento: "Termolaminado", corHex: "#dfe6ed", bordaHex: "#94a3b8",
-    custoMat: 242.00, custoMO: 156.00, modo: "cozinha",
-    execucao: "Frentes em termolaminado de alta resistência, caixaria em melamina técnica, gavetas com amortecimento, montagem e nivelamento."
-  },
-  cozinha_lacada_mate: {
-    nome: "Cozinha — Lacada Mate",
-    familia: "cozinha", acabamento: "Lacado Mate", corHex: "#9aa5a0", bordaHex: "#6c7872",
-    custoMat: 268.00, custoMO: 164.00, modo: "cozinha",
-    execucao: "Frentes em MDF lacado mate com acabamento suave, interior em melamina cinza/branco, ferragens de amortecimento e montagem."
-  },
-  cozinha_lacada_brilho: {
-    nome: "Cozinha — Lacada Alto Brilho",
-    familia: "cozinha", acabamento: "Lacado Alto Brilho", corHex: "#e8eef2", bordaHex: "#9fb3c8",
-    custoMat: 295.00, custoMO: 172.00, modo: "cozinha",
-    execucao: "Frentes em MDF lacado alto brilho polido, módulos estruturais, gavetas e portas com amortecimento, instalação completa."
-  },
+  let itens = [];
+  let modoEquipaAtivo = false;
+  let abaAtual = 'marcenaria';
 
-  // Roupeiros / Armários: calibrados para ~367,51 €/m² no branco/linho (Armário 10 = 1.590,00 €)
-  // com margem interna de 53% (custo direto branco/linho = 100.42 + 72.31 = 172.73 €/m²; 172.73 / 0.47 = 367.51 €/m²)
-  roupeiro_branco: {
-    nome: "Roupeiro / Closet — Branco Melamina / Linho",
-    familia: "roupeiro", acabamento: "Branco Melamina / Linho", corHex: "#f3f4f6", bordaHex: "#cbd5e1",
-    custoMat: 100.42, custoMO: 72.31, modo: "m2",
-    execucao: "Estrutura completa, prateleiras, varão metálico, gavetas inferiores com amortecimento e frentes contínuas até ao teto."
-  },
-  roupeiro_amadeirado: {
-    nome: "Roupeiro / Closet — Amadeirado",
-    familia: "roupeiro", acabamento: "Amadeirado", corHex: "#b58554", bordaHex: "#865d34",
-    custoMat: 115.50, custoMO: 79.50, modo: "m2",
-    execucao: "Roupeiro em acabamento amadeirado (catálogo EGGER/Innovus), estrutura reforçada, varões, prateleiras e gavetas c/ amortecimento."
-  },
-  roupeiro_termolaminado: {
-    nome: "Roupeiro / Closet — Termolaminado",
-    familia: "roupeiro", acabamento: "Termolaminado", corHex: "#dce3ea", bordaHex: "#8fa1b3",
-    custoMat: 131.00, custoMO: 86.00, modo: "m2",
-    execucao: "Frentes em termolaminado com orla de qualidade, interior organizado com prateleiras, varões e gavetas com amortecimento."
-  },
-  roupeiro_lacado: {
-    nome: "Roupeiro / Closet — Lacado",
-    familia: "roupeiro", acabamento: "Lacado", corHex: "#cbd5e1", bordaHex: "#64748b",
-    custoMat: 148.50, custoMO: 93.50, modo: "m2",
-    execucao: "Frentes em MDF lacado de acabamento superior, estrutura interior organizada, prateleiras, varões e gavetas c/ amortecimento."
-  },
-
-  prateleiras_painel: {
-    nome: "Prateleiras & Painel Revestido",
-    familia: "outro", acabamento: "Melamina / Laminado", corHex: "#eef2f6", bordaHex: "#94a3b8",
-    custoMat: 85.00, custoMO: 62.00, modo: "m2",
-    execucao: "Fabrico e montagem de prateleiras e painel revestido com fixação oculta e acabamento limpo."
-  },
-  mesa_parede: {
-    nome: "Mesa Dobrável / Bancada Carpintaria",
-    familia: "outro", acabamento: "Tampo + Pé Madeira/Metal", corHex: "#e5dec9", bordaHex: "#8d6e4c",
-    custoMat: 210.00, custoMO: 120.00, modo: "un",
-    execucao: "Fabrico e instalação de mesa/bancada por medida com ferragem de apoio/articulação e acabamento final."
-  }
-};
-
-const FERRAGENS_MULT = { standard: 1.00, jnf: 1.12, premium: 1.24 };
-
-const LAYOUTS_COZINHA = [
-  { id: "reta", nome: "Linear / Reta", sub: "Parede A", paredes: ["A"] },
-  { id: "l", nome: "Em L", sub: "Paredes A + B", paredes: ["A", "B"] },
-  { id: "u", nome: "Em U", sub: "Paredes A + B + C", paredes: ["A", "B", "C"] },
-  { id: "l_ilha", nome: "L com Ilha", sub: "A + B + Ilha", paredes: ["A", "B", "Ilha"] },
-  { id: "peninsula", nome: "Com Península", sub: "Paredes A + B + Península", paredes: ["A", "B", "Península"] },
-  { id: "paralela", nome: "Paralela", sub: "A + B Frente a Frente", paredes: ["A", "B"] }
-];
-
-let itensOrcamento = [];
-let itensExcluidos = [];
-let margemPercentual = 53;
-let layoutAtual = "l";
-let medidasParedes = { A: 3.20, B: 2.20, C: 2.40, Ilha: 1.80, Península: 1.80 };
-
-// ============================================================================
-// 2. CÁLCULO CALIBRADO
-// ============================================================================
-function calcularPrecoItem(item) {
-  const cfg = CATALOGO[item.tipo] || CATALOGO.roupeiro_branco;
-  const multFerr = FERRAGENS_MULT[item.ferragens] || 1.0;
-  const margemFrac = Math.min(0.85, Math.max(0.05, margemPercentual / 100));
-  const divisorMargem = 1 - margemFrac;
-
-  let baseQtd = 1;
-  if (cfg.modo === "m2") {
-    baseQtd = (Number(item.m1) || 1) * (Number(item.m2) || 1);
-  } else if (cfg.modo === "cozinha") {
-    const compLinear = Number(item.m1) || 4.70;
-    const alt = Number(item.m2) || 2.50;
-    const fatorAlt = Math.max(0.85, alt / 2.50);
-    const temColunas = item.colunas !== false ? 1.85 : 1.0;
-    baseQtd = compLinear * fatorAlt * temColunas * 2.15;
-  } else {
-    baseQtd = 1;
-  }
-
-  const custoMatTotal = cfg.custoMat * multFerr * baseQtd;
-  const custoMOTotal = cfg.custoMO * baseQtd;
-  const custoDiretoUnit = custoMatTotal + custoMOTotal;
-  const vendaUnit = custoDiretoUnit / divisorMargem;
-  const qtd = Math.max(1, parseInt(item.qtd, 10) || 1);
-
-  return {
-    custoDiretoTotal: custoDiretoUnit * qtd,
-    vendaUnit,
-    subtotal: vendaUnit * qtd,
-    areaOuMedida: baseQtd
+  // Interior fixo em Melamina Branca / Linho + Frentes/Exterior na ordem exata:
+  // 1. Branco Melamina < 2. Amadeirado / Madeiras < 3. Termolaminado < 4. Lacado (Mate / Brilho)
+  const INTERIOR_FIXO_M2 = {
+    custoMat: 62.00, // Caixa interior em melamina branca / linho
+    custoMO: 50.00   // Montagem de estrutura interior base
   };
-}
 
-// ============================================================================
-// 3. CONFIGURADOR INTEGRADO (COZINHAS & ROUPEIROS)
-// ============================================================================
-function renderLayoutCards() {
-  const wrap = document.getElementById("cozinha-layouts");
-  wrap.innerHTML = LAYOUTS_COZINHA.map(l => {
-    const sel = l.id === layoutAtual ? "selected" : "";
-    return `
-      <div class="layout-card ${sel}" onclick="selecionarLayout('${l.id}')">
-        <svg viewBox="0 0 90 48">
-          <rect x="6" y="6" width="78" height="36" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
-          <path d="M14 14 H76" stroke="#1f3a52" stroke-width="4" stroke-linecap="round"/>
-          ${l.id !== "reta" ? `<path d="M76 14 V34" stroke="#b8860b" stroke-width="4" stroke-linecap="round"/>` : ""}
-          ${l.id === "u" ? `<path d="M14 14 V34" stroke="#2e6f95" stroke-width="4" stroke-linecap="round"/>` : ""}
-          ${l.id === "l_ilha" ? `<rect x="34" y="25" width="24" height="8" rx="1.5" fill="#b8860b"/>` : ""}
-          ${l.id === "peninsula" ? `<path d="M52 28 H76" stroke="#b8860b" stroke-width="4"/>` : ""}
-          ${l.id === "paralela" ? `<path d="M14 34 H76" stroke="#2e6f95" stroke-width="4"/>` : ""}
-        </svg>
-        <div class="layout-name">${l.nome}</div>
-        <div class="layout-sub">${l.sub}</div>
-      </div>
-    `;
-  }).join("");
-  renderParedesInputs();
-}
+  const tabelaMarcenaria = {
+    // Cozinhas: progressão por acabamento (Branco < Amadeirado < Termolaminado < Lacado)
+    cozinha_branca_melamina:     { nome: "Cozinha Branca em Melamina", acabamento: "Branco Melamina", interiorFixo: true, frenteMat: 123.00, frenteMO: 85.00, modo: "cozinha", profPadrao: 0.60 },
+    cozinha_amadeirada:          { nome: "Cozinha em Tom Amadeirado", acabamento: "Amadeirado", interiorFixo: true, frenteMat: 153.00, frenteMO: 98.00, modo: "cozinha", profPadrao: 0.60 },
+    cozinha_termolaminado_brilho:{ nome: "Cozinha em Termolaminado Branco Brilho", acabamento: "Termolaminado", interiorFixo: true, frenteMat: 180.00, frenteMO: 106.00, modo: "cozinha", profPadrao: 0.60 },
+    cozinha_lacada:              { nome: "Cozinha Lacada (Mate)", acabamento: "Lacado Mate", interiorFixo: true, frenteMat: 206.00, frenteMO: 114.00, modo: "cozinha", profPadrao: 0.60 },
+    cozinha_lacada_brilho:       { nome: "Cozinha Lacada Branca Brilho", acabamento: "Lacado Brilho", interiorFixo: true, frenteMat: 233.00, frenteMO: 122.00, modo: "cozinha", profPadrao: 0.60 },
+    ilha_cozinha:                { nome: "Ilha ou Península de Cozinha Sob Medida", acabamento: "Amadeirado / Composto", interiorFixo: true, frenteMat: 148.00, frenteMO: 92.00, modo: "linear", profPadrao: 0.90 },
+    despenseiro_coluna:          { nome: "Despenseiro / Torre de Fornos", acabamento: "Melamina / Composto", interiorFixo: true, frenteMat: 103.00, frenteMO: 62.00, modo: "m2", profPadrao: 0.60 },
 
-function selecionarLayout(id) {
-  layoutAtual = id;
-  renderLayoutCards();
-  syncConfigToMain();
-}
+    // Roupeiros & Closets: calibrados por m² com margem 53% (divisor 0.47):
+    // 1. Branco Melamina: 367,50 €/m² (custo direto 172,725 €/m² = interior 112,00 + frente 60,725) -> Armário 10 (4,3264 m²) = ~1.590,00 €
+    // 2. Amadeirado / Madeiras: 415,00 €/m² (+13%) (custo direto 195,05 €/m² = interior 112,00 + frente 83,05) -> Armário 10 = ~1.795,50 €
+    // 3. Termolaminado: 465,00 €/m² (+26,5%) (custo direto 218,55 €/m² = interior 112,00 + frente 106,55) -> Armário 10 = ~2.011,80 €
+    // 4. Lacado: 525,00 €/m² (+43%) (custo direto 246,75 €/m² = interior 112,00 + frente 134,75) -> Armário 10 = ~2.271,40 €
+    roupeiro_linho_branco:       { nome: "Roupeiro / Closet Melamina 19mm Interno Linho, Portas Brancas Melamina", acabamento: "Branco Melamina", interiorFixo: true, frenteMat: 38.42, frenteMO: 22.305, modo: "m2", roupeiro: true, profPadrao: 0.60 },
+    roupeiro_correr_branco_19:   { nome: "Roupeiro de Correr em Melamina Branca com Interno em 19mm", acabamento: "Branco Melamina", interiorFixo: true, frenteMat: 38.42, frenteMO: 22.305, modo: "m2", roupeiro: true, profPadrao: 0.60 },
+    roupeiro_linho_leds:         { nome: "Roupeiro / Closet Melamina 19mm Interno Linho, Portas Brancas com LEDs nas Laterais", acabamento: "Branco Melamina + LED", interiorFixo: true, frenteMat: 46.00, frenteMO: 25.00, modo: "m2", roupeiro: true, profPadrao: 0.60 },
+    roupeiro_correr_amadeirado:  { nome: "Roupeiro de Correr Amadeirado", acabamento: "Amadeirado", interiorFixo: true, frenteMat: 54.00, frenteMO: 29.05, modo: "m2", roupeiro: true, profPadrao: 0.60 },
+    closet_aberto:               { nome: "Closet Aberto / Walk-in Closet", acabamento: "Amadeirado / Linho", interiorFixo: true, frenteMat: 48.00, frenteMO: 25.00, modo: "m2", roupeiro: true, profPadrao: 0.55 },
+    closet_lacado_branco:        { nome: "Closet / Roupeiro Lacado Branco, Portas em Lacado Branco", acabamento: "Lacado", interiorFixo: true, frenteMat: 92.00, frenteMO: 42.75, modo: "m2", roupeiro: true, profPadrao: 0.60 },
 
-function renderParedesInputs() {
-  const layout = LAYOUTS_COZINHA.find(x => x.id === layoutAtual) || LAYOUTS_COZINHA[1];
-  const wrap = document.getElementById("cozinha-paredes-inputs");
-  wrap.innerHTML = layout.paredes.map(p => `
-    <div class="form-group" style="margin-bottom:2px;">
-      <label for="parede-${p}">${p} (m)</label>
-      <input id="parede-${p}" type="number" step="0.05" min="0.4" value="${medidasParedes[p] || 2.0}" oninput="onParedeChange('${p}', this.value)">
-    </div>
-  `).join("");
-}
+    // Sala, Escritório & Hall
+    painel_tv_gavetas:           { nome: "Painel de Televisão / Sala com Gavetas Incluídas", acabamento: "Amadeirado / Composto", interiorFixo: true, frenteMat: 73.00, frenteMO: 45.00, modo: "m2", profPadrao: 0.40 },
+    painel_ripado:               { nome: "Painel Ripado Decorativo", acabamento: "Amadeirado", interiorFixo: false, frenteMat: 72.00, frenteMO: 50.00, modo: "m2", profPadrao: 0.05 },
+    comoda_mesas:                { nome: "Cómoda / Conjunto de Mesas de Cabeceira", acabamento: "Amadeirado / Composto", interiorFixo: true, frenteMat: 53.00, frenteMO: 32.00, modo: "un", profPadrao: 0.45 },
+    secretaria_office:           { nome: "Secretária / Móvel Home Office", acabamento: "Amadeirado / Composto", interiorFixo: true, frenteMat: 64.00, frenteMO: 40.00, modo: "linear", profPadrao: 0.60 },
+    movel_entrada:               { nome: "Móvel de Entrada / Sapateira / Consola", acabamento: "Amadeirado / Composto", interiorFixo: true, frenteMat: 58.00, frenteMO: 37.00, modo: "m2", profPadrao: 0.38 },
 
-function onParedeChange(parede, val) {
-  medidasParedes[parede] = Math.max(0.2, parseFloat(val) || 0);
-  syncConfigToMain();
-}
+    // Lavandaria & Casa de Banho
+    moveis_lavandaria:           { nome: "Móveis para Lavandaria (Armários / Coluna Técnica)", acabamento: "Branco Melamina / Hidrófugo", interiorFixo: true, frenteMat: 82.00, frenteMO: 50.00, modo: "m2", profPadrao: 0.60 },
+    moveis_casa_banho:           { nome: "Móveis para Casa de Banho (Suspenso / Bancada Sob Medida)", acabamento: "Amadeirado / Hidrófugo", interiorFixo: true, frenteMat: 64.00, frenteMO: 40.00, modo: "flex_wc", profPadrao: 0.45 },
 
-function aplicarTextoCozinha(texto) {
-  const nums = (texto.match(/\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(",", ".")));
-  const layout = LAYOUTS_COZINHA.find(x => x.id === layoutAtual) || LAYOUTS_COZINHA[1];
-  if (nums.length > 0) {
-    layout.paredes.forEach((p, idx) => {
-      if (nums[idx] !== undefined && nums[idx] <= 12) {
-        medidasParedes[p] = nums[idx];
-      }
-    });
-    renderParedesInputs();
-    syncConfigToMain();
-  }
-}
-
-function onTipoItemChange() {
-  const tipo = document.getElementById("tipo-item").value;
-  const cfg = CATALOGO[tipo];
-  const boxCoz = document.getElementById("config-cozinha");
-  const boxRoup = document.getElementById("config-roupeiro");
-  const lbl1 = document.getElementById("lbl-medida-1");
-  const lbl2 = document.getElementById("lbl-medida-2");
-  const m1 = document.getElementById("medida-1");
-  const m2 = document.getElementById("medida-2");
-
-  boxCoz.classList.remove("active");
-  boxRoup.classList.remove("active");
-
-  if (cfg.familia === "cozinha") {
-    boxCoz.classList.add("active");
-    lbl1.textContent = "Comprimento Total Útil (m)";
-    lbl2.textContent = "Altura / Pé-Direito (m)";
-    renderLayoutCards();
-    syncConfigToMain();
-  } else if (cfg.familia === "roupeiro") {
-    boxRoup.classList.add("active");
-    lbl1.textContent = "Largura do Roupeiro (m)";
-    lbl2.textContent = "Altura do Roupeiro (m)";
-    if (parseFloat(m1.value) > 6) m1.value = "1.69";
-    m2.value = "2.56";
-    const selAcab = document.getElementById("roup-acabamento-visual");
-    if (tipo.includes("branco")) selAcab.value = "branco";
-    else if (tipo.includes("amadeirado")) selAcab.value = "amadeirado";
-    else if (tipo.includes("termolaminado")) selAcab.value = "termolaminado";
-    else if (tipo.includes("lacado")) selAcab.value = "lacado";
-    syncConfigToMain();
-  } else if (cfg.modo === "un") {
-    lbl1.textContent = "Comprimento / Profundidade (m)";
-    lbl2.textContent = "Altura / Espessura (m)";
-    m1.value = "1.20";
-    m2.value = "0.75";
-  } else {
-    lbl1.textContent = "Largura (m)";
-    lbl2.textContent = "Altura / Comprimento (m)";
-    m1.value = "2.40";
-    m2.value = "1.20";
-  }
-  renderProposta();
-}
-
-function onRoupeiroAcabamentoChange() {
-  const map = {
-    branco: "roupeiro_branco",
-    amadeirado: "roupeiro_amadeirado",
-    termolaminado: "roupeiro_termolaminado",
-    lacado: "roupeiro_lacado"
+    // Portas Interiores
+    porta_batente_2x80:          { nome: "Porta de Batente 2,00 m × 0,80 m (Completa c/ aro e guarnições)", acabamento: "Variável por Acabamento", interiorFixo: false, frenteMat: 105.00, frenteMO: 64.00, modo: "porta" },
+    porta_batente_2x70:          { nome: "Porta de Batente 2,00 m × 0,70 m (Completa c/ aro e guarnições)", acabamento: "Variável por Acabamento", interiorFixo: false, frenteMat: 100.00, frenteMO: 64.00, modo: "porta" },
+    porta_correr_interior:       { nome: "Porta de Correr Interior (Embutida ou à Face)", acabamento: "Variável por Acabamento", interiorFixo: false, frenteMat: 125.00, frenteMO: 77.00, modo: "porta" }
   };
-  const val = document.getElementById("roup-acabamento-visual").value;
-  if (map[val]) {
-    document.getElementById("tipo-item").value = map[val];
+
+  const tabelaRemodelacao = {
+    remodelacao_geral:     { nome: "Remodelação Geral de Imóvel (Chave na Mão)", custoMatM2: 145, custoMOM2: 123 },
+    espaco_comercial:      { nome: "Remodelação / Conversão de Espaço Comercial", custoMatM2: 155, custoMOM2: 130 },
+    cozinha_obra:          { nome: "Remodelação de Cozinha Completa (Obra Civil + Canalização + Eletricidade)", custoMatM2: 175, custoMOM2: 145 },
+    wc_obra:               { nome: "Remodelação de Casa de Banho Completa", custoMatM2: 220, custoMOM2: 180 },
+    quarto_obra:           { nome: "Remodelação de Quarto Completo (Pavimento, Pintura, Rodapés e Eletricidade)", custoMatM2: 65,  custoMOM2: 60 },
+    sala_obra:             { nome: "Remodelação de Sala Completa (Pavimento, Pintura, Rodapés e Iluminação)", custoMatM2: 60,  custoMOM2: 55 },
+    divisorias_pladur:     { nome: "Divisórias em Pladur / Drywall (Dupla Face, Estrutura, Lã Mineral, Barramento e Pintura)", custoMatM2: 18,  custoMOM2: 18 },
+    teto_falso_pladur:     { nome: "Teto Falso em Pladur / Drywall (Estrutura Suspensa, Tabicas, Barramento e Pintura)", custoMatM2: 15,  custoMOM2: 16 },
+    pintura_interior:      { nome: "Pintura Interior Profissional (Primário + 2 Demãos)", custoMatM2: 5,   custoMOM2: 9,   rendimentoLata15L: 65 },
+    pintura_exterior:      { nome: "Pintura Exterior de Fachadas / Moradias (Lavagem, Primário + 2 Demãos)", custoMatM2: 7.5, custoMOM2: 12.5, rendimentoLata15L: 55 },
+    pintura_telhado:       { nome: "Pintura e Impermeabilização de Telhado (Limpeza, Primário + 2 Demãos)", custoMatM2: 9.5, custoMOM2: 14.5, rendimentoLata15L: 12 },
+    demolicao_reboco:      { nome: "Demolições, Remoção de Entulho e Regularização / Reboco", custoMatM2: 7,   custoMOM2: 14 },
+    pavimento_flutuante:   { nome: "Fornecimento e Aplicação de Pavimento Flutuante / Vinílico", custoMatM2: 14,  custoMOM2: 9 },
+    revestimento_ceramico: { nome: "Assentamento de Revestimentos Cerâmicos / Azulejos", custoMatM2: 14,  custoMOM2: 13 },
+    canalizacao_aguas:     { nome: "Substituição de Rede de Canalização (Águas e Esgotos)", custoMatM2: 16,  custoMOM2: 17 },
+    eletricidade_led:      { nome: "Instalação Elétrica Geral, Quadro e Iluminação", custoMatM2: 15,  custoMOM2: 15 },
+    portas_obra:           { nome: "Fornecimento e Instalação de Portas Interiores / Blindadas", custoMatM2: 65,  custoMOM2: 45 }
+  };
+
+  function mudarAba(aba) {
+    abaAtual = aba;
+    document.getElementById('tabMarcenaria').classList.toggle('active', aba === 'marcenaria');
+    document.getElementById('tabRemodelacao').classList.toggle('active', aba === 'remodelacao');
+    document.getElementById('secMarcenaria').classList.toggle('hidden', aba !== 'marcenaria');
+    document.getElementById('secRemodelacao').classList.toggle('hidden', aba !== 'remodelacao');
   }
-  syncConfigToMain();
-}
 
-function syncConfigToMain() {
-  const tipo = document.getElementById("tipo-item").value;
-  const cfg = CATALOGO[tipo];
-  const m1El = document.getElementById("medida-1");
-  const m2El = document.getElementById("medida-2");
-
-  if (cfg.familia === "cozinha") {
-    const layout = LAYOUTS_COZINHA.find(x => x.id === layoutAtual) || LAYOUTS_COZINHA[1];
-    const soma = layout.paredes.reduce((acc, p) => acc + (parseFloat(medidasParedes[p]) || 0), 0);
-    m1El.value = soma.toFixed(2);
-    if (!parseFloat(m2El.value) || parseFloat(m2El.value) < 1.5) m2El.value = "2.50";
-    document.getElementById("coz-medida-resumo").textContent = `${layout.nome}: ${soma.toFixed(2)} m`;
-  } else if (cfg.familia === "roupeiro") {
-    const w = parseFloat(m1El.value) || 1.69;
-    const h = parseFloat(m2El.value) || 2.56;
-    const portaTipo = document.getElementById("roup-tipo-porta").value;
-    const led = document.getElementById("roup-led").checked;
-    const descPortas = portaTipo === "correr" ? "portas de correr" : (portaTipo === "sem_portas" ? "sem portas (aberto)" : "portas de abrir");
-    const descLed = led ? " com iluminação LED nas laterais" : "";
-    document.getElementById("roup-area-resumo").textContent = `${(w * h).toFixed(2)} m² • ${descPortas}${descLed}`;
-  }
-  renderProposta();
-}
-
-// ============================================================================
-// 4. GESTÃO DE ITENS & UPLOAD DINÂMICO DE PDF (EXCLUI PEDRA/SERRALHARIA/VIDRO)
-// ============================================================================
-function adicionarItem(customObj = null) {
-  const tipo = customObj ? customObj.tipo : document.getElementById("tipo-item").value;
-  const cfg = CATALOGO[tipo] || CATALOGO.roupeiro_branco;
-  const m1 = customObj ? customObj.m1 : (parseFloat(document.getElementById("medida-1").value) || 1);
-  const m2 = customObj ? customObj.m2 : (parseFloat(document.getElementById("medida-2").value) || 1);
-  const qtd = customObj ? customObj.qtd : (parseInt(document.getElementById("item-qtd").value, 10) || 1);
-  const ferragens = customObj ? customObj.ferragens : document.getElementById("item-ferragens").value;
-  const obs = customObj ? customObj.obs : (document.getElementById("item-obs").value.trim() || cfg.execucao);
-  const tipoPorta = customObj ? (customObj.tipoPorta || "abrir") : (document.getElementById("roup-tipo-porta")?.value || "abrir");
-  const led = customObj ? Boolean(customObj.led) : Boolean(document.getElementById("roup-led")?.checked);
-  const colunas = customObj ? (customObj.colunas !== false) : Boolean(document.getElementById("coz-colunas")?.checked);
-
-  itensOrcamento.push({
-    id: Date.now() + Math.random(),
-    titulo: customObj?.titulo || cfg.nome,
-    tipo,
-    m1,
-    m2,
-    qtd,
-    ferragens,
-    obs,
-    tipoPorta,
-    led,
-    colunas,
-    layout: layoutAtual
-  });
-
-  renderListaItens();
-  renderProposta();
-}
-
-function removerItem(id) {
-  itensOrcamento = itensOrcamento.filter(x => x.id !== id);
-  renderListaItens();
-  renderProposta();
-}
-
-function renderListaItens() {
-  const wrap = document.getElementById("lista-itens");
-  if (!itensOrcamento.length) {
-    wrap.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px 0;">Nenhum item adicionado ainda. Adicione manualmente ou carregue um PDF.</div>`;
-    return;
-  }
-  wrap.innerHTML = itensOrcamento.map(item => {
-    const calc = calcularPrecoItem(item);
-    return `
-      <div class="item-card">
-        <div>
-          <div class="item-card-title">${item.titulo}</div>
-          <div class="item-card-meta">${item.m1.toFixed(2)}m × ${item.m2.toFixed(2)}m • Qtd: ${item.qtd}</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <div class="item-card-price">${formatEur(calc.subtotal)}</div>
-          <button class="btn-danger btn-sm" onclick="removerItem(${item.id})">×</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function carregarExemploCalibrado() {
-  itensOrcamento = [];
-  itensExcluidos = [];
-  adicionarItem({
-    titulo: "Armário ARM 10 — Branco Melamina / Linho",
-    tipo: "roupeiro_branco",
-    m1: 1.69,
-    m2: 2.56,
-    qtd: 1,
-    ferragens: "standard",
-    tipoPorta: "abrir",
-    led: false,
-    obs: "Estrutura completa, prateleiras superiores, gavetas inferiores com amortecimento e varão metálico."
-  });
-  adicionarItem({
-    titulo: "Cozinha — Termolaminado (Mate / Brilho)",
-    tipo: "cozinha_termolaminado",
-    m1: 4.70,
-    m2: 2.50,
-    qtd: 1,
-    ferragens: "premium",
-    colunas: true,
-    obs: "Móveis inferiores, superiores e colunas altas, frentes termolaminadas, gavetas e dobradiças com amortecimento."
-  });
-  atualizarAvisoExcluidos();
-}
-
-function limparCaixasEBaseCompleta() {
-  itensOrcamento = [];
-  itensExcluidos = [];
-  document.getElementById("medida-1").value = "";
-  document.getElementById("medida-2").value = "";
-  document.getElementById("item-qtd").value = "1";
-  document.getElementById("item-obs").value = "";
-  const descCoz = document.getElementById("coz-descricao-rapida");
-  if (descCoz) descCoz.value = "";
-  renderListaItens();
-  atualizarAvisoExcluidos();
-}
-
-function limparTudoManual() {
-  limparCaixasEBaseCompleta();
-  const statusEl = document.getElementById("upload-status");
-  statusEl.className = "status-msg show";
-  statusEl.textContent = "Base e caixas limpas. Tudo pronto para começar do zero.";
-  renderProposta();
-}
-
-async function handleFileUpload(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-
-  const statusEl = document.getElementById("upload-status");
-  statusEl.className = "status-msg show";
-  statusEl.textContent = `A ler "${file.name}" e a limpar projeto anterior...`;
-
-  limparCaixasEBaseCompleta();
-
-  try {
-    let textoExtraido = "";
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-      if (!window.pdfjsLib) throw new Error("Leitor PDF indisponível neste navegador.");
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const content = await page.getTextContent();
-        textoExtraido += "\n" + content.items.map(i => i.str).join(" ");
-      }
+  function alternarModoEquipa() {
+    if (!modoEquipaAtivo) {
+      const pin = prompt("Introduza o PIN da Equipa VOSTY Design:");
+      if (pin !== "2026") { alert("PIN incorreto."); return; }
+      modoEquipaAtivo = true;
+      document.getElementById('painelEquipa').classList.remove('hidden');
+      document.getElementById('liveEquipaMarc').classList.remove('hidden');
+      document.getElementById('liveEquipaObra').classList.remove('hidden');
+      atualizarEstimativaAoVivoMarc();
+      atualizarEstimativaAoVivoObra();
+      alert("Modo Equipa ativado! Verá a divisão real de Material, Mão de Obra e Lucro (53% Marcenaria / 50% Remodelação).");
     } else {
-      textoExtraido = file.name.replace(/[-_]/g, " ");
+      modoEquipaAtivo = false;
+      document.getElementById('painelEquipa').classList.add('hidden');
+      document.getElementById('liveEquipaMarc').classList.add('hidden');
+      document.getElementById('liveEquipaObra').classList.add('hidden');
+    }
+  }
+
+  function limparCamposMarcenaria(resetarSelect = true) {
+    if (resetarSelect) document.getElementById('tipoMovel').selectedIndex = 0;
+    document.getElementById('tipoFerragem').selectedIndex = 0;
+    ['larguraMarc','alturaMarc','profundidadeMarc','m2Marc','obsMarc'].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById('qtdMarc').value = "1";
+    document.getElementById('qtdGavetas').value = "4";
+    atualizarCamposMarcenaria();
+    atualizarEstimativaAoVivoMarc();
+  }
+
+  function limparCamposRemodelacao(resetarSelect = true) {
+    if (resetarSelect) document.getElementById('tipoObra').selectedIndex = 0;
+    ['larguraObra','alturaObra','areaObra','obsObra','descTransformacao','divisoesPintura'].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById('qtdObra').value = "1";
+    document.getElementById('qtdWC').value = "1";
+    document.getElementById('incluirPortasPladur').value = "nao";
+    document.getElementById('qtdPortasPladur').value = "1";
+    atualizarCamposRemodelacao();
+    atualizarEstimativaAoVivoObra();
+  }
+
+  function aoDigitarMedidaMarc() {
+    const l = parseFloat(document.getElementById('larguraMarc').value) || 0;
+    const a = parseFloat(document.getElementById('alturaMarc').value) || 0;
+    if (l > 0 && a > 0) {
+      document.getElementById('m2Marc').value = (l * a).toFixed(2);
+    } else if (l > 0 && a === 0) {
+      document.getElementById('m2Marc').value = l.toFixed(2);
+    } else if (a > 0 && l === 0) {
+      document.getElementById('m2Marc').value = a.toFixed(2);
+    } else {
+      document.getElementById('m2Marc').value = "";
+    }
+    atualizarEstimativaAoVivoMarc();
+  }
+
+  function aoDigitarMedidaObra() {
+    const l = parseFloat(document.getElementById('larguraObra').value) || 0;
+    const a = parseFloat(document.getElementById('alturaObra').value) || 0;
+    const qtd = Math.max(1, parseInt(document.getElementById('qtdObra').value) || 1);
+    if (l > 0 && a > 0) {
+      document.getElementById('areaObra').value = (l * a * qtd).toFixed(2);
+    } else if (l > 0 && a === 0) {
+      document.getElementById('areaObra').value = (l * qtd).toFixed(2);
+    }
+    atualizarEstimativaAoVivoObra();
+  }
+
+  function aoTrocarMovel() {
+    limparCamposMarcenaria(false);
+  }
+
+  function atualizarCamposMarcenaria() {
+    const tipo = document.getElementById('tipoMovel').value;
+    const info = tabelaMarcenaria[tipo];
+    document.getElementById('boxGavetas').classList.toggle('hidden', !info || !info.roupeiro);
+    document.getElementById('boxAcabamentoPorta').classList.toggle('hidden', !info || info.modo !== 'porta');
+  }
+
+  function aoTrocarObra() {
+    limparCamposRemodelacao(false);
+  }
+
+  function aoAlterarPortasPladur() {
+    const inc = document.getElementById('incluirPortasPladur').value === 'sim';
+    document.getElementById('subQtdPortasPladur').classList.toggle('hidden', !inc);
+    document.getElementById('subAcabPortasPladur').classList.toggle('hidden', !inc);
+    atualizarEstimativaAoVivoObra();
+  }
+
+  function atualizarCamposRemodelacao() {
+    const tipo = document.getElementById('tipoObra').value;
+    document.getElementById('boxTipologia').classList.toggle('hidden', tipo !== 'remodelacao_geral');
+    document.getElementById('boxQtdWC').classList.toggle('hidden', tipo !== 'remodelacao_geral');
+    document.getElementById('boxComercialTipo').classList.toggle('hidden', tipo !== 'espaco_comercial');
+    document.getElementById('boxComercialDesc').classList.toggle('hidden', tipo !== 'espaco_comercial');
+    document.getElementById('boxPinturaDivisoes').classList.toggle('hidden', tipo !== 'pintura_interior');
+    document.getElementById('boxPladurPortas').classList.toggle('hidden', tipo !== 'divisorias_pladur');
+    aoAlterarPortasPladur();
+  }
+
+  function obterMultiplicadorAcabamento(acabamentoTexto = "") {
+    const t = acabamentoTexto.toLowerCase();
+    if (t.includes("lacad")) return 1.24;        // 4. Lacado (Mate / Alto Brilho) — mais nobre
+    if (t.includes("termo")) return 1.12;        // 3. Termolaminado
+    if (t.includes("amadeir") || t.includes("madeir") || t.includes("carvalho")) return 1.05; // 2. Amadeirado / Madeiras
+    return 1.00;                                 // 1. Branco Melamina — base
+  }
+
+  function calcularDadosMarcenaria() {
+    const tipo = document.getElementById('tipoMovel').value;
+    if (!tipo || !tabelaMarcenaria[tipo]) return null;
+
+    const ferragem = document.getElementById('tipoFerragem').value;
+    const larg = parseFloat(document.getElementById('larguraMarc').value) || 0;
+    const alt = parseFloat(document.getElementById('alturaMarc').value) || 0;
+    const prof = parseFloat(document.getElementById('profundidadeMarc').value) || 0;
+    const m2 = parseFloat(document.getElementById('m2Marc').value) || 0;
+    const qtd = Math.max(1, parseInt(document.getElementById('qtdMarc').value) || 1);
+    const obs = document.getElementById('obsMarc').value.trim();
+
+    const info = tabelaMarcenaria[tipo];
+    const multFerragemMat = ferragem === 'blum_emuca' ? 1.28 : 1.0;
+    const nomeFerr = ferragem === 'blum_emuca' ? "Premium Blum Legrabox + Emuca" : "Standard";
+
+    const temMedida = (info.modo === 'porta' || info.modo === 'un') || (larg > 0 || alt > 0 || m2 > 0);
+    if (!temMedida) return null;
+
+    let fatorProf = 1.0;
+    if (prof > 0 && info.profPadrao && info.profPadrao > 0) {
+      fatorProf = Math.max(0.70, Math.min(1.50, 0.65 + 0.35 * (prof / info.profPadrao)));
     }
 
-    interpretarTextoProjeto(textoExtraido, file.name);
-    statusEl.textContent = `Projeto "${file.name}" carregado: ${itensOrcamento.length} item(ns) de carpintaria e ${itensExcluidos.length} item(ns) fora do escopo ignorado(s).`;
-  } catch (err) {
-    statusEl.className = "status-msg show warn";
-    statusEl.textContent = `Não foi possível ler o texto do ficheiro (${err.message}). Adicione os itens manualmente abaixo.`;
-    renderListaItens();
-    renderProposta();
+    let medidaCalculo = 1;
+    let textoMedida = `${qtd} un.`;
+    let extraDesc = "";
+    let multAcabamento = 1.0;
+    const sufixoProf = prof > 0 ? ` × ${prof.toFixed(2)}m prof.` : "";
+
+    if (info.modo === 'porta') {
+      const acab = document.getElementById('acabamentoPorta').value;
+      multAcabamento = obterMultiplicadorAcabamento(acab);
+      extraDesc = ` — Acabamento: ${acab}`;
+      textoMedida = `${qtd} un.`;
+    } else if (info.modo === 'cozinha') {
+      if (obs) multAcabamento = obterMultiplicadorAcabamento(obs);
+      if (larg > 0 && alt > 0) {
+        const fatorAltura = Math.max(1.0, alt / 1.45);
+        medidaCalculo = larg * fatorAltura;
+        textoMedida = `${qtd}x (${larg.toFixed(2)}m × ${alt.toFixed(2)}m${sufixoProf} = ${(larg * alt).toFixed(2)} m²)`;
+      } else {
+        medidaCalculo = larg > 0 ? larg : (alt > 0 ? alt : m2);
+        textoMedida = `${qtd}x (${medidaCalculo.toFixed(2)} m linear${sufixoProf})`;
+      }
+    } else if (info.modo === 'flex_wc') {
+      if (obs) multAcabamento = obterMultiplicadorAcabamento(obs);
+      if (larg > 0 && alt > 0) {
+        medidaCalculo = larg * alt * 2.1;
+        textoMedida = `${qtd}x (${larg.toFixed(2)}m × ${alt.toFixed(2)}m${sufixoProf})`;
+      } else if (larg > 0) {
+        medidaCalculo = larg;
+        textoMedida = `${qtd}x (${larg.toFixed(2)}m larg.${sufixoProf})`;
+      } else if (alt > 0) {
+        medidaCalculo = alt;
+        textoMedida = `${qtd}x (${alt.toFixed(2)}m alt.${sufixoProf})`;
+      } else if (m2 > 0) {
+        medidaCalculo = m2 * 2.1;
+        textoMedida = `${qtd}x (${m2.toFixed(2)} m²${sufixoProf})`;
+      }
+    } else if (info.modo === 'linear') {
+      if (obs) multAcabamento = obterMultiplicadorAcabamento(obs);
+      medidaCalculo = larg > 0 ? larg : (alt > 0 ? alt : m2);
+      textoMedida = `${qtd}x (${medidaCalculo.toFixed(2)} m linear${sufixoProf})`;
+    } else if (info.modo === 'm2') {
+      if (obs) multAcabamento = obterMultiplicadorAcabamento(obs);
+      medidaCalculo = (larg > 0 && alt > 0) ? (larg * alt) : (m2 > 0 ? m2 : (larg > 0 ? larg : alt));
+      textoMedida = (larg > 0 && alt > 0)
+        ? `${qtd}x (${larg.toFixed(2)}m × ${alt.toFixed(2)}m${sufixoProf} = ${medidaCalculo.toFixed(2)} m²)`
+        : `${qtd}x (${medidaCalculo.toFixed(2)} m²${sufixoProf})`;
+    }
+
+    const fatorUn = (info.modo === 'un' || info.modo === 'porta') ? 1 : medidaCalculo * fatorProf;
+
+    // Separa o custo fixo do interior (caixa melamina branca/linho) do custo da frente/exterior
+    const matInteriorUnit = info.interiorFixo ? INTERIOR_FIXO_M2.custoMat * fatorUn : 0;
+    const moInteriorUnit = info.interiorFixo ? INTERIOR_FIXO_M2.custoMO * fatorUn : 0;
+
+    let matFrenteUnit = (info.frenteMat * fatorUn) * multFerragemMat * multAcabamento;
+    let moFrenteUnit = (info.frenteMO * fatorUn) * multAcabamento;
+
+    let txtGav = "";
+    if (info.roupeiro) {
+      const totalG = Math.max(4, parseInt(document.getElementById('qtdGavetas').value) || 4);
+      const extras = totalG - 4;
+      matFrenteUnit += extras * (ferragem === 'blum_emuca' ? 24 : 14);
+      moFrenteUnit += extras * 12;
+      txtGav = extras > 0 ? ` | ${totalG} gavetas (${extras} extras)` : ` | 4 gavetas padrão`;
+    }
+
+    const custoMaterialTotal = (matInteriorUnit + matFrenteUnit) * qtd;
+    const custoMOTotal = (moInteriorUnit + moFrenteUnit) * qtd;
+    const custoDiretoTotal = custoMaterialTotal + custoMOTotal;
+    const subtotal = custoDiretoTotal / (1 - MARGEM_MARCENARIA);
+    const lucroItem = subtotal - custoDiretoTotal;
+
+    return {
+      categoria: "Marcenaria",
+      descricao: `${info.nome}${extraDesc}${txtGav} • Ferragens: ${nomeFerr}${obs ? ` (${obs})` : ""}`,
+      detalhe: textoMedida,
+      custoMat: custoMaterialTotal,
+      custoMO: custoMOTotal,
+      lucro: lucroItem,
+      subtotal
+    };
   }
-}
 
-function interpretarTextoProjeto(texto, nomeFicheiro) {
-  const linhas = texto
-    .split(/\r?\n|(?=\b(?:ARM|M\d+|COZINHA|ROUPEIRO|CLOSET|MARMOR|PEDRA|BANCADA|VIDRO|SERRALH)\b)/i)
-    .map(s => s.trim())
-    .filter(s => s.length > 3);
-
-  const palavrasExcluir = /\b(mármore|marmore|marmoraria|pedra|granito|quartzo|silestone|dekton|serralharia|ferro|alumínio\s+estrutural|vidraçaria|vidro|espelho)\b/i;
-
-  linhas.forEach(linha => {
-    if (palavrasExcluir.test(linha)) {
-      itensExcluidos.push(linha.slice(0, 90));
+  function atualizarEstimativaAoVivoMarc() {
+    const calc = calcularDadosMarcenaria();
+    if (!calc) {
+      document.getElementById('liveValorMarc').innerText = "€ 0,00";
+      document.getElementById('liveDetalheMarc').innerText = "Selecione o tipo de móvel e introduza a largura, altura ou m² para ver o valor na hora.";
+      document.getElementById('liveEquipaMarc').innerText = "";
       return;
     }
+    document.getElementById('liveValorMarc').innerText = `€ ${calc.subtotal.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('liveDetalheMarc').innerText = `${calc.descricao} • ${calc.detalhe}`;
+    document.getElementById('liveEquipaMarc').innerText = `🔒 Equipa (53%): Material € ${calc.custoMat.toFixed(2)} | Mão de Obra € ${calc.custoMO.toFixed(2)} | Lucro € ${calc.lucro.toFixed(2)}`;
+  }
 
-    const nums = (linha.match(/\d+(?:[.,]\d+)?/g) || [])
-      .map(n => parseFloat(n.replace(",", ".")))
-      .filter(n => n > 0.2 && n < 12);
+  function calcularDadosRemodelacao() {
+    const tipo = document.getElementById('tipoObra').value;
+    if (!tipo || !tabelaRemodelacao[tipo]) return null;
 
-    const lower = linha.toLowerCase();
-    let tipo = null;
-    if (lower.includes("cozinha")) {
-      tipo = lower.includes("madeira") || lower.includes("carvalho") ? "cozinha_amadeirada"
-        : lower.includes("laca") || lower.includes("lacad") ? "cozinha_lacada_mate"
-        : lower.includes("termo") ? "cozinha_termolaminado"
-        : "cozinha_branca";
-    } else if (lower.includes("roupeiro") || lower.includes("closet") || lower.includes("armário") || lower.includes("armario") || lower.includes("arm ")) {
-      tipo = lower.includes("madeira") || lower.includes("carvalho") ? "roupeiro_amadeirado"
-        : lower.includes("laca") || lower.includes("lacad") ? "roupeiro_lacado"
-        : lower.includes("termo") ? "roupeiro_termolaminado"
-        : "roupeiro_branco";
-    } else if (lower.includes("prateleira") || lower.includes("painel")) {
-      tipo = "prateleiras_painel";
+    const larg = parseFloat(document.getElementById('larguraObra').value) || 0;
+    const alt = parseFloat(document.getElementById('alturaObra').value) || 0;
+    const qtd = Math.max(1, parseInt(document.getElementById('qtdObra').value) || 1);
+    const areaInput = parseFloat(document.getElementById('areaObra').value) || 0;
+
+    let area = areaInput;
+    if (!area || area <= 0) {
+      if (larg > 0 && alt > 0) area = larg * alt * qtd;
+      else if (larg > 0) area = larg * qtd;
+    }
+    if (!area || area <= 0) return null;
+
+    const obs = document.getElementById('obsObra').value.trim();
+    const info = tabelaRemodelacao[tipo];
+
+    let custoMaterialTotal = area * info.custoMatM2;
+    let custoMOTotal = area * info.custoMOM2;
+    let detalheExtra = "";
+    let infoLatasEquipa = "";
+
+    if (info.rendimentoLata15L) {
+      const latas = Math.ceil(area / info.rendimentoLata15L);
+      infoLatasEquipa = ` | Estimativa Tinta: ~${latas} lata(s) 15L (Primário + 2 demãos)`;
     }
 
-    if (tipo) {
-      const m1 = nums[0] || (tipo.startsWith("cozinha") ? 4.20 : 1.69);
-      const m2 = nums[1] || (tipo.startsWith("cozinha") ? 2.50 : 2.56);
-      adicionarItem({
-        titulo: linha.slice(0, 68),
-        tipo,
-        m1,
-        m2,
-        qtd: 1,
-        ferragens: "standard",
-        obs: linha.slice(0, 180)
-      });
+    if (tipo === 'remodelacao_geral') {
+      const tip = document.getElementById('tipologiaImovel').value;
+      const wcs = Math.max(1, parseInt(document.getElementById('qtdWC').value) || 1);
+      const wcExtras = wcs - 1;
+      custoMaterialTotal += wcExtras * 1150;
+      custoMOTotal += wcExtras * 1050;
+      detalheExtra = ` (${tip} • ${wcs} WC${wcs > 1 ? 's' : ''})`;
+    } else if (tipo === 'espaco_comercial') {
+      const fin = document.getElementById('finalidadeComercial').value;
+      const desc = document.getElementById('descTransformacao').value.trim();
+      detalheExtra = ` — ${fin}${desc ? `: "${desc}"` : ""}`;
+    } else if (tipo === 'pintura_interior') {
+      const divs = document.getElementById('divisoesPintura').value.trim();
+      detalheExtra = divs ? ` — Divisões: ${divs}` : " — Imóvel Completo";
+    } else if (tipo === 'divisorias_pladur') {
+      const incPortas = document.getElementById('incluirPortasPladur').value === 'sim';
+      if (incPortas) {
+        const qtdP = Math.max(1, parseInt(document.getElementById('qtdPortasPladur').value) || 1);
+        const acabP = document.getElementById('acabPortasPladur').value;
+        custoMaterialTotal += qtdP * 110;
+        custoMOTotal += qtdP * 70;
+        detalheExtra = ` + ${qtdP} Porta(s) Interior(es) (${acabP})`;
+      }
     }
-  });
 
-  if (!itensOrcamento.length) {
-    adicionarItem({
-      titulo: `Carpintaria — ${nomeFicheiro.replace(/\.[^.]+$/, "")}`,
-      tipo: "roupeiro_branco",
-      m1: 1.80,
-      m2: 2.56,
-      qtd: 1,
-      ferragens: "standard",
-      obs: "Item extraído do ficheiro carregado; ajuste medidas e acabamento conforme o desenho."
+    const custoDiretoTotal = custoMaterialTotal + custoMOTotal;
+    const subtotal = custoDiretoTotal / (1 - MARGEM_REMODELACAO);
+    const lucroItem = subtotal - custoDiretoTotal;
+
+    const prefixoQtd = qtd > 1 ? `${qtd} paredes/un. • ` : "";
+    const textoDim = (larg > 0 && alt > 0)
+      ? `${prefixoQtd}${larg.toFixed(2)}m × ${alt.toFixed(2)}m (Total: ${area.toFixed(2)} m²)`
+      : `${prefixoQtd}${area.toFixed(2)} m²`;
+
+    return {
+      categoria: "Remodelação",
+      descricao: `${info.nome}${detalheExtra}${obs ? ` (${obs})` : ""}`,
+      detalhe: textoDim,
+      custoMat: custoMaterialTotal,
+      custoMO: custoMOTotal,
+      lucro: lucroItem,
+      subtotal,
+      infoLatasEquipa
+    };
+  }
+
+  function atualizarEstimativaAoVivoObra() {
+    const calc = calcularDadosRemodelacao();
+    if (!calc) {
+      document.getElementById('liveValorObra').innerText = "€ 0,00";
+      document.getElementById('liveDetalheObra').innerText = "Selecione o serviço e introduza a largura, altura ou área total (m²) para ver o valor na hora.";
+      document.getElementById('liveEquipaObra').innerText = "";
+      return;
+    }
+    document.getElementById('liveValorObra').innerText = `€ ${calc.subtotal.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('liveDetalheObra').innerText = `${calc.descricao} • ${calc.detalhe}`;
+    document.getElementById('liveEquipaObra').innerText = `🔒 Equipa (50%): Material € ${calc.custoMat.toFixed(2)} | Mão de Obra € ${calc.custoMO.toFixed(2)} | Lucro € ${calc.lucro.toFixed(2)}${calc.infoLatasEquipa}`;
+  }
+
+  function adicionarMarcenaria() {
+    const calc = calcularDadosMarcenaria();
+    if (!calc) { alert("Por favor, selecione o móvel e indique a largura, altura ou m² antes de adicionar."); return; }
+    itens.push(calc);
+    renderizarLista();
+    limparCamposMarcenaria(true);
+  }
+
+  function adicionarRemodelacao() {
+    const calc = calcularDadosRemodelacao();
+    if (!calc) { alert("Por favor, selecione o serviço e indique a largura, altura ou área total (m²) antes de adicionar."); return; }
+    itens.push(calc);
+    renderizarLista();
+    limparCamposRemodelacao(true);
+  }
+
+  function removerItem(i) {
+    itens.splice(i, 1);
+    renderizarLista();
+  }
+
+  function renderizarLista() {
+    const lista = document.getElementById('listaItens');
+    document.getElementById('contadorItens').innerText = itens.length;
+    if (itens.length === 0) {
+      lista.innerHTML = `<p style="color:var(--muted); font-size:13px;">Nenhum item adicionado ainda.</p>`;
+      return;
+    }
+    lista.innerHTML = itens.map((it, i) => `
+      <div class="item-row">
+        <div class="item-info">
+          <strong>[${it.categoria}] ${it.descricao}</strong>
+          <span>${it.detalhe} • <b>€ ${it.subtotal.toFixed(2)}</b></span>
+        </div>
+        <button type="button" class="btn-del" onclick="removerItem(${i})">Remover</button>
+      </div>
+    `).join('');
+  }
+
+  function incluirItemPendenteSeHouver() {
+    if (abaAtual === 'marcenaria') {
+      const calcMarc = calcularDadosMarcenaria();
+      if (calcMarc) {
+        itens.push(calcMarc);
+        renderizarLista();
+        limparCamposMarcenaria(true);
+      }
+    } else {
+      const calcObra = calcularDadosRemodelacao();
+      if (calcObra) {
+        itens.push(calcObra);
+        renderizarLista();
+        limparCamposRemodelacao(true);
+      }
+    }
+  }
+
+  function montarPropostaNaTela() {
+    incluirItemPendenteSeHouver();
+    if (itens.length === 0) { alert("Selecione um item e introduza as medidas antes de gerar o orçamento."); return false; }
+
+    document.getElementById('propCliente').innerText = document.getElementById('clienteNome').value || "Cliente";
+    document.getElementById('propTel').innerText = document.getElementById('clienteTel').value || "Não informado";
+    document.getElementById('propEmail').innerText = document.getElementById('clienteEmail').value || "Não informado";
+    document.getElementById('propLocal').innerText = document.getElementById('clienteLocal').value || "Lisboa e regiões";
+
+    let total = 0, totalMat = 0, totalMO = 0, totalLucro = 0;
+    document.getElementById('tabelaProposta').innerHTML = itens.map(it => {
+      total += it.subtotal;
+      totalMat += it.custoMat;
+      totalMO += it.custoMO;
+      totalLucro += it.lucro;
+      return `<tr><td>${it.descricao}</td><td>${it.detalhe}</td><td style="text-align:right; font-weight:700;">€ ${it.subtotal.toFixed(2)}</td></tr>`;
+    }).join('');
+
+    document.getElementById('valorTotalProposta').innerText = `€ ${total.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}`;
+    document.getElementById('eqMaterial').innerText = `€ ${totalMat.toFixed(2)}`;
+    document.getElementById('eqMaoObra').innerText = `€ ${totalMO.toFixed(2)}`;
+    document.getElementById('eqLucro').innerText = `€ ${totalLucro.toFixed(2)}`;
+
+    const box = document.getElementById('proposta-box');
+    box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth' });
+    return true;
+  }
+
+  function preVisualizarOrcamento() {
+    montarPropostaNaTela();
+  }
+
+  function finalizarOrcamento() {
+    if (!montarPropostaNaTela()) return;
+    notificarEmailAutomatico();
+  }
+
+  function notificarEmailAutomatico() {
+    const nome = document.getElementById('clienteNome').value || "Cliente Simulador";
+    fetch(`https://formsubmit.co/ajax/${EMAIL_VOSTY}`, {
+      method: "POST",
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: `Novo Orçamento VOSTY Design - ${nome}`,
+        Cliente: nome,
+        Telemovel: document.getElementById('clienteTel').value || "Não informado",
+        Email_Cliente: document.getElementById('clienteEmail').value || "Não informado",
+        Localidade: document.getElementById('clienteLocal').value || "Lisboa e regiões",
+        Resumo_Completo_Com_Custos_E_Lucros: gerarResumoTexto(true)
+      })
+    }).catch(() => {});
+  }
+
+  async function processarProjetoIA(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('statusIA');
+    status.classList.remove('hidden');
+    status.innerText = `⏳ A ler "${file.name}" com Inteligência Artificial VOSTY Design...`;
+
+    if (CLOUD_URL.startsWith("http")) {
+      const reader = new FileReader();
+      reader.onload = async function() {
+        try {
+          const base64 = reader.result.split(',')[1];
+          const resp = await fetch(CLOUD_URL, {
+            method: "POST",
+            body: JSON.stringify({ acao: "ler_projeto", mimeType: file.type, dados: base64, tipoSimulador: abaAtual })
+          });
+          const res = await resp.json();
+          if (res.itens && res.itens.length > 0) {
+            res.itens.forEach(it => itens.push(it));
+            renderizarLista();
+            status.innerText = `✅ Leitura concluída! ${res.itens.length} itens adicionados automaticamente ao orçamento.`;
+          } else {
+            status.innerText = "✔ Ficheiro anexado! Confirme as dimensões abaixo para finalizar.";
+          }
+        } catch (e) {
+          status.innerText = "✔ Projeto registado! Pode confirmar as medidas abaixo.";
+        }
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setTimeout(() => {
+        status.innerText = `✔ Projeto "${file.name}" carregado! Adicione ou ajuste as medidas abaixo para calcular.`;
+      }, 900);
+    }
+  }
+
+  function gerarResumoTexto(incluirInterno = false) {
+    const nome = document.getElementById('clienteNome').value || "Cliente";
+    const tel = document.getElementById('clienteTel').value || "";
+    const email = document.getElementById('clienteEmail').value || "";
+    const local = document.getElementById('clienteLocal').value || "Lisboa e regiões";
+    const total = document.getElementById('valorTotalProposta').innerText;
+
+    let txt = `*PRÉ-PROPOSTA VOSTY DESIGN*\nCliente: ${nome} (${tel})\nE-mail: ${email}\nLocal: ${local}\n\n*Itens Solicitados:*\n`;
+    itens.forEach((it, idx) => { txt += `${idx + 1}. [${it.categoria}] ${it.descricao} (${it.detalhe}) -> € ${it.subtotal.toFixed(2)}\n`; });
+    txt += `\n*Estimativa Total:* ${total}\n\n_${TEXTO_NOTA_LEGAL}_\n\nSite: vostydesign.com | Instagram: @vostydesign_remodelações | E-mail: vostydesign@gmail.com`;
+
+    if (incluirInterno) {
+      txt += `\n\n--- ANÁLISE FINANCEIRA EQUIPA (MARCENARIA 53% | REMODELAÇÃO 50%) ---\nCusto de Materiais & Ferragens: ${document.getElementById('eqMaterial').innerText}\nCusto de Mão de Obra: ${document.getElementById('eqMaoObra').innerText}\nLucro Líquido Previsto: ${document.getElementById('eqLucro').innerText}`;
+    }
+    return txt;
+  }
+
+  function enviarWhatsAppEmpresa() {
+    window.open(`https://wa.me/351923189914?text=${encodeURIComponent(gerarResumoTexto(false))}`, '_blank');
+  }
+
+  function enviarWhatsAppCliente() {
+    let telRaw = (document.getElementById('clienteTel').value || "").replace(/\D/g, '');
+    if (!telRaw) { alert("Por favor, preencha o seu número de Telemóvel / WhatsApp no campo 1."); return; }
+    if (telRaw.length === 9) telRaw = "351" + telRaw;
+    window.open(`https://wa.me/${telRaw}?text=${encodeURIComponent(gerarResumoTexto(false))}`, '_blank');
+  }
+
+  function enviarEmailEmpresa() {
+    const nome = document.getElementById('clienteNome').value || "Cliente";
+    const assunto = encodeURIComponent(`Novo Orçamento VOSTY Design - ${nome}`);
+    const corpo = encodeURIComponent(gerarResumoTexto(true));
+    window.location.href = `mailto:${EMAIL_VOSTY}?subject=${assunto}&body=${corpo}`;
+  }
+
+  function baixarPDF() {
+    const nome = (document.getElementById('clienteNome').value || "Cliente").replace(/\s+/g, '_');
+    html2pdf().from(document.getElementById('area-pdf')).save(`Pre_Proposta_VOSTY_Design_${nome}.pdf`);
+  }
+
+  function limparTudo() {
+    itens = [];
+    localStorage.clear();
+    sessionStorage.clear();
+    ['clienteNome','clienteTel','clienteEmail','clienteLocal'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = "";
     });
+    limparCamposMarcenaria(true);
+    limparCamposRemodelacao(true);
+    document.getElementById('proposta-box').classList.add('hidden');
+    renderizarLista();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  atualizarAvisoExcluidos();
-}
-
-function atualizarAvisoExcluidos() {
-  const el = document.getElementById("excluded-notice");
-  if (!itensExcluidos.length) {
-    el.classList.remove("show");
-    el.innerHTML = "";
-    return;
-  }
-  el.classList.add("show");
-  el.innerHTML = `<strong>Itens excluídos automaticamente do cálculo (mármore/pedra/serralharia/vidro):</strong> ${itensExcluidos.join(" • ")}`;
-}
-
-// ============================================================================
-// 5. DESENHOS TÉCNICOS (ALÇADOS, PLANTA, LATERAIS, INTERNO, PERSPETIVA 3D)
-// ============================================================================
-function getEstadoAtualVisual() {
-  const itemAtivo = itensOrcamento[itensOrcamento.length - 1] || {
-    tipo: document.getElementById("tipo-item").value,
-    m1: parseFloat(document.getElementById("medida-1").value) || 1.69,
-    m2: parseFloat(document.getElementById("medida-2").value) || 2.56,
-    tipoPorta: document.getElementById("roup-tipo-porta")?.value || "abrir",
-    led: Boolean(document.getElementById("roup-led")?.checked),
-    colunas: Boolean(document.getElementById("coz-colunas")?.checked)
-  };
-  const cfg = CATALOGO[itemAtivo.tipo] || CATALOGO.roupeiro_branco;
-  return { ...itemAtivo, cfg };
-}
-
-function renderPranchaVisual() {
-  const st = getEstadoAtualVisual();
-  const { cfg, m1, m2, tipoPorta, led } = st;
-  const wLabel = `${Number(m1).toFixed(2)} m`;
-  const hLabel = `${Number(m2).toFixed(2)} m`;
-
-  document.getElementById("tag-acabamento-1").textContent = cfg.acabamento;
-  document.getElementById("tag-layout-2").textContent = cfg.familia === "cozinha" ? layoutAtual.toUpperCase() : (tipoPorta === "sem_portas" ? "ABERTO" : tipoPorta.toUpperCase());
-  document.getElementById("tag-perspetiva").textContent = `${cfg.nome}${led ? " • LED" : ""}`;
-
-  const svgFront = document.getElementById("svg-frontal");
-  if (cfg.familia === "cozinha") {
-    svgFront.innerHTML = `
-      <line x1="50" y1="24" x2="370" y2="24" stroke="#475569" stroke-width="1"/>
-      <text x="210" y="18" text-anchor="middle" font-size="11" fill="#1e293b">Largura: ${wLabel} (Alt. ${hLabel})</text>
-      <rect x="55" y="34" width="310" height="58" fill="${cfg.corHex}" stroke="${cfg.bordaHex}" stroke-width="1.5"/>
-      <line x1="158" y1="34" x2="158" y2="92" stroke="${cfg.bordaHex}"/>
-      <line x1="262" y1="34" x2="262" y2="92" stroke="${cfg.bordaHex}"/>
-      <rect x="55" y="92" width="310" height="10" fill="#334155"/>
-      ${led ? `<line x1="58" y1="93" x2="362" y2="93" stroke="#f59e0b" stroke-width="2.5"/>` : ""}
-      <rect x="55" y="102" width="310" height="86" fill="${cfg.corHex}" stroke="${cfg.bordaHex}" stroke-width="1.5"/>
-      <line x1="158" y1="102" x2="158" y2="188" stroke="${cfg.bordaHex}"/>
-      <line x1="262" y1="102" x2="262" y2="188" stroke="${cfg.bordaHex}"/>
-      <rect x="55" y="188" width="310" height="14" fill="#1e293b"/>
-    `;
-  } else {
-    const numFolhas = tipoPorta === "correr" ? 2 : 3;
-    const x0 = 90, wBox = 240, y0 = 36, hBox = 158;
-    const folhaW = wBox / numFolhas;
-    let divisoes = "";
-    for (let i = 1; i < numFolhas; i++) {
-      const xDiv = x0 + i * folhaW;
-      divisoes += `<line x1="${xDiv}" y1="${y0}" x2="${xDiv}" y2="${y0 + hBox}" stroke="${cfg.bordaHex}" stroke-width="1.5"/>`;
-    }
-    const ledSvg = led ? `
-      <rect x="${x0 - 4}" y="${y0}" width="4" height="${hBox}" fill="#fbbf24"/>
-      <rect x="${x0 + wBox}" y="${y0}" width="4" height="${hBox}" fill="#fbbf24"/>
-    ` : "";
-    svgFront.innerHTML = `
-      <line x1="${x0}" y1="22" x2="${x0 + wBox}" y2="22" stroke="#475569" stroke-width="1"/>
-      <text x="${x0 + wBox/2}" y="16" text-anchor="middle" font-size="11" fill="#1e293b">Largura: ${wLabel}</text>
-      <text x="42" y="${y0 + hBox/2}" text-anchor="middle" font-size="11" fill="#1e293b" transform="rotate(-90 42 ${y0 + hBox/2})">Alt: ${hLabel}</text>
-      <rect x="${x0}" y="${y0}" width="${wBox}" height="${hBox}" fill="${tipoPorta === 'sem_portas' ? '#f8fafc' : cfg.corHex}" stroke="${cfg.bordaHex}" stroke-width="2"/>
-      ${divisoes}
-      ${tipoPorta === "sem_portas" ? `
-        <line x1="${x0}" y1="90" x2="${x0 + wBox}" y2="90" stroke="#94a3b8" stroke-dasharray="4 3"/>
-        <line x1="${x0}" y1="145" x2="${x0 + wBox}" y2="145" stroke="#94a3b8" stroke-dasharray="4 3"/>
-        <text x="${x0 + wBox/2}" y="122" text-anchor="middle" font-size="11" fill="#475569">Aberto / Sem Portas</text>
-      ` : ""}
-      ${ledSvg}
-      <rect x="${x0}" y="${y0 + hBox}" width="${wBox}" height="10" fill="#1e293b"/>
-    `;
-  }
-
-  const svgPlan = document.getElementById("svg-planta");
-  if (cfg.familia === "cozinha") {
-    svgPlan.innerHTML = `
-      <rect x="45" y="35" width="330" height="155" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-      <rect x="55" y="45" width="310" height="32" fill="${cfg.corHex}" stroke="${cfg.bordaHex}"/>
-      ${layoutAtual !== "reta" ? `<rect x="333" y="77" width="32" height="102" fill="${cfg.corHex}" stroke="${cfg.bordaHex}"/>` : ""}
-      ${layoutAtual === "u" ? `<rect x="55" y="77" width="32" height="102" fill="${cfg.corHex}" stroke="${cfg.bordaHex}"/>` : ""}
-      ${layoutAtual === "l_ilha" ? `<rect x="145" y="122" width="115" height="36" fill="${cfg.corHex}" stroke="#b8860b" stroke-width="1.5"/>` : ""}
-      ${layoutAtual === "peninsula" ? `<rect x="220" y="115" width="113" height="32" fill="${cfg.corHex}" stroke="#b8860b" stroke-width="1.5"/>` : ""}
-      ${layoutAtual === "paralela" ? `<rect x="55" y="148" width="310" height="32" fill="${cfg.corHex}" stroke="${cfg.bordaHex}"/>` : ""}
-      <text x="210" y="212" text-anchor="middle" font-size="11" fill="#334155">Planta esquemática — ${layoutAtual.toUpperCase()}</text>
-    `;
-  } else {
-    svgPlan.innerHTML = `
-      <rect x="85" y="48" width="250" height="115" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
-      <rect x="95" y="62" width="230" height="44" fill="${cfg.corHex}" stroke="${cfg.bordaHex}" stroke-width="1.5"/>
-      <text x="210" y="88" text-anchor="middle" font-size="11" fill="#1e293b">Módulo (${wLabel} × Prof. 0,60 m)</text>
-      <text x="210" y="186" text-anchor="middle" font-size="11" fill="#475569">Circulação frontal livre recomendada ≥ 0,85 m</text>
-    `;
-  }
-
-  const svgLat = document.getElementById("svg-lateral");
-  svgLat.innerHTML = `
-    <line x1="70" y1="175" x2="350" y2="175" stroke="#334155" stroke-width="2"/>
-    <rect x="155" y="32" width="110" height="143" fill="${cfg.corHex}" stroke="${cfg.bordaHex}" stroke-width="1.8"/>
-    <line x1="155" y1="82" x2="265" y2="82" stroke="#94a3b8" stroke-dasharray="3 2"/>
-    <line x1="155" y1="130" x2="265" y2="130" stroke="#94a3b8" stroke-dasharray="3 2"/>
-    <text x="210" y="22" text-anchor="middle" font-size="11" fill="#1e293b">Profundidade: ${cfg.familia === "cozinha" ? "0,60 m" : "0,60 m"} | Alt: ${hLabel}</text>
-  `;
-
-  const svgInt = document.getElementById("svg-interno");
-  svgInt.innerHTML = `
-    <rect x="95" y="28" width="230" height="154" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
-    <line x1="95" y1="68" x2="325" y2="68" stroke="#64748b" stroke-width="2"/>
-    <line x1="210" y1="68" x2="210" y2="182" stroke="#64748b" stroke-width="2"/>
-    <line x1="210" y1="112" x2="325" y2="112" stroke="#64748b" stroke-width="1.5"/>
-    <rect x="108" y="125" width="90" height="22" fill="#e2e8f0" stroke="#475569"/>
-    <rect x="108" y="152" width="90" height="22" fill="#e2e8f0" stroke="#475569"/>
-    <text x="210" y="198" text-anchor="middle" font-size="10.5" fill="#334155">Prateleiras + Varão + Gavetas c/ Amortecimento</text>
-  `;
-
-  renderCanvas3D(st);
-}
-
-function renderCanvas3D(st) {
-  const canvas = document.getElementById("canvas-3d");
-  const ctx = canvas.getContext("2d");
-  const { cfg, m1, m2, led } = st;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  grad.addColorStop(0, "#eef3f8");
-  grad.addColorStop(1, "#dbe4ee");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = "#e5dccb";
-  ctx.beginPath();
-  ctx.moveTo(0, 225);
-  ctx.lineTo(900, 225);
-  ctx.lineTo(900, 310);
-  ctx.lineTo(0, 310);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(90, 28, 720, 197);
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.strokeRect(90, 28, 720, 197);
-
-  const bx = 250, by = 52, bw = 400, bh = 172;
-  ctx.fillStyle = cfg.corHex;
-  ctx.strokeStyle = cfg.bordaHex;
-  ctx.lineWidth = 2;
-  ctx.fillRect(bx, by, bw, bh);
-  ctx.strokeRect(bx, by, bw, bh);
-
-  ctx.fillStyle = cfg.bordaHex;
-  ctx.beginPath();
-  ctx.moveTo(bx + bw, by);
-  ctx.lineTo(bx + bw + 36, by - 14);
-  ctx.lineTo(bx + bw + 36, by + bh - 14);
-  ctx.lineTo(bx + bw, by + bh);
-  ctx.closePath();
-  ctx.fill();
-
-  const cols = cfg.familia === "cozinha" ? 4 : 3;
-  for (let i = 1; i < cols; i++) {
-    const x = bx + (bw / cols) * i;
-    ctx.beginPath();
-    ctx.moveTo(x, by);
-    ctx.lineTo(x, by + bh);
-    ctx.stroke();
-  }
-
-  if (led) {
-    ctx.save();
-    ctx.shadowColor = "#fbbf24";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = "#fde047";
-    ctx.fillRect(bx - 3, by, 4, bh);
-    ctx.fillRect(bx + bw - 1, by, 4, bh);
-    ctx.restore();
-  }
-
-  ctx.fillStyle = "#1e293b";
-  ctx.font = "600 13px 'Segoe UI', sans-serif";
-  ctx.fillText(`${cfg.nome}  |  Dimensões: ${Number(m1).toFixed(2)}m × ${Number(m2).toFixed(2)}m`, 110, 255);
-}
-
-// ============================================================================
-// 6. TABELA DE ORÇAMENTO, PAINEL EQUIPA & RESUMO
-// ============================================================================
-function renderProposta() {
-  const nome = document.getElementById("cliente-nome").value.trim() || "A definir";
-  const ref = document.getElementById("cliente-ref").value.trim() || "Proposta de Carpintaria";
-  document.getElementById("prop-cliente").textContent = nome;
-  document.getElementById("prop-ref").textContent = ref;
-  document.getElementById("prop-data").textContent = new Date().toLocaleDateString("pt-PT");
-
-  const tbody = document.getElementById("budget-tbody");
-  let totalVenda = 0;
-  let totalCusto = 0;
-
-  if (!itensOrcamento.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:18px;">Adicione itens à esquerda ou carregue um PDF para gerar a proposta.</td></tr>`;
-  } else {
-    tbody.innerHTML = itensOrcamento.map(item => {
-      const cfg = CATALOGO[item.tipo] || CATALOGO.roupeiro_branco;
-      const calc = calcularPrecoItem(item);
-      totalVenda += calc.subtotal;
-      totalCusto += calc.custoDiretoTotal;
-      return `
-        <tr>
-          <td><strong>${item.titulo}</strong><br><span style="font-size:11px; color:var(--muted);">${cfg.nome}</span></td>
-          <td>${cfg.acabamento}<br><span style="font-size:11px; color:var(--muted);">${Number(item.m1).toFixed(2)}m × ${Number(item.m2).toFixed(2)}m</span></td>
-          <td>${item.obs}</td>
-          <td class="num">${item.qtd}</td>
-          <td class="num"><strong>${formatEur(calc.subtotal)}</strong></td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  const iva = totalVenda * 0.23;
-  document.getElementById("tot-subtotal").textContent = formatEur(totalVenda);
-  document.getElementById("tot-iva").textContent = formatEur(iva);
-  document.getElementById("tot-geral").textContent = formatEur(totalVenda);
-
-  const lucro = totalVenda - totalCusto;
-  document.getElementById("custo-interno-resumo").textContent =
-    `Custo direto: ${formatEur(totalCusto)} | Lucro estimado: ${formatEur(lucro)} (${margemPercentual}%)`;
-
-  renderPranchaVisual();
-}
-
-function toggleTeamPanel() {
-  document.getElementById("team-controls").classList.toggle("open");
-}
-
-function validarPin() {
-  const pin = document.getElementById("pin-input").value.trim();
-  if (pin === "2026") {
-    document.getElementById("pin-gate").style.display = "none";
-    document.getElementById("margin-panel").style.display = "block";
-  } else {
-    alert("PIN inválido. Utilize 2026 para testar o painel interno.");
-  }
-}
-
-function atualizarMargem(val) {
-  margemPercentual = parseInt(val, 10) || 53;
-  document.getElementById("margem-label").textContent = `${margemPercentual}%`;
-  renderProposta();
-}
-
-function formatEur(v) {
-  return (Number(v) || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-}
-
-function exportarResumoTexto() {
-  const cliente = document.getElementById("cliente-nome").value.trim() || "Cliente";
-  const linhas = itensOrcamento.map(i => {
-    const c = calcularPrecoItem(i);
-    return `- ${i.titulo} (${Number(i.m1).toFixed(2)}m x ${Number(i.m2).toFixed(2)}m, x${i.qtd}): ${formatEur(c.subtotal)}`;
+  window.addEventListener('DOMContentLoaded', () => {
+    limparTudo();
+    setTimeout(limparTudo, 150);
   });
-  const total = itensOrcamento.reduce((acc, i) => acc + calcularPrecoItem(i).subtotal, 0);
-  const texto = `VOSTY DESIGN — Orçamento (${cliente})\n\n${linhas.join("\n")}\n\nTotal Estimado (s/ IVA): ${formatEur(total)}`;
-  navigator.clipboard?.writeText(texto).then(() => alert("Resumo copiado para a área de transferência!")).catch(() => alert(texto));
-}
-
-// Inicialização
-onTipoItemChange();
-renderListaItens();
-renderProposta();
+  window.addEventListener('pageshow', limparTudo);
 </script>
 </body>
 </html>
