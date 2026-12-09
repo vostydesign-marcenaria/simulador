@@ -241,7 +241,7 @@
   <div class="brand-wrap">
     <div class="brand-logo">VD</div>
     <div>
-      <h1>VOSTY DESIGN — Carpintaria &amp; Remodelações <span class="badge-test">v4 — Cálculo Calibrado + Limpeza Automática e Manual</span></h1>
+      <h1>VOSTY DESIGN — Carpintaria &amp; Remodelações <span class="badge-test">Versão de Teste</span></h1>
       <p>Simulador calibrado por acabamento (Branco &lt; Amadeirado &lt; Termolaminado &lt; Lacado) • Sem pedra/serralharia/vidro</p>
     </div>
   </div>
@@ -269,10 +269,10 @@
       </div>
     </div>
 
-    <!-- UPLOAD DE PDF / IMAGEM (LIMPA TUDO E LÊ DINAMICAMENTE) -->
+    <!-- UPLOAD DE PDF / IMAGEM (LIMPA E LÊ DINAMICAMENTE) -->
     <div class="upload-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <label for="pdf-upload" style="margin:0;">Carregar PDF ou Imagem de Projeto (limpa tudo e lê o novo)</label>
+        <label for="pdf-upload" style="margin:0;">Carregar PDF ou Imagem de Projeto (substitui itens anteriores)</label>
         <button type="button" class="btn-danger btn-sm" onclick="limparTudoManual()">Limpar Base Atual</button>
       </div>
       <input id="pdf-upload" type="file" accept=".pdf,image/*" onchange="handleFileUpload(event)">
@@ -286,14 +286,14 @@
     <div class="form-group">
       <label for="tipo-item">Tipologia do Móvel / Serviço</label>
       <select id="tipo-item" onchange="onTipoItemChange()">
-        <optgroup label="Cozinhas">
+        <optgroup label="Cozinhas (Base Validada ~15.430 € c/ colunas)">
           <option value="cozinha_branca">Cozinha — Melamina Branca</option>
           <option value="cozinha_amadeirada">Cozinha — Tom Amadeirado</option>
           <option value="cozinha_termolaminado">Cozinha — Termolaminado (Mate / Brilho)</option>
           <option value="cozinha_lacada_mate">Cozinha — Lacada Mate</option>
           <option value="cozinha_lacada_brilho">Cozinha — Lacada Alto Brilho</option>
         </optgroup>
-        <optgroup label="Roupeiros &amp; Closets">
+        <optgroup label="Roupeiros &amp; Closets (Base Calibrada ~367,50 €/m²)">
           <option value="roupeiro_branco">Roupeiro / Closet — Branco Melamina / Linho</option>
           <option value="roupeiro_amadeirado">Roupeiro / Closet — Amadeirado (EGGER / Innovus)</option>
           <option value="roupeiro_termolaminado">Roupeiro / Closet — Termolaminado</option>
@@ -380,7 +380,7 @@
 
     <div class="form-group">
       <label for="item-obs">Descrição / Notas de Execução</label>
-      <textarea id="item-obs" rows="2" value="" placeholder="Ex.: Estrutura completa, prateleiras, gavetas c/ amortecimento, ferragens incluídas..."></textarea>
+      <textarea id="item-obs" rows="2" placeholder="Ex.: Estrutura completa, prateleiras, gavetas c/ amortecimento, ferragens incluídas..."></textarea>
     </div>
 
     <div style="display:flex; gap:8px;">
@@ -486,8 +486,8 @@
 
     <div class="totals-box">
       <div class="tot-row"><span>Subtotal Carpintaria:</span><strong id="tot-subtotal">0,00 €</strong></div>
-      <div class="tot-row"><span>IVA (23% — referência):</span><span id="tot-iva">0,00 €</span></div>
-      <div class="tot-final"><span>Total Estimado (s/ IVA):</span><span id="tot-geral">0,00 €</span></div>
+      <div class="tot-row"><span>IVA (23% — referência):</span><span id="tot-iva">0,00 €</strong></div>
+      <div class="tot-final"><span>Total Estimado (s/ IVA):</span><span id="tot-geral">0,00 €</strong></div>
     </div>
 
     <div class="notes-box">
@@ -509,7 +509,7 @@ if (window.pdfjsLib) {
 // Armário 10 (1.69m x 2.56m = 4.3264 m²) = 1.590,00 € -> ~367,51 €/m² em branco/linho
 // ============================================================================
 const CATALOGO = {
-  // Cozinhas: mantida a base validada (base calibrada por acabamento)
+  // Cozinhas: mantida a base validada (~15.430 € para cozinha completa com colunas)
   cozinha_branca: {
     nome: "Cozinha — Melamina Branca",
     familia: "cozinha", acabamento: "Branco Melamina", corHex: "#f4f6f8", bordaHex: "#cbd5e1",
@@ -612,11 +612,11 @@ function calcularPrecoItem(item) {
   if (cfg.modo === "m2") {
     baseQtd = (Number(item.m1) || 1) * (Number(item.m2) || 1);
   } else if (cfg.modo === "cozinha") {
-    const compLinear = Number(item.m1) || 3.00;
-    const alt = Number(item.m2) || 2.20;
-    const fatorAlt = Math.max(0.85, alt / 2.20);
-    const temColunas = item.colunas ? 1.25 : 1.0;
-    baseQtd = compLinear * fatorAlt * temColunas;
+    const compLinear = Number(item.m1) || 4.70;
+    const alt = Number(item.m2) || 2.50;
+    const fatorAlt = Math.max(0.85, alt / 2.50);
+    const temColunas = item.colunas !== false ? 1.85 : 1.0;
+    baseQtd = compLinear * fatorAlt * temColunas * 2.15;
   } else {
     baseQtd = 1;
   }
@@ -722,7 +722,6 @@ function onTipoItemChange() {
     lbl2.textContent = "Altura do Roupeiro (m)";
     if (parseFloat(m1.value) > 6) m1.value = "1.69";
     m2.value = "2.56";
-    // Sincroniza o seletor visual com o tipo de roupeiro escolhido
     const selAcab = document.getElementById("roup-acabamento-visual");
     if (tipo.includes("branco")) selAcab.value = "branco";
     else if (tipo.includes("amadeirado")) selAcab.value = "amadeirado";
@@ -776,7 +775,7 @@ function syncConfigToMain() {
     const led = document.getElementById("roup-led").checked;
     const descPortas = portaTipo === "correr" ? "portas de correr" : (portaTipo === "sem_portas" ? "sem portas (aberto)" : "portas de abrir");
     const descLed = led ? " com iluminação LED nas laterais" : "";
-    document.getElementById("roup-area-resumo").textContent = `${descPortas}${descLed}`;
+    document.getElementById("roup-area-resumo").textContent = `${(w * h).toFixed(2)} m² • ${descPortas}${descLed}`;
   }
   renderProposta();
 }
@@ -848,7 +847,7 @@ function carregarExemploCalibrado() {
   itensOrcamento = [];
   itensExcluidos = [];
   adicionarItem({
-    titulo: "Armário ARM 10",
+    titulo: "Armário ARM 10 — Branco Melamina / Linho",
     tipo: "roupeiro_branco",
     m1: 1.69,
     m2: 2.56,
@@ -859,18 +858,17 @@ function carregarExemploCalibrado() {
     obs: "Estrutura completa, prateleiras superiores, gavetas inferiores com amortecimento e varão metálico."
   });
   adicionarItem({
-    titulo: "Cozinha",
-    tipo: "cozinha_branca",
-    m1: 3.20,
-    m2: 2.20,
+    titulo: "Cozinha — Termolaminado (Mate / Brilho)",
+    tipo: "cozinha_termolaminado",
+    m1: 4.70,
+    m2: 2.50,
     qtd: 1,
-    ferragens: "standard",
-    colunas: false,
-    obs: "Móveis inferiores e superiores com dobradiças e gavetas com amortecimento, montagem incluída."
+    ferragens: "premium",
+    colunas: true,
+    obs: "Móveis inferiores, superiores e colunas altas, frentes termolaminadas, gavetas e dobradiças com amortecimento."
   });
   atualizarAvisoExcluidos();
 }
-
 
 function limparCaixasEBaseCompleta() {
   itensOrcamento = [];
@@ -901,7 +899,6 @@ async function handleFileUpload(event) {
   statusEl.className = "status-msg show";
   statusEl.textContent = `A ler "${file.name}" e a limpar projeto anterior...`;
 
-  // Limpa sempre tudo automaticamente ao carregar novo ficheiro e deixa caixas limpas
   limparCaixasEBaseCompleta();
 
   try {
@@ -913,8 +910,7 @@ async function handleFileUpload(event) {
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const content = await page.getTextContent();
-        textoExtraido += "
-" + content.items.map(i => i.str).join(" ");
+        textoExtraido += "\n" + content.items.map(i => i.str).join(" ");
       }
     } else {
       textoExtraido = file.name.replace(/[-_]/g, " ");
@@ -932,13 +928,11 @@ async function handleFileUpload(event) {
 
 function interpretarTextoProjeto(texto, nomeFicheiro) {
   const linhas = texto
-    .split(/
-?
-|(?=(?:ARM|M\d+|COZINHA|ROUPEIRO|CLOSET|MARMOR|PEDRA|BANCADA|VIDRO|SERRALH))/i)
+    .split(/\r?\n|(?=\b(?:ARM|M\d+|COZINHA|ROUPEIRO|CLOSET|MARMOR|PEDRA|BANCADA|VIDRO|SERRALH)\b)/i)
     .map(s => s.trim())
     .filter(s => s.length > 3);
 
-  const palavrasExcluir = /(mármore|marmore|marmoraria|pedra|granito|quartzo|silestone|dekton|serralharia|ferro|alumínio\s+estrutural|vidraçaria|vidro|espelho)/i;
+  const palavrasExcluir = /\b(mármore|marmore|marmoraria|pedra|granito|quartzo|silestone|dekton|serralharia|ferro|alumínio\s+estrutural|vidraçaria|vidro|espelho)\b/i;
 
   linhas.forEach(linha => {
     if (palavrasExcluir.test(linha)) {
@@ -981,7 +975,6 @@ function interpretarTextoProjeto(texto, nomeFicheiro) {
     }
   });
 
-  // Se o PDF for um PDF digitalizado sem texto selecionável, cria 1 item base editável do novo documento
   if (!itensOrcamento.length) {
     adicionarItem({
       titulo: `Carpintaria — ${nomeFicheiro.replace(/\.[^.]+$/, "")}`,
@@ -1034,7 +1027,6 @@ function renderPranchaVisual() {
   document.getElementById("tag-layout-2").textContent = cfg.familia === "cozinha" ? layoutAtual.toUpperCase() : (tipoPorta === "sem_portas" ? "ABERTO" : tipoPorta.toUpperCase());
   document.getElementById("tag-perspetiva").textContent = `${cfg.nome}${led ? " • LED" : ""}`;
 
-  // 1. Vista Frontal Cotada (sem divisão artificial de maleiro em roupeiros; portas contínuas)
   const svgFront = document.getElementById("svg-frontal");
   if (cfg.familia === "cozinha") {
     svgFront.innerHTML = `
@@ -1079,7 +1071,6 @@ function renderPranchaVisual() {
     `;
   }
 
-  // 2. Vista em Planta de Topo
   const svgPlan = document.getElementById("svg-planta");
   if (cfg.familia === "cozinha") {
     svgPlan.innerHTML = `
@@ -1101,7 +1092,6 @@ function renderPranchaVisual() {
     `;
   }
 
-  // 3. Vista Lateral
   const svgLat = document.getElementById("svg-lateral");
   svgLat.innerHTML = `
     <line x1="70" y1="175" x2="350" y2="175" stroke="#334155" stroke-width="2"/>
@@ -1111,7 +1101,6 @@ function renderPranchaVisual() {
     <text x="210" y="22" text-anchor="middle" font-size="11" fill="#1e293b">Profundidade: ${cfg.familia === "cozinha" ? "0,60 m" : "0,60 m"} | Alt: ${hLabel}</text>
   `;
 
-  // 4. Vista Interna dos Módulos
   const svgInt = document.getElementById("svg-interno");
   svgInt.innerHTML = `
     <rect x="95" y="28" width="230" height="154" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
@@ -1123,7 +1112,6 @@ function renderPranchaVisual() {
     <text x="210" y="198" text-anchor="middle" font-size="10.5" fill="#334155">Prateleiras + Varão + Gavetas c/ Amortecimento</text>
   `;
 
-  // 5. Perspetiva 3D Realista no Canvas
   renderCanvas3D(st);
 }
 
@@ -1133,14 +1121,12 @@ function renderCanvas3D(st) {
   const { cfg, m1, m2, led } = st;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Fundo arquitetónico limpo
   const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
   grad.addColorStop(0, "#eef3f8");
   grad.addColorStop(1, "#dbe4ee");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Chão em perspetiva
   ctx.fillStyle = "#e5dccb";
   ctx.beginPath();
   ctx.moveTo(0, 225);
@@ -1150,13 +1136,11 @@ function renderCanvas3D(st) {
   ctx.closePath();
   ctx.fill();
 
-  // Parede de fundo
   ctx.fillStyle = "#f8fafc";
   ctx.fillRect(90, 28, 720, 197);
   ctx.strokeStyle = "#cbd5e1";
   ctx.strokeRect(90, 28, 720, 197);
 
-  // Móvel em perspetiva isométrica suave
   const bx = 250, by = 52, bw = 400, bh = 172;
   ctx.fillStyle = cfg.corHex;
   ctx.strokeStyle = cfg.bordaHex;
@@ -1164,7 +1148,6 @@ function renderCanvas3D(st) {
   ctx.fillRect(bx, by, bw, bh);
   ctx.strokeRect(bx, by, bw, bh);
 
-  // Lateral em perspetiva
   ctx.fillStyle = cfg.bordaHex;
   ctx.beginPath();
   ctx.moveTo(bx + bw, by);
@@ -1174,7 +1157,6 @@ function renderCanvas3D(st) {
   ctx.closePath();
   ctx.fill();
 
-  // Divisões de portas/módulos
   const cols = cfg.familia === "cozinha" ? 4 : 3;
   for (let i = 1; i < cols; i++) {
     const x = bx + (bw / cols) * i;
@@ -1223,7 +1205,7 @@ function renderProposta() {
       totalCusto += calc.custoDiretoTotal;
       return `
         <tr>
-          <td><strong>${item.titulo}</strong></td>
+          <td><strong>${item.titulo}</strong><br><span style="font-size:11px; color:var(--muted);">${cfg.nome}</span></td>
           <td>${cfg.acabamento}<br><span style="font-size:11px; color:var(--muted);">${Number(item.m1).toFixed(2)}m × ${Number(item.m2).toFixed(2)}m</span></td>
           <td>${item.obs}</td>
           <td class="num">${item.qtd}</td>
@@ -1276,12 +1258,7 @@ function exportarResumoTexto() {
     return `- ${i.titulo} (${Number(i.m1).toFixed(2)}m x ${Number(i.m2).toFixed(2)}m, x${i.qtd}): ${formatEur(c.subtotal)}`;
   });
   const total = itensOrcamento.reduce((acc, i) => acc + calcularPrecoItem(i).subtotal, 0);
-  const texto = `VOSTY DESIGN — Orçamento (${cliente})
-
-${linhas.join("
-")}
-
-Total Estimado (s/ IVA): ${formatEur(total)}`;
+  const texto = `VOSTY DESIGN — Orçamento (${cliente})\n\n${linhas.join("\n")}\n\nTotal Estimado (s/ IVA): ${formatEur(total)}`;
   navigator.clipboard?.writeText(texto).then(() => alert("Resumo copiado para a área de transferência!")).catch(() => alert(texto));
 }
 
