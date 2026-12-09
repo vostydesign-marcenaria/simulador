@@ -6,8 +6,6 @@
     <title>Simulador de Orçamento de Carpintaria | VOSTY DESIGN</title>
     <meta name="description" content="Simule online o orçamento da sua cozinha, roupeiro ou remodelação em Portugal e na Europa. Escolha os itens ou carregue o projeto e fale connosco pelo WhatsApp.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -141,6 +139,7 @@
                     </div>
 
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-vosty-warm/70 border border-vosty-border rounded-lg px-3.5 py-2.5">
+                        <span class="text-xs text-vosty-ink font-medium">Base completa de marcenaria, marmoraria, serralheria e vidraçaria:</span>
                         <button type="button" onclick="carregarProjetoReferenciaCompleto(true)"
                                 class="bg-vosty-ink hover:bg-vosty-charcoal text-white text-[11px] font-bold uppercase tracking-wider rounded px-3 py-1.5 transition">
                             + Preencher Todos os Itens do Projeto
@@ -170,6 +169,7 @@
                                     <option value="REM-PLD-PAR">Divisória em Pladur (2 faces + lã + estrutura + barramento)</option>
                                     <option value="REM-PLD-TET">Teto Falso em Pladur (estrutura + placas + barramento + pintura)</option>
                                     <option value="ROUP-COR-BR">Roupeiro / Móvel Sob Medida (chapas + ferragens)</option>
+                                    <option value="REM-JAN-ELETRICO">Janela PVC Vidro Duplo Acústico + Estore Elétrico</option>
                                 </select>
                                 <input type="number" id="proj-largura" step="0.05" min="0.2" placeholder="Largura (m) Ex: 5.00"
                                        class="border border-vosty-border rounded px-2.5 py-2 text-xs">
@@ -186,6 +186,47 @@
                             </div>
                         </div>
 
+                        <div class="bg-white p-4 rounded border border-vosty-border space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Adicionar Item Complementar Identificado na Imagem / Planta (Vidro, Pedra, Serralharia)
+                            </p>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Tipo de Item Complementar</label>
+                                    <select id="comp-tipo" class="w-full border border-vosty-border rounded px-3 py-2 text-xs bg-vosty-warm/50">
+                                        <option value="COMP-VIDRO">Porta de Correr em Vidro Temperado/Laminado</option>
+                                        <option value="COMP-SILESTONE">Bancada / Revestimento em Pedra Silestone / Quartzo</option>
+                                        <option value="COMP-DEKTON">Bancada / Revestimento em Pedra Dekton / Porcelânico</option>
+                                        <option value="COMP-GRANITO">Bancada / Revestimento em Pedra Natural</option>
+                                        <option value="COMP-SERRALHARIA">Serralharia Sob Medida (Estrutura Ferro / Divisória Vidro)</option>
+                                        <option value="COMP-ESPELHO">Espelho Sob Medida / Resguardo de Duche em Vidro Temperado</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Especificação / Nome da Pedra ou Acabamento</label>
+                                    <input type="text" id="comp-spec" placeholder="Ex: Calacatta Gold, Vidro Fumê 8mm, Ferro Preto..."
+                                           class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Largura (m)</label>
+                                    <input type="number" id="comp-largura" step="0.01" min="0.1" placeholder="Ex: 1.20" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Altura ou Profundidade (m)</label>
+                                    <input type="number" id="comp-altura" step="0.01" min="0.1" placeholder="Ex: 2.10" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase mb-1">Quantidade</label>
+                                    <input type="number" id="comp-qtd" min="1" placeholder="Ex: 1" class="w-full border border-vosty-border rounded px-3 py-2 text-xs">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="button" onclick="adicionarComplementar()"
+                                            class="w-full bg-vosty-slatebtn hover:bg-vosty-slatehover text-white text-xs font-semibold uppercase tracking-wider rounded py-2.5 px-4 transition">
+                                        + Incluir Item no Orçamento
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -334,6 +375,10 @@
                                 <option value="REM-PRT-COR-INT">Porta de Correr Interna</option>
                                 <option value="REM-PRT-BLI">Porta Blindada de Alta Segurança</option>
                                 <option value="REM-DEM-ENT">Demolições e Gestão de Entulho</option>
+                                <option value="REM-JAN-ELETRICO">Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore Elétrico</option>
+                                <option value="REM-JAN-ROLO">Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore de Rolo</option>
+                                <option value="REM-PORTA-PVC-ABRIR">Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Abrir)</option>
+                                <option value="REM-PORTA-PVC-CORRER">Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Correr)</option>
                             </select>
                         </div>
 
@@ -422,6 +467,7 @@
 
                         <div id="campos-rem-janelas" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-3">
                             <p id="label-jan-titulo" class="text-xs font-bold uppercase tracking-wider text-vosty-ink">
+                                Medidas em Caixilharia PVC com Vidro Duplo Acústico
                             </p>
                             <div id="grid-jan-campos" class="grid grid-cols-3 gap-3">
                                 <div id="box-jan-largura">
@@ -609,6 +655,8 @@
                 '[B. Revestimentos de Paredes] Remoção dos azulejos existentes; preparação e regularização das paredes; impermeabilização das zonas húmidas; aplicação de novos azulejos e revestimentos cerâmicos decorativos; rejuntamento; aplicação de silicone sanitário; acabamentos e remates. ' +
                 '[C. Canalização] Substituição da canalização de água fria, água quente e tubagens de esgoto; criação ou adaptação de pontos de água e de escoamento; instalação de novas válvulas de corte; preparação das ligações para lavatório, sanita, duche e bidé (quando aplicável); testes de estanquidade e funcionamento. ' +
                 '[D. Substituição da Banheira por Cabine de Duche] Remoção da banheira existente e revestimentos necessários; adaptação da canalização e do sistema de escoamento; preparação, fornecimento e instalação de base de duche nova; instalação de cabine ou resguardo de duche; novas torneiras, misturadoras, chuveiro e conjunto de duche; impermeabilização, silicone e acabamentos. ' +
+                '[E. Louças Sanitárias e Mobiliário] Remoção da sanita e lavatório existentes; fornecimento e instalação de sanita nova, autoclismo (quando aplicável), lavatório ou cuba nova, torneira nova e móvel inferior de casa de banho; instalação de espelho e acessórios sanitários (porta-toalhas, suporte de papel higiénico e outros); substituição do bidé (quando aplicável). ' +
+                '[F. Instalação Elétrica] Substituição ou adaptação da instalação elétrica existente; novas tomadas adequadas às zonas permitidas e novos interruptores; pontos de iluminação, iluminação LED, iluminação no espelho (quando prevista) e luminária nova no teto; verificação das proteções elétricas e testes de segurança. ' +
                 '[G. Tetos e Pintura] Remoção do teto existente (quando necessária); execução de teto falso em gesso cartonado hidrófugo adequado a zonas húmidas; tratamento de juntas; preparação de superfícies, primário e pintura com tinta adequada a ambientes húmidos. ' +
                 '[H. Acabamentos Gerais] Silicones sanitários; remates entre pavimentos e paredes; acabamentos junto à base de duche; ajustes de portas e acessórios; limpeza final da casa de banho.',
             QUARTO:
@@ -632,29 +680,28 @@
         };
 
         const BASE_PRECOS = {
-            // Interior fixo em Melamina Branca / Linho + Frentes/Acabamento exterior (Branco < Amadeirado < Termolaminado < Lacado)
-            'COZ-MAD-INTBR': { category: 'Marcenaria Sob Medida', title: 'Cozinha com Interno Branco e Portas Amadeiradas', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 82.00, labInterior: 63.00, matFrente: 26.00, labFrente: 19.00, margin: 0.530, specs: 'Portas inteiras sob medida com acabamento amadeirado, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
-            'COZ-MEL-BR': { category: 'Marcenaria Sob Medida', title: 'Cozinha Branca em Melamina', acabadoTier: 'branco', interiorFixo: true, matInterior: 78.00, labInterior: 57.00, matFrente: 22.00, labFrente: 16.00, margin: 0.530, specs: 'Portas inteiras em melamina branca (Egger/Sonae/Finsa), interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
-            'COZ-LAC-MATE': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Mate', acabadoTier: 'lacado_mate', interiorFixo: true, matInterior: 82.00, labInterior: 63.00, matFrente: 36.00, labFrente: 26.00, margin: 0.530, specs: 'Portas inteiras lacadas mate, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
-            'COZ-TERM-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha em Termolaminado Branco Brilho', acabadoTier: 'termolaminado', interiorFixo: true, matInterior: 82.00, labInterior: 63.00, matFrente: 31.00, labFrente: 22.00, margin: 0.530, specs: 'Portas inteiras em termolaminado branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
-            'COZ-LAC-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Branco Brilho', acabadoTier: 'lacado_brilho', interiorFixo: true, matInterior: 82.00, labInterior: 63.00, matFrente: 40.00, labFrente: 29.00, margin: 0.530, specs: 'Portas inteiras lacadas branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
-            'COZ-ILHA-PEN': { category: 'Marcenaria Sob Medida', title: 'Ilha ou Península de Cozinha Sob Medida', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 95.00, labInterior: 72.00, matFrente: 34.00, labFrente: 25.00, margin: 0.531, specs: 'Módulos sob medida para ilha ou península, interno em melamina branca de 16 mm, ferragens com amortecimento e discriminação de qualquer item comprado à parte.' },
-            'COZ-TORRE': { category: 'Marcenaria Sob Medida', title: 'Despenseiro / Torre de Fornos e Micro-ondas', acabadoTier: 'branco', interiorFixo: true, matInterior: 85.00, labInterior: 62.00, matFrente: 24.00, labFrente: 17.00, margin: 0.530, specs: 'Torre vertical sob medida para forno e micro-ondas com portas inteiras, interno em melamina branca de 16 mm e ferragens com amortecimento.' },
-            'ROUP-COR-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr em Melamina Branca com Interno de 19 mm', acabadoTier: 'branco', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 22.00, labFrente: 15.00, margin: 0.530, specs: 'Roupeiro de correr em melamina branca com estrutura/interno de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'ROUP-COR-LINHO-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr com Portas Brancas com Interior de Linho em 19 mm', acabadoTier: 'branco', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 22.00, labFrente: 15.00, margin: 0.530, specs: 'Portas brancas com interior em linho de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'ROUP-CLOSET-MEL19': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas Melamina', acabadoTier: 'branco', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 22.00, labFrente: 15.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho e portas brancas em melamina, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'ROUP-CLOSET-LED': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas com LED nas Laterais', acabadoTier: 'branco', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 28.00, labFrente: 19.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho, portas brancas e iluminação LED nas laterais, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'ROUP-CLOSET-LAC': { category: 'Marcenaria Sob Medida', title: 'Closet / Roupeiro Lacado Branco, Portas em Lacado Branco', acabadoTier: 'lacado_brilho', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 36.00, labFrente: 24.00, margin: 0.530, specs: 'Closet/roupeiro lacado branco com portas em lacado branco, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'ROUP-COR-MAD': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr — Interno Linho e Portas Amadeiradas', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 99.50, labInterior: 73.225, matFrente: 27.00, labFrente: 18.00, margin: 0.530, specs: 'Roupeiro de correr com interior em linho e portas amadeiradas, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
-            'CLOSET-ABERTO': { category: 'Marcenaria Sob Medida', title: 'Closet Aberto / Walk-in Closet', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 92.00, labInterior: 68.00, matFrente: 24.00, labFrente: 17.00, margin: 0.530, specs: 'Closet aberto / walk-in closet planejado sob medida, com gavetas de extração total e amortecimento e opção de gavetas/gavetões extras.' },
-            'SALA-TV-GAV': { category: 'Marcenaria Sob Medida', title: 'Painel de Televisão / Sala com Gavetas Incluídas', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 68.00, labInterior: 50.00, matFrente: 24.00, labFrente: 17.00, margin: 0.530, specs: 'Painel de televisão/sala com 2 gavetas incluídas de extração total e amortecimento (sem dobradiça de porta), com possibilidade de adicionar mais gavetas e gavetões.' },
-            'PAIN-RIP-DEC': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado Decorativo', acabadoTier: 'amadeirado', interiorFixo: false, matInterior: 0, labInterior: 0, matFrente: 42.00, labFrente: 30.00, margin: 0.530, specs: 'Painel ripado decorativo sob medida com réguas alinhadas e montagem completa.' },
-            'PAIN-RIP-SALA': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado de Televisão de Sala', acabadoTier: 'amadeirado', interiorFixo: false, matInterior: 0, labInterior: 0, matFrente: 46.00, labFrente: 33.00, margin: 0.530, specs: 'Painel ripado de televisão de sala sob medida com organização para cabos e instalação completa.' },
-            'COMODA-MESAS': { category: 'Marcenaria Sob Medida', title: 'Cómoda / Conjunto de Mesas de Cabeceira', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 75.00, labInterior: 55.00, matFrente: 26.00, labFrente: 19.00, margin: 0.530, specs: 'Cómoda e/ou conjunto de mesas de cabeceira sob medida com corrediças de extração total e amortecimento.' },
-            'SECRETARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Secretária / Móvel de Escritório', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 70.00, labInterior: 52.00, matFrente: 25.00, labFrente: 18.00, margin: 0.530, specs: 'Secretária / móvel de escritório sob medida com montagem completa.' },
-            'ENTRADA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel de Entrada / Sapateira / Consola', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 72.00, labInterior: 53.00, matFrente: 25.00, labFrente: 18.00, margin: 0.530, specs: 'Móvel de entrada / sapateira / consola sob medida com montagem completa.' },
-            'LAVANDARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel para Lavanderia', acabadoTier: 'branco', interiorFixo: true, matInterior: 82.00, labInterior: 60.00, matFrente: 24.00, labFrente: 17.00, margin: 0.530, specs: 'Móvel para lavanderia sob medida com resistência à humidade e instalação completa.' },
-            'WC-MOV-SUSP': { category: 'Marcenaria Sob Medida', title: 'Móvel para Casa de Banho', acabadoTier: 'amadeirado', interiorFixo: true, matInterior: 88.00, labInterior: 65.00, matFrente: 27.00, labFrente: 19.00, margin: 0.530, specs: 'Móvel para casa de banho sob medida com proteção contra humidade e instalação completa.' },
+            'COZ-MAD-INTBR': { category: 'Marcenaria Sob Medida', title: 'Cozinha com Interno Branco e Portas Amadeiradas', matCost: 145.00, labCost: 105.00, margin: 0.530, specs: 'Portas inteiras sob medida com acabamento amadeirado, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-MEL-BR': { category: 'Marcenaria Sob Medida', title: 'Cozinha Branca em Melamina', matCost: 135.00, labCost: 100.00, margin: 0.530, specs: 'Portas inteiras em melamina branca (Egger/Sonae/Finsa), interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-LAC-MATE': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Mate', matCost: 195.00, labCost: 140.00, margin: 0.530, specs: 'Portas inteiras lacadas mate, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-TERM-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha em Termolaminado Branco Brilho', matCost: 165.00, labCost: 120.00, margin: 0.530, specs: 'Portas inteiras em termolaminado branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-LAC-BRILHO': { category: 'Marcenaria Sob Medida', title: 'Cozinha Lacada Branco Brilho', matCost: 210.00, labCost: 150.00, margin: 0.530, specs: 'Portas inteiras lacadas branco brilho, interno em melamina branca de 16 mm, dobradiças e corrediças com amortecimento, 1 jogo de gavetas com 4 gavetas e gaveta interna com divisor de talheres.' },
+            'COZ-ILHA-PEN': { category: 'Marcenaria Sob Medida', title: 'Ilha ou Península de Cozinha Sob Medida', matCost: 215.00, labCost: 160.00, margin: 0.531, specs: 'Módulos sob medida para ilha ou península, interno em melamina branca de 16 mm, ferragens com amortecimento e discriminação de qualquer item comprado à parte.' },
+            'COZ-TORRE': { category: 'Marcenaria Sob Medida', title: 'Despenseiro / Torre de Fornos e Micro-ondas', matCost: 160.00, labCost: 115.00, margin: 0.530, specs: 'Torre vertical sob medida para forno e micro-ondas com portas inteiras, interno em melamina branca de 16 mm e ferragens com amortecimento.' },
+            'ROUP-COR-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr em Melamina Branca com Interno de 19 mm', matCost: 145.00, labCost: 103.00, margin: 0.549, specs: 'Roupeiro de correr em melamina branca com estrutura/interno de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-COR-LINHO-BR': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr com Portas Brancas com Interior de Linho em 19 mm', matCost: 155.00, labCost: 110.00, margin: 0.530, specs: 'Portas brancas com interior em linho de 19 mm, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-MEL19': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas Melamina', matCost: 155.00, labCost: 110.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho e portas brancas em melamina, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-LED': { category: 'Marcenaria Sob Medida', title: 'Roupeiro / Closet Melamina 19 mm, Interno Linho, Portas Brancas com LED nas Laterais', matCost: 185.00, labCost: 130.00, margin: 0.530, specs: 'Melamina 19 mm com interior em linho, portas brancas e iluminação LED nas laterais, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-CLOSET-LAC': { category: 'Marcenaria Sob Medida', title: 'Closet / Roupeiro Lacado Branco, Portas em Lacado Branco', matCost: 180.00, labCost: 130.00, margin: 0.530, specs: 'Closet/roupeiro lacado branco com portas em lacado branco, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'ROUP-COR-MAD': { category: 'Marcenaria Sob Medida', title: 'Roupeiro de Correr — Interno Linho e Portas Amadeiradas', matCost: 165.00, labCost: 118.00, margin: 0.530, specs: 'Roupeiro de correr com interior em linho e portas amadeiradas, 4 jogos de gavetas, corrediças com extração total e amortecimento, e dobradiças com amortecimento.' },
+            'CLOSET-ABERTO': { category: 'Marcenaria Sob Medida', title: 'Closet Aberto / Walk-in Closet', matCost: 150.00, labCost: 110.00, margin: 0.530, specs: 'Closet aberto / walk-in closet planejado sob medida, com gavetas de extração total e amortecimento e opção de gavetas/gavetões extras.' },
+            'SALA-TV-GAV': { category: 'Marcenaria Sob Medida', title: 'Painel de Televisão / Sala com Gavetas Incluídas', matCost: 120.00, labCost: 90.00, margin: 0.530, specs: 'Painel de televisão/sala com 2 gavetas incluídas de extração total e amortecimento (sem dobradiça de porta), com possibilidade de adicionar mais gavetas e gavetões.' },
+            'PAIN-RIP-DEC': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado Decorativo', matCost: 85.00, labCost: 65.00, margin: 0.524, specs: 'Painel ripado decorativo sob medida com réguas alinhadas e montagem completa.' },
+            'PAIN-RIP-SALA': { category: 'Marcenaria Sob Medida', title: 'Painel Ripado de Televisão de Sala', matCost: 95.00, labCost: 70.00, margin: 0.530, specs: 'Painel ripado de televisão de sala sob medida com organização para cabos e instalação completa.' },
+            'COMODA-MESAS': { category: 'Marcenaria Sob Medida', title: 'Cómoda / Conjunto de Mesas de Cabeceira', matCost: 135.00, labCost: 100.00, margin: 0.530, specs: 'Cómoda e/ou conjunto de mesas de cabeceira sob medida com corrediças de extração total e amortecimento.' },
+            'SECRETARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Secretária / Móvel de Escritório', matCost: 125.00, labCost: 90.00, margin: 0.530, specs: 'Secretária / móvel de escritório sob medida com montagem completa.' },
+            'ENTRADA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel de Entrada / Sapateira / Consola', matCost: 130.00, labCost: 95.00, margin: 0.530, specs: 'Móvel de entrada / sapateira / consola sob medida com montagem completa.' },
+            'LAVANDARIA-MOV': { category: 'Marcenaria Sob Medida', title: 'Móvel para Lavanderia', matCost: 145.00, labCost: 105.00, margin: 0.530, specs: 'Móvel para lavanderia sob medida com resistência à humidade e instalação completa.' },
+            'WC-MOV-SUSP': { category: 'Marcenaria Sob Medida', title: 'Móvel para Casa de Banho', matCost: 165.00, labCost: 120.00, margin: 0.521, specs: 'Móvel para casa de banho sob medida com proteção contra humidade e instalação completa.' },
 
             'PORTA-BAT-80-BR': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branca)', unitPricing: true, matCost: 240.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 435.00, specs: 'Porta branca interna 2,00 m × 0,80 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
             'PORTA-BAT-80-LAC': { category: 'Marcenaria Sob Medida', title: 'Porta de Batente 2,00 m × 0,80 m Completa com Aro e Guarnição (Branco Lacado)', unitPricing: true, matCost: 260.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 465.00, specs: 'Porta branca lacada interior 2,00 m × 0,80 m completa com aro, guarnição, ferragens, entrega/frete e instalação completa.' },
@@ -738,7 +785,20 @@
             'REM-PRT-INT-70': { category: 'Remodelação', title: 'Porta Interior Completa (2,00 m × 0,70 m)', unitPricing: true, matCost: 230.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 420.00, specs: 'Porta branca interna de 2,00 m × 0,70 m completa com aro, guarnição, entrega/frete e instalação.' },
             'REM-PRT-COR-INT': { category: 'Remodelação', title: 'Porta de Correr Interna', matCost: 220.00, labCost: 125.00, margin: 0.500, specs: 'Porta de correr interna completa com ferragens e montagem.' },
             'REM-PRT-BLI': { category: 'Remodelação', title: 'Porta Blindada de Alta Segurança', matCost: 680.00, labCost: 270.00, margin: 0.500, specs: 'Porta blindada de segurança completa com instalação.' },
-            'REM-DEM-ENT': { category: 'Remodelação', title: 'Demolições e Gestão de Entulho', matCost: 8.00, labCost: 17.00, margin: 0.500, specs: 'Demolição e remoção/gestão de entulho.' }
+            'REM-DEM-ENT': { category: 'Remodelação', title: 'Demolições e Gestão de Entulho', matCost: 8.00, labCost: 17.00, margin: 0.500, specs: 'Demolição e remoção/gestão de entulho.' },
+
+            'REM-JAN-ELETRICO': { category: 'Remodelação', title: 'Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore Elétrico', unitPricing: true, matCost: 460.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 765.00, specs: 'Janela em caixilharia PVC com vidro duplo acústico e estore elétrico, incluindo entrega/frete, remoção da janela anterior, acabamentos e instalação completa.' },
+            'REM-JAN-ROLO': { category: 'Remodelação', title: 'Janela em Caixilharia PVC com Vidro Duplo Acústico + Estore de Rolo', unitPricing: true, matCost: 410.00, labCost: 50.00, margin: 0.3333333333, unitPrice: 690.00, specs: 'Janela em caixilharia PVC com vidro duplo acústico e estore de rolo, incluindo entrega/frete, remoção da janela anterior, acabamentos e instalação completa.' },
+
+            'REM-PORTA-PVC-ABRIR': { category: 'Remodelação', title: 'Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Abrir)', matCost: 290.00, labCost: 130.00, margin: 0.250, specs: 'Porta branca de abertura em caixilharia PVC com vidro duplo acústico para vidro/sacada/varanda/lavanderia, com instalação completa.' },
+            'REM-PORTA-PVC-CORRER': { category: 'Remodelação', title: 'Porta de Vidro / Sacada / Varanda / Lavanderia em Caixilharia PVC com Vidro Duplo Acústico (Branca — De Correr)', matCost: 300.00, labCost: 135.00, margin: 0.250, specs: 'Porta branca de correr em caixilharia PVC com vidro duplo acústico para vidro/sacada/varanda/lavanderia, com instalação completa.' },
+
+            'COMP-VIDRO': { category: 'Complementar', title: 'Porta de Correr em Vidro Temperado / Laminado', matCost: 155.00, labCost: 85.00, margin: 0.500, specs: 'Porta de correr em vidro de segurança com ferragens e instalação.' },
+            'COMP-SILESTONE': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Silestone / Quartzo', matCost: 185.00, labCost: 95.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra Silestone / quartzo sob medida com instalação.' },
+            'COMP-DEKTON': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Dekton / Porcelânico', matCost: 230.00, labCost: 110.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra Dekton / porcelânico sob medida com instalação.' },
+            'COMP-GRANITO': { category: 'Complementar', title: 'Bancada / Revestimento em Pedra Natural', matCost: 135.00, labCost: 75.00, margin: 0.500, specs: 'Bancada ou revestimento em pedra natural sob medida com instalação.' },
+            'COMP-SERRALHARIA': { category: 'Complementar', title: 'Serralharia Sob Medida (Estrutura Ferro / Divisória Vidro)', matCost: 160.00, labCost: 100.00, margin: 0.500, specs: 'Serralharia sob medida com estrutura metálica e instalação.' },
+            'COMP-ESPELHO': { category: 'Complementar', title: 'Espelho Sob Medida / Resguardo de Duche em Vidro Temperado', matCost: 90.00, labCost: 55.00, margin: 0.500, specs: 'Espelho sob medida ou resguardo de duche em vidro temperado com instalação.' }
         };
 
         const PROJETO_REFERENCIA_ITENS = [
@@ -807,6 +867,9 @@
             },
             {
                 categoria: 'Complementar',
+                titulo: 'Marmoraria, Serralheria & Vidraçaria — Espelhos, Estruturas, Bancadas em Pedra & Vidros',
+                subtitulo: 'Espelhos moldura metal • Estrutura Spa • Pedras naturais • Vidros',
+                descricao: 'Espelhos com moldura metálica, estrutura metálica do Spa, bancadas em pedra natural/marmoraria, espelhos e vidros sob medida conforme projeto.',
                 matCost: 1560.00, labCost: 1115.00, margin: 0.523
             }
         ];
@@ -944,6 +1007,7 @@
                 gridJan.className = 'grid grid-cols-1 gap-3';
             } else if (code === 'REM-PORTA-PVC-ABRIR' || code === 'REM-PORTA-PVC-CORRER') {
                 boxJan.classList.remove('hidden');
+                labelJanTitulo.textContent = 'Medidas em Caixilharia PVC com Vidro Duplo Acústico (Margem 25%)';
                 boxJanLarg.classList.remove('hidden');
                 boxJanAlt.classList.remove('hidden');
                 gridJan.className = 'grid grid-cols-3 gap-3';
@@ -1009,109 +1073,6 @@
             }
         }
 
-        function fatorAcabamentoMarcenaria(tier, textoObs = '') {
-            const t = (textoObs || '').toLowerCase();
-            if (t.includes('lacad') || tier === 'lacado_brilho') return 1.4286;
-            if (tier === 'lacado_mate') return 1.35;
-            if (t.includes('termo') || tier === 'termolaminado') return 1.265;
-            if (t.includes('amadeir') || t.includes('madeir') || t.includes('carvalho') || t.includes('nogueira') || tier === 'amadeirado') return 1.13;
-            return 1.00; // Branco Melamina / Linho base
-        }
-
-        const ESCALA_ACABAMENTOS = {
-            branco: {
-                fatorRoupeiro: 1.00,
-                fatorCozinha: 1.00,
-                vendaM2Roupeiro: 367.50,
-                vendaCozinha: 680.85,
-                fatorChapa: 1.00
-            },
-            amadeirado: {
-                fatorRoupeiro: 415.00 / 367.50, // +12.93% (~13%) -> 415.00 €/m²
-                fatorCozinha: 789.36 / 680.85,  // +15.94% (~16%) -> 789.36 €/un.
-                vendaM2Roupeiro: 415.00,
-                vendaCozinha: 789.36,
-                fatorChapa: 1.13
-            },
-            termolaminado: {
-                fatorRoupeiro: 465.00 / 367.50, // +26.53% (+26.5%) -> 465.00 €/m²
-                fatorCozinha: 875.00 / 680.85,  // +28.52% (+28.5%) -> 875.00 €/un.
-                vendaM2Roupeiro: 465.00,
-                vendaCozinha: 875.00,
-                fatorChapa: 1.265
-            },
-            lacado: {
-                fatorRoupeiro: 525.00 / 367.50, // +42.86% (+43%) -> 525.00 €/m²
-                fatorCozinha: 965.00 / 680.85,  // +41.73% (+42%) -> 965.00 €/un.
-                vendaM2Roupeiro: 525.00,
-                vendaCozinha: 965.00,
-                fatorChapa: 1.4285714286
-            }
-        };
-
-        function detectarAcabamento(tier, textoContexto = '') {
-            const t = (textoContexto || '').toLowerCase();
-            if (t.includes('lacad') || tier === 'lacado' || tier === 'lacado_brilho' || tier === 'lacado_mate') {
-                return 'lacado';
-            }
-            if (t.includes('termo') || tier === 'termolaminado') {
-                return 'termolaminado';
-            }
-            if (
-                t.includes('amadeir') || t.includes('madeir') || t.includes('carvalho') ||
-                t.includes('nogueira') || t.includes('innovus') || tier === 'amadeirado'
-            ) {
-                return 'amadeirado';
-            }
-            return 'branco';
-        }
-
-        function fatorAcabamentoMarcenaria(tier, textoObs = '') {
-            const chave = detectarAcabamento(tier, textoObs);
-            return ESCALA_ACABAMENTOS[chave].fatorChapa;
-        }
-
-        function calcularMarcenariaCalibrada(base, area, qVal, textoContexto = '') {
-            const acabamento = detectarAcabamento(base.acabadoTier, textoContexto);
-            const esc = ESCALA_ACABAMENTOS[acabamento];
-
-            // Interior fixo em melamina branca / linho; frentes/exterior sobem conforme escala
-            const matIntTotal = (base.matInterior || 0) * area;
-            const labIntTotal = (base.labInterior || 0) * area;
-
-            const isCozinha = base.title.toLowerCase().includes('cozinha');
-            const multFrente = isCozinha ? esc.fatorCozinha : esc.fatorRoupeiro;
-
-            const matFrenteTotal = (base.matFrente || 0) * area * multFrente;
-            const labFrenteTotal = (base.labFrente || 0) * area * multFrente;
-
-            const totalMat = Number((matIntTotal + matFrenteTotal).toFixed(2));
-            const totalLab = Number((labIntTotal + labFrenteTotal).toFixed(2));
-            const custoOperacional = Number((totalMat + totalLab).toFixed(2));
-
-            let precoFinal;
-            if (isCozinha && area === 1 && qVal === 1) {
-                // Unidade de medida calibrada da tabela de cozinhas
-                precoFinal = Number((esc.vendaCozinha * (base.margin / 0.530)).toFixed(2));
-            } else if (!isCozinha && (base.title.toLowerCase().includes('roupeiro') || base.title.toLowerCase().includes('armário') || base.title.toLowerCase().includes('closet'))) {
-                const precoBaseCalibrado = Number((esc.vendaM2Roupeiro * area).toFixed(2));
-                const deltaCusto = custoOperacional - ((base.matInterior + base.labInterior + base.matFrente + base.labFrente) * area);
-                precoFinal = Number((precoBaseCalibrado + deltaCusto).toFixed(2));
-            } else {
-                precoFinal = Number((custoOperacional / (1 - base.margin)).toFixed(2));
-            }
-
-            const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
-            return {
-                totalMat,
-                totalLab,
-                custoOperacional,
-                lucroLiquido,
-                precoFinal,
-                marginPct: (base.margin * 100).toFixed(1) + '%'
-            };
-        }
-
         function montarObjetoMarcenaria(permitirSoSelecao = false) {
             const code = document.getElementById('marc-code').value;
             if (!code || !BASE_PRECOS[code]) return null;
@@ -1145,26 +1106,10 @@
             const aVal = alt > 0 ? alt : 1;
             const area = lVal * aVal * qVal;
 
-            const baseCalc = calcularMarcenariaCalibrada(base, area, qVal, obs);
             const extraMat = (gavExtra * 28) + (gavetoesExtra * 48);
             const extraLab = (gavExtra * 18) + (gavetoesExtra * 30);
-            const extraVenda = Number(((extraMat + extraLab) / (1 - base.margin)).toFixed(2));
 
-            const totalMat = Number((baseCalc.totalMat + extraMat).toFixed(2));
-            const totalLab = Number((baseCalc.totalLab + extraLab).toFixed(2));
-            const custoOperacional = Number((totalMat + totalLab).toFixed(2));
-            const precoFinal = Number((baseCalc.precoFinal + extraVenda).toFixed(2));
-            const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
-
-            const calc = {
-                totalMat,
-                totalLab,
-                custoOperacional,
-                lucroLiquido,
-                precoFinal,
-                marginPct: (base.margin * 100).toFixed(1) + '%'
-            };
-
+            const calc = calcularLinha(base, area, extraMat, extraLab);
             let detalheMedida = `${qVal} un.`;
             if (larg > 0 && alt > 0) {
                 detalheMedida = `${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${area.toFixed(2)} m²)`;
@@ -1544,150 +1489,14 @@
                     ...calc
                 });
             }
+
+            document.getElementById('proj-largura').value = '';
+            document.getElementById('proj-altura').value = '';
+            document.getElementById('proj-nota-leitura').value = '';
             atualizarPreview();
         }
 
-        async function extrairTextoPDF(file) {
-            if (!window.pdfjsLib) return '';
-            const buf = await file.arrayBuffer();
-            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-            let textoCompleto = '';
-            for (let p = 1; p <= pdf.numPages; p++) {
-                const page = await pdf.getPage(p);
-                const content = await page.getTextContent();
-                const strings = content.items.map(it => it.str).filter(Boolean);
-                textoCompleto += '\n--- PAG ' + p + ' ---\n' + strings.join(' ');
-            }
-            return textoCompleto.trim();
-        }
-
-        function mapearLinhaParaBase(linha) {
-            const l = linha.toLowerCase();
-            if (l.includes('cozinha') || l.includes('bancada') || l.includes('forno') || l.includes('exaustor')) {
-                if (l.includes('lacad') && l.includes('brilho')) return 'COZ-LAC-BRILHO';
-                if (l.includes('lacad')) return 'COZ-LAC-MATE';
-                if (l.includes('termo')) return 'COZ-TERM-BRILHO';
-                if (l.includes('amadeir') || l.includes('madeir') || l.includes('carvalho') || l.includes('nogueira')) return 'COZ-MAD-INTBR';
-                return 'COZ-MEL-BR';
-            }
-            if (l.includes('roupeiro') || l.includes('closet') || l.includes('guarda-roupa') || l.includes('armário')) {
-                if (l.includes('lacad')) return 'ROUP-CLOSET-LAC';
-                if (l.includes('led')) return 'ROUP-CLOSET-LED';
-                if (l.includes('amadeir') || l.includes('madeir') || l.includes('carvalho') || l.includes('nogueira')) return 'ROUP-COR-MAD';
-                if (l.includes('linho')) return 'ROUP-COR-LINHO-BR';
-                return 'ROUP-COR-BR';
-            }
-            if (l.includes('ripado')) {
-                return l.includes('tv') || l.includes('sala') ? 'PAIN-RIP-SALA' : 'PAIN-RIP-DEC';
-            }
-            if (l.includes('tv') || l.includes('sala') || l.includes('painel')) return 'SALA-TV-GAV';
-            if (l.includes('pladur') || l.includes('gesso cartonado')) {
-                return l.includes('teto') ? 'REM-PLD-TET' : 'REM-PLD-PAR';
-            }
-            if (l.includes('janela') || l.includes('pvc')) {
-                return l.includes('rolo') ? 'REM-JAN-ROLO' : 'REM-JAN-ELETRICO';
-            }
-            if (l.includes('porta')) {
-                if (l.includes('blindad')) return 'REM-PRT-BLI';
-                if (l.includes('correr')) return 'PORTA-COR-EMB-BR';
-                if (l.includes('70')) return l.includes('lacad') ? 'PORTA-BAT-70-LAC' : 'PORTA-BAT-70-BR';
-                return l.includes('lacad') ? 'PORTA-BAT-80-LAC' : 'PORTA-BAT-80-BR';
-            }
-            if (l.includes('pintura') || l.includes('pintar')) {
-                return l.includes('extern') ? 'REM-PINT-EXT' : 'REM-PINT-INT';
-            }
-            if (l.includes('flutuante') || l.includes('pavimento')) return 'REM-CH-FLU';
-            if (l.includes('cerâm') || l.includes('ceram') || l.includes('azulej')) return 'REM-CH-CER';
-            if (l.includes('canaliz') || l.includes('hidrául')) return 'REM-CAN-HID';
-            if (l.includes('elétr') || l.includes('eletr') || l.includes('ilumina')) return 'REM-ELE-PON';
-            if (l.includes('demoli') || l.includes('entulho')) return 'REM-DEM-ENT';
-            return null;
-        }
-
-        function gerarItensAPartirDoTextoPDF(texto, nomeFicheiro) {
-            const limpo = (texto || '').replace(/\s+/g, ' ').trim();
-            if (!limpo) return [];
-
-            // Divide em trechos / linhas candidatas por pontuação, quebras ou marcadores
-            const partes = limpo
-                .split(/(?:\n+|\s*[•·▪■|;]+\s*|\s+(?=\d+[\.\)]\s+)|--- PAG \d+ ---)/g)
-                .map(s => s.trim())
-                .filter(s => s.length >= 6);
-
-            const extraidos = [];
-            for (const trecho of partes) {
-                const code = mapearLinhaParaBase(trecho);
-                if (!code || !BASE_PRECOS[code]) continue;
-
-                const base = BASE_PRECOS[code];
-                // Procura dimensões no formato 2,40 x 2,50 ou 2.40m x 2.50m
-                const dimMatch = trecho.match(/(\d+(?:[.,]\d+)?)\s*m?\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*m?/i);
-                const areaMatch = trecho.match(/(\d+(?:[.,]\d+)?)\s*m²/i);
-                const qtdMatch = trecho.match(/(?:qtd|quant|quantidade|\b)(\d+)\s*(?:un\.?|unid\.?|peç\.?|pec\.?|portas?|paredes?|janelas?)\b/i);
-
-                const qVal = qtdMatch ? Math.max(1, parseInt(qtdMatch[1], 10)) : 1;
-
-                if (base.unitPricing) {
-                    const calc = calcularLinha(base, qVal, 0, 0);
-                    extraidos.push({
-                        categoria: base.category,
-                        titulo: `${base.title} — ${qVal} un. (${formatarEuro(base.unitPrice)} / un.)`,
-                        subtitulo: `Extraído do PDF: ${nomeFicheiro}`,
-                        descricao: `${base.specs} Referência no PDF: "${trecho.slice(0, 180)}".`,
-                        ...calc
-                    });
-                    continue;
-                }
-
-                let lVal = 1, aVal = 1, area = 1;
-                if (dimMatch) {
-                    lVal = parseFloat(dimMatch[1].replace(',', '.')) || 1;
-                    aVal = parseFloat(dimMatch[2].replace(',', '.')) || 1;
-                    area = lVal * aVal * qVal;
-                } else if (areaMatch) {
-                    area = (parseFloat(areaMatch[1].replace(',', '.')) || 1) * qVal;
-                    lVal = Math.sqrt(area / qVal);
-                    aVal = (area / qVal) / (lVal || 1);
-                } else {
-                    area = qVal;
-                }
-
-                if (base.category === 'Marcenaria Sob Medida' && base.matInterior !== undefined) {
-                    const calc = calcularMarcenariaCalibrada(base, area, qVal, trecho);
-                    extraidos.push({
-                        categoria: base.category,
-                        titulo: dimMatch
-                            ? `${base.title} — ${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${area.toFixed(2)} m²)`
-                            : `${base.title} — ${area.toFixed(2)} m²`,
-                        subtitulo: `Extraído do PDF: ${nomeFicheiro}`,
-                        descricao: `${base.specs} Referência no PDF: "${trecho.slice(0, 180)}".`,
-                        ...calc
-                    });
-                } else {
-                    const calc = calcularLinha(base, area);
-                    extraidos.push({
-                        categoria: base.category,
-                        titulo: dimMatch
-                            ? `${base.title} — ${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${area.toFixed(2)} m²)`
-                            : `${base.title} — ${area.toFixed(2)} m²`,
-                        subtitulo: `Extraído do PDF: ${nomeFicheiro}`,
-                        descricao: `${base.specs} Referência no PDF: "${trecho.slice(0, 180)}".`,
-                        ...calc
-                    });
-                }
-            }
-
-            // Remove duplicados exatos consecutivos por título
-            const unicos = [];
-            for (const item of extraidos) {
-                if (!unicos.some(u => u.titulo === item.titulo)) {
-                    unicos.push(item);
-                }
-            }
-            return unicos;
-        }
-
-        async function processarFicheiro(event) {
+        function processarFicheiro(event) {
             const file = event.target.files[0];
             if (!file) return;
 
@@ -1701,45 +1510,23 @@
             box.classList.remove('hidden');
             nomeEl.textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
 
-            const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-
-            if (isPdf) {
-                statusEl.textContent = '⏳ A ler o conteúdo do PDF carregado...';
-                imgContainer.classList.add('hidden');
-                const textoPdf = await extrairTextoPDF(file);
-                const itensPdf = gerarItensAPartirDoTextoPDF(textoPdf, file.name);
-
-                if (itensPdf.length > 0) {
-                    // Substitui os itens anteriores pelos itens lidos do NOVO PDF carregado
-                    itensOrcamento = itensPdf;
-                    statusEl.textContent = `✓ Leitura concluída do PDF "${file.name}": ${itensPdf.length} item(ns) extraído(s) e calculado(s) na proposta ao lado.`;
-                } else {
-                    // Limpa itens antigos se o PDF não tiver texto selecionável (ex.: PDF escaneado) para não mostrar orçamento de outro PDF
-                    itensOrcamento = [];
-                    statusEl.textContent = textoPdf.length > 0
-                        ? `✓ PDF "${file.name}" lido, mas não foram detetados itens reconhecíveis automaticamente. Utilize os campos acima para adicionar os itens deste PDF.`
-                        : `✓ PDF "${file.name}" carregado (sem camada de texto selecionável). Preencha os itens e medidas deste PDF nos campos acima para gerar o orçamento dele.`;
-                }
+            const nomeUpper = file.name.toUpperCase();
+            if (nomeUpper.includes('MARCENARIA') || nomeUpper.includes('MARMORARIA') || nomeUpper.includes('SERRALHERIA') || nomeUpper.includes('VIRE')) {
+                carregarProjetoReferenciaCompleto(false);
+                statusEl.textContent = '✓ Projeto de referência reconhecido! Todos os itens (medidas, materiais, valores e lucro) foram preenchidos automaticamente na proposta ao lado.';
             } else {
-                const nomeUpper = file.name.toUpperCase();
-                if (nomeUpper.includes('HIGH QUALITY') || nomeUpper.includes('REFERENCIA') || nomeUpper.includes('REFERÊNCIA') || nomeUpper.includes('M01')) {
-                    carregarProjetoReferenciaCompleto(false);
-                    statusEl.textContent = '✓ Projeto de referência reconhecido! Todos os itens (medidas, materiais, valores e lucro) foram preenchidos automaticamente na proposta ao lado.';
-                } else {
-                    itensOrcamento = [];
-                    statusEl.textContent = '✓ Projeto / imagem carregado. Pode extrair itens pelas medidas acima, ou adicionar itens de marcenaria e remodelação na secção 3.';
-                }
+                statusEl.textContent = '✓ Projeto / imagem carregado. Pode extrair itens pelas medidas acima, adicionar itens complementares ou adicionar na secção 3.';
+            }
 
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        imgEl.src = e.target.result;
-                        imgContainer.classList.remove('hidden');
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    imgContainer.classList.add('hidden');
-                }
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imgEl.src = e.target.result;
+                    imgContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                imgContainer.classList.add('hidden');
             }
 
             atualizarPreview();
@@ -1751,7 +1538,26 @@
             document.getElementById('input-camera').value = '';
             document.getElementById('analise-projeto-box').classList.add('hidden');
             atualizarPreview();
-        });
+        }
+
+        function adicionarComplementar() {
+            const code = document.getElementById('comp-tipo').value;
+            const spec = document.getElementById('comp-spec').value.trim();
+            const larg = parseFloat(document.getElementById('comp-largura').value) || 1;
+            const alt = parseFloat(document.getElementById('comp-altura').value) || 1;
+            const qtd = parseInt(document.getElementById('comp-qtd').value) || 1;
+
+            const base = BASE_PRECOS[code];
+            const areaTotal = Math.max(0.5, larg * alt) * qtd;
+            const calc = calcularLinha(base, areaTotal);
+
+            itensOrcamento.push({
+                categoria: base.category,
+                titulo: `${base.title} — ${qtd} un. (${larg.toFixed(2)} m × ${alt.toFixed(2)} m = ${areaTotal.toFixed(2)} m²)`,
+                subtitulo: spec ? `Especificação: ${spec}` : '',
+                descricao: base.specs + (spec ? ` Especificação: ${spec}.` : ''),
+                ...calc
+            });
 
             document.getElementById('comp-spec').value = '';
             document.getElementById('comp-largura').value = '';
