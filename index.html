@@ -233,6 +233,7 @@ main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-sh
 #vp-overlay #vp .card:has(>canvas) canvas{border-radius:10px;border:2px solid rgba(201,138,62,.55)}
 </style>
 <style id="mobile-solto">@media(max-width:900px){header.vk-header,.vk-header{position:static!important;top:auto!important}}</style>
+<style id="sem-ver-na-foto">#ft-open{display:none!important}</style>
 </head>
 <body class="bg-vosty-warm text-vosty-ink antialiased">
 
@@ -3657,7 +3658,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
   const _d=window.montarDadosInternosVosty;
   function lista(){const L=[];itensOrcamento.forEach((it,i)=>{if(it.compra&&it.compra.length){L.push((i+1)+'. '+it.titulo);it.compra.forEach(c=>L.push('   • '+c));}});return L;}
   window.montarDadosInternosVosty=function(){const d=_d.apply(this,arguments),L=lista();if(L.length)d.itens+='\n\nLISTA DE COMPRAS (quantidades estimadas, com perdas):\n'+L.join('\n');return d;};
-  const bt=document.createElement('button');bt.type='button';bt.textContent='Lista de compras (interna)';bt.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9998;background:#111;color:#fff;border:0;border-radius:8px;padding:9px 12px;font:600 12px system-ui;cursor:pointer';
+  const bt=document.createElement('button');bt.type='button';bt.textContent='Lista de compras (interna)';bt.style.cssText='display:none!important;position:fixed;left:12px;bottom:12px;z-index:9998;background:#111;color:#fff;border:0;border-radius:8px;padding:9px 12px;font:600 12px system-ui;cursor:pointer';
   const pn=document.createElement('div');pn.style.cssText='position:fixed;left:12px;bottom:56px;z-index:9998;max-width:min(520px,92vw);max-height:60vh;overflow:auto;background:#fff;color:#111;border:1px solid #111;border-radius:8px;padding:12px;font:12px/1.5 system-ui;white-space:pre-wrap;display:none';
   bt.onclick=()=>{const L=lista();pn.textContent=L.length?'LISTA DE COMPRAS (só para ti, não vai ao cliente)\n\n'+L.join('\n'):'Ainda não há itens com quantidades. Adiciona pisos, azulejos, pintura ou pladur.';pn.style.display=pn.style.display==='none'?'block':'none';};
   document.body.appendChild(bt);document.body.appendChild(pn);
