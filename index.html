@@ -502,6 +502,13 @@ main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-sh
                             </div>
                         </div>
 
+                        <div id="box-marc-area" class="hidden">
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1.5">Ou informe a área total (m²)</label>
+                            <input type="number" id="marc-area-total" step="0.1" min="0.5" oninput="atualizarAoVivoMarcenaria()" placeholder="Ex: 8.50"
+                                   class="w-full border border-vosty-border bg-vosty-warm/60 rounded px-3.5 py-2.5 text-sm">
+                            <p class="text-[11px] mt-1" style="opacity:.75">Use quando o espaço não é retangular (em L, em U ou com recortes). Se preencher aqui, a largura e a altura são ignoradas.</p>
+                        </div>
+
                         <div id="campos-marc-gavetas" class="hidden bg-vosty-warm/80 p-4 rounded-lg border border-vosty-border space-y-2.5">
                             <p id="label-gavetas-base" class="text-xs font-bold uppercase tracking-wider text-vosty-ink"></p>
                             <div class="grid sm:grid-cols-2 gap-3">
@@ -2643,6 +2650,12 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                 gridMed.className = 'grid grid-cols-3 gap-4';
             }
 
+            const _boxArea = document.getElementById('box-marc-area');
+            if (_boxArea) {
+                const _okArea = code && BASE_PRECOS[code] && !isPortaUnit && !/^(SALA-TV-GAV|PAIN-RIP-SALA)/.test(code);
+                _boxArea.classList.toggle('hidden', !_okArea);
+                if (!_okArea) { const _ia = document.getElementById('marc-area-total'); if (_ia) _ia.value = ''; }
+            }
             if (code && code.startsWith('COZ-')) {
                 boxAparte.classList.remove('hidden');
             } else {
@@ -2774,13 +2787,15 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             const larg = parseFloat(document.getElementById('marc-largura').value);
             const alt = parseFloat(document.getElementById('marc-altura').value);
             const qtd = parseInt(document.getElementById('marc-qtd').value);
+            const _elAT = document.getElementById('marc-area-total');
+            const areaTot = (_elAT && !_elAT.closest('.hidden')) ? parseFloat(_elAT.value) : NaN;
             const gavExtra = parseInt(document.getElementById('marc-gavetas-extra').value) || 0;
             const gavetoesExtra = parseInt(document.getElementById('marc-gavetoes-extra').value) || 0;
             const obs = document.getElementById('marc-obs').value.trim();
             const itemAparteNome = document.getElementById('marc-item-aparte-nome').value.trim();
             const itemAparteMed = document.getElementById('marc-item-aparte-medidas').value.trim();
 
-            if (!permitirSoSelecao && !larg && !alt && !qtd && !gavExtra && !gavetoesExtra && !obs && !itemAparteNome && !itemAparteMed) return null;
+            if (!permitirSoSelecao && !larg && !alt && !(areaTot > 0) && !qtd && !gavExtra && !gavetoesExtra && !obs && !itemAparteNome && !itemAparteMed) return null;
 
             const qVal = qtd > 0 ? qtd : 1;
 
@@ -2796,8 +2811,9 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                 };
             }
 
-            const lVal = larg > 0 ? larg : 1;
-            const aVal = alt > 0 ? alt : 1;
+            const usaAreaTotal = areaTot > 0;
+            const lVal = usaAreaTotal ? areaTot : (larg > 0 ? larg : 1);
+            const aVal = usaAreaTotal ? 1 : (alt > 0 ? alt : 1);
             const area = lVal * aVal * qVal;
 
             const extraMat = (gavExtra * 28) + (gavetoesExtra * 48);
@@ -2805,7 +2821,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
 
             let calc = calcularLinha(base, area, extraMat, extraLab);
             /* TESTE: roupeiro simples (portas lisas) segue a mesma regra High Quality do PDF: 600 €/m² (<=3,15 m²) até 360 €/m² (>=4 m²), linear no meio */
-            if(window.__PARAM&&/^ROUP-COR-(BR|LINHO-BR|MAD)$/.test(code)&&aVal>=2.0&&base.margin>0){
+            if(window.__PARAM&&/^ROUP-COR-(BR|LINHO-BR|MAD)$/.test(code)&&(aVal>=2.0||usaAreaTotal)&&base.margin>0){
                 const K=window.__PARAM,mg=base.margin,c0=calcularLinha(base,area,0,0);
                 const ua=lVal*aVal,t=Math.max(0,Math.min(1,(K.RS_AREA_GRANDE-ua)/(K.RS_AREA_GRANDE-K.RS_AREA_PEQ))),pm=K.RS_M2_GRANDE+(K.RS_M2_PEQ-K.RS_M2_GRANDE)*t;
                 const sc=pm*(1-mg)*area/(c0.totalMat+c0.totalLab);
@@ -2822,7 +2838,9 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                 calc={...calc,totalMat:tm,totalLab:tl,custoOperacional:Number((tm+tl).toFixed(2)),precoFinal:pf,lucroLiquido:Number((pf-tm-tl).toFixed(2))};
             }
             let detalheMedida = `${qVal} un.`;
-            if (larg > 0 && alt > 0) {
+            if (usaAreaTotal) {
+                detalheMedida = `${qVal} un. (área total ${area.toFixed(2)} m²)`;
+            } else if (larg > 0 && alt > 0) {
                 detalheMedida = `${qVal} un. (${lVal.toFixed(2)} m × ${aVal.toFixed(2)} m = ${area.toFixed(2)} m²)`;
             }
 
@@ -2861,6 +2879,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             document.getElementById('marc-largura').value = '';
             document.getElementById('marc-altura').value = '';
             document.getElementById('marc-qtd').value = '';
+            { const _ia = document.getElementById('marc-area-total'); if (_ia) _ia.value = ''; }
             document.getElementById('marc-gavetas-extra').value = '';
             document.getElementById('marc-gavetoes-extra').value = '';
             document.getElementById('marc-item-aparte-nome').value = '';
