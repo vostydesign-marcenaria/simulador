@@ -3897,12 +3897,46 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
     let t=String(j.texto||'').replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();const o=JSON.parse(t);return(o.itens||[]);}
   async function paginaParaJpeg(pdf,n){const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),k=1500/Math.max(v0.width,v0.height),vp=pg.getViewport({scale:k}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
     await pg.render({canvasContext:cv.getContext('2d'),canvas:cv,viewport:vp}).promise;return cv.toDataURL("image/jpeg",0.8).split(',')[1];}
+  /* ===== ESTUDO PRÉVIO / PLANTA BAIXA (só corre quando a leitura normal não encontrou nada) ===== */
+  const PROMPT_PLANTA='És assistente de orçamentos de marcenaria em Portugal. As imagens são de um ESTUDO PRÉVIO ou PLANTA BAIXA (vista de cima, com cotas em mm e módulos desenhados), não de um projeto final com móveis numerados. Lista cada LINHA CONTÍNUA de móveis de marcenaria encostada a uma parede (por exemplo: a parede do lava-loiça com bases e gavetas; a parede de colunas com despenseiro, forno e frigorífico; os armários da lavandaria; armários altos). Para cada linha devolve em "largura" o COMPRIMENTO LINEAR total da linha, em metros, somando as larguras cotadas dos módulos dessa linha (bases, gavetas, colunas, armários, vão do frigorífico e do lava-loiça incluídos na linha). Se o desenho já traz a soma escrita (ex.: "= 1950"), usa essa soma. Converte mm em metros (1950 mm = 1,95). Usa SÓ cotas escritas no desenho; se não houver cotas devolve largura null e não inventes. "pe_direito_projeto": o pé-direito (altura do teto) escrito em qualquer página do projeto, em metros (ex.: 2570 mm = 2,57), ou null se não estiver escrito. "altura": só se o alçado indicar a altura total dessa linha de móveis; caso contrário null (o simulador usa depois o pé-direito escrito no projeto). Se o estudo traz opções alternativas (A, B), lista SÓ a opção marcada como preferência; se nenhuma estiver marcada lista a primeira e diz em observacoes que existe outra opção. PERCORRE TODAS AS PAREDES do desenho, uma a uma, e lista cada uma: a parede do lava-loiça (gavetas, máquina de lavar loiça, lava-loiça, resíduos, cantos), a parede da placa/fogão (placa, extração, gavetas), a parede das colunas (frigorífico, forno, micro-ondas, despenseiro), a bancada frontal, ilhas, a lavandaria e armários altos: não deixes nenhuma de fora. Se a soma de uma parede não está escrita, soma TU as larguras dos módulos cotados dessa parede e escreve a conta em observacoes (ex.: 600+770+380+650 = 2400). As tabelas e textos do estudo (ex.: Composição do estudo, Distribuição proposta) também descrevem paredes: usa-os. "acabamento": o das frentes, só se o projeto o indicar (termolaminado, lacado, madeira); se não indicar, "branco". "tipo": para paredes de cozinha usa "cozinha"; para lavandaria e outros "movel_sob_medida". Cada linha aparece UMA só vez, mesmo que surja em várias páginas. NÃO listes: eletrodomésticos como itens à parte, pedra ou bancada de pedra, torneiras, janelas, portas, divisórias ou paredes, nem móveis soltos. Devolve APENAS JSON válido neste formato: {"itens":[{"ambiente":"ex: Cozinha","nome":"ex: Parede do lava-loiça","tipo":"movel_sob_medida","largura":numero|null,"altura":numero|null,"ref":null,"profundidade":numero|null,"prateleiras":0,"fracao_fechada":1,"quantidade":1,"acabamento":"branco|madeira|lacado|termolaminado","cor_material":"texto do projeto ou null","portas_vidro_ou_espelho":0,"gavetas":0,"n_portas":0,"so_chapa":false,"altura_assumida":false,"pe_direito_projeto":numero em metros ou null,"observacoes":"módulos que compõem a linha, com as medidas"}]}';
+  /* pé-direito escrito no PDF (texto de qualquer página): devolve metros ou 0 */
+  function pdNoTexto(tx){const R=[/p[ée][\s-]*direito[^0-9]{0,30}(\d[\d.,]*)\s*(mm|cm|m)\b/ig,/(\d[\d.,]*)\s*(mm|cm|m)?\s*[:\-–]?\s*(?:\(?\s*)?p[ée][\s-]*direito/ig,/altura\s+do\s+teto[^0-9]{0,30}(\d[\d.,]*)\s*(mm|cm|m)\b/ig];const out=[];
+    R.forEach(re=>{let m;while((m=re.exec(tx))){let v=parseFloat(String(m[1]).replace(/\./g,function(p,o,t){return /^\d{1,3}\.\d{3}\b/.test(t.slice(o-1))?'':'.';}).replace(',','.'));const u=(m[2]||'').toLowerCase();if(!isFinite(v)||v<=0)continue;
+      if(u==='mm'||(!u&&v>1000))v/=1000;else if(u==='cm'||(!u&&v>100))v/=100;if(v>=2.0&&v<=4.5)out.push(Math.round(v*1000)/1000);}});return out;}
+  window.__pdNoTexto=pdNoTexto;
   const LOTE=3,MAXPAG=80,PARALELO=4;
   const chave=x=>[x.ambiente,x.nome,x.largura,x.altura].join('|').toLowerCase();
+  async function lerPlanta(c,uteis){
+    let pd=0,pdf=null,todas=[];const isPdf=anexoAtual.type==='application/pdf';
+    if(isPdf){try{const L=await lib();pdf=await L.getDocument({data:new Uint8Array(await anexoAtual.arrayBuffer())}).promise;todas=Array.from({length:Math.min(pdf.numPages,MAXPAG)},(_,i)=>i+1);const pds=[];
+      for(const n of todas){try{const tc=await (await pdf.getPage(n)).getTextContent();pdNoTexto(tc.items.map(i=>i.str).join(' ')).forEach(v=>pds.push(v));}catch(e){}}
+      if(pds.length){const cont={};pds.forEach(v=>cont[v]=(cont[v]||0)+1);pd=+Object.keys(cont).sort((a,b)=>cont[b]-cont[a]||a-b)[0];}}catch(e){pdf=null;}}
+    let r=[];
+    const passada=async(prompt)=>{const o=[];
+      if(anexoAtual.size<=GRANDE||!pdf){const f=await paraB64(anexoAtual);(await chamar(c,prompt,f.b64,f.mime)).forEach(x=>o.push(x));}
+      else{const pg=(uteis&&uteis.length?uteis:todas).slice(0,12);for(let k=0;k<pg.length;k+=4){const g=pg.slice(k,k+4),imgs=[];for(const n of g)imgs.push({imagem:await paginaParaJpeg(pdf,n),mime:'image/jpeg',pagina:n});
+        const rr=await chamar(c,prompt+' As imagens anexas são as páginas '+g.join(', ')+' (por esta ordem). Acrescenta a cada item o campo "pagina" com o número da página.',null,null,imgs);
+        rr.forEach(x=>{const p=parseInt(x.pagina);x._pag=g.includes(p)?p:g[0];o.push(x);});}}
+      return o;};
+    r=await passada(PROMPT_PLANTA);
+    /* segunda passagem: pergunta o que faltou (paredes ainda não listadas) */
+    try{const ja=r.map(x=>String(x.nome||'')+' ('+(x.largura||'?')+' m)').join('; ');
+      const mais=await passada(PROMPT_PLANTA+' ATENÇÃO: já foram listadas estas linhas: '+(ja||'nenhuma')+'. Devolve SÓ as paredes ou linhas de móveis que AINDA NÃO estão nesta lista (por exemplo a parede do lava-loiça, a da placa, ilhas, armários altos). Se não faltar nenhuma, devolve {"itens":[]}.');
+      mais.forEach(x=>{const dup=r.some(y=>String(y.nome||'').toLowerCase()===String(x.nome||'').toLowerCase()||Math.abs((parseFloat(y.largura)||0)-(parseFloat(x.largura)||0))<0.01&&String(y.ambiente||'')===String(x.ambiente||''));if(!dup)r.push(x);});
+    }catch(e){window.__lpDbg2=String(e&&e.message||e);}
+    if(!pd){const v=r.map(x=>parseFloat(String(x.pe_direito_projeto).replace(',','.'))).filter(v=>v>=2&&v<=4.5);if(v.length)pd=v[0];}
+    const out=[];
+    r.forEach(x=>{if(!(parseFloat(x.largura)>0))return;x.tipo=/cozinha|copa/i.test(String(x.ambiente||'')+' '+String(x.nome||''))?'cozinha':'movel_sob_medida';
+      if(!(parseFloat(x.altura)>0)&&pd>0){x.altura=pd;x.altura_assumida=true;}
+      x.observacoes=((x.observacoes?x.observacoes+' · ':'')+'ESTUDO PRÉVIO: medido pelo metro linear da planta'+(x.altura_assumida&&pd?' × pé-direito '+pd.toFixed(2).replace('.',',')+' m escrito no projeto':'')+'. Confirmar medidas e altura reais no local.');
+      if(!out.some(y=>chave(y)===chave(x)))out.push(x);});
+    window.__lpPd=pd;window.__lpDbg='estudo prévio: Gemini devolveu '+r.length+' linha(s), '+out.length+' com comprimento; pé-direito '+(pd||'não achado');
+    return out;}
+  const avisoPlanta=()=>' ⚠ ESTUDO PRÉVIO: lido pelo metro linear das paredes'+(window.__lpPd?' e pelo pé-direito de '+window.__lpPd.toFixed(2).replace('.',',')+' m escrito no projeto':' (pé-direito não encontrado no projeto: considerado 2,40 m)')+'. Confirme cada linha antes de enviar.';
   $('lp-ler').onclick=async function(){
     if(typeof anexoAtual==='undefined'||!anexoAtual){st('Carregue primeiro uma imagem ou PDF do projeto.');return;}
     const c=cfg();if(!c.url||!c.seg){pedirCfg();return;}
-    const guardaPg=$('lp-pags').value;limparLeitura();$('lp-pags').value=guardaPg;window.__IA_URL=c.url;$('lp-ler').disabled=true;
+    const guardaPg=$('lp-pags').value;limparLeitura();$('lp-pags').value=guardaPg;window.__IA_URL=c.url;window.__lpDbg='';$('lp-ler').disabled=true;
     try{let itens=[];
       if(anexoAtual.type==='application/pdf'&&anexoAtual.size>GRANDE){
         st('A abrir o PDF…');
@@ -3956,6 +3990,8 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
         let falta=[...esperados].filter(k=>!achados().has(k)).sort((a,b)=>a-b);
         window.__lpFalta=falta;
         if(falta.length)aviso+=' ⚠ ATENÇÃO: o projeto menciona o(s) código(s) '+falta.map(k=>'M '+String(k).padStart(2,'0')).join(', ')+' e não o(s) encontrei no orçamento (pode ser só código trocado) — confirme antes de enviar.';
+        /* estudo prévio / planta baixa: se a leitura normal não achou nenhum item, tenta pelo metro linear das paredes e pelo pé-direito escrito no projeto */
+        if(!itens.length&&!parar&&!falhas){try{st('Sem móveis numerados: a tentar ler como estudo prévio (metro linear × pé-direito)…');const pl=await lerPlanta(c,uteis);pl.forEach(x=>itens.push(x));if(pl.length)aviso+=avisoPlanta();}catch(e){ultimo=e&&e.message?e.message:String(e);}}
         itens.sort((p,q)=>(p._pag||0)-(q._pag||0));
         /* guarda só leituras limpas (sem falhas nem avisos): o mesmo PDF dá sempre o mesmo resultado */
         if(!doCache&&itens.length&&!falhas&&!(window.__lpVazias||[]).length&&!falta.length){try{localStorage.setItem(CK,JSON.stringify({itens}));}catch(e){}}
@@ -3964,7 +4000,8 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
         aviso+=falhas?' '+falhas+' grupo(s) de páginas falharam ('+ultimo+').':'';
         if(doCache)aviso+=' (leitura guardada deste mesmo PDF: o resultado é sempre igual)';
         window.__lpAviso=aviso;}
-      else{st('A ler o projeto… (pode levar até 1 minuto)');const f=await paraB64(anexoAtual);itens=await chamar(c,PROMPT,f.b64,f.mime);window.__lpAviso='';}
+      else{st('A ler o projeto… (pode levar até 1 minuto)');const f=await paraB64(anexoAtual);itens=await chamar(c,PROMPT,f.b64,f.mime);window.__lpAviso='';
+        if(!itens.length){try{st('Sem móveis numerados: a tentar ler como estudo prévio (metro linear × pé-direito)…');itens=await lerPlanta(c,null);if(itens.length)window.__lpAviso=avisoPlanta();}catch(e){window.__lpDbg='estudo prévio falhou: '+(e&&e.message?e.message:e);}}}
       lido=montarLido(itens);desenhar();
       st(lido.length?lido.length+' item(ns) lido(s)'+(window.__lpJuntos?' ('+window.__lpJuntos+' repetido(s)/parte(s) juntos no mesmo móvel)':'')+(window.__lpAviso||'')+'. Itens já adicionados ao orçamento; pode corrigir abaixo e voltar a adicionar.':'');
       if(lido.length){try{$('lp-add').click();const pv=document.getElementById('documento-pdf-cliente');if(pv&&pv.scrollIntoView)pv.scrollIntoView({behavior:'smooth'});}catch(e){}}}
