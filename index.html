@@ -2458,11 +2458,11 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             },
             'REM-PLD-PAR': {
                 category: 'Remodelação',
-                title: 'Divisórias em Pladur (Paredes + Barramento + Portas Internas Brancas)',
+                title: 'Divisórias em Pladur (Paredes + Barramento)',
                 matCost: 29.25,
                 labCost: 35.75,
                 margin: 0.500,
-                specs: 'Cálculo por m² multiplicado pela quantidade de paredes com chapas de 1,20 m × 2,60 m nas 2 faces, estrutura metálica, lã mineral, barramento completo de todos os encontros entre chapas e perímetros/cantos nos 2 lados (massa, fita e massa de acabamento), pintura e portas internas brancas conforme indicado.'
+                specs: 'Cálculo por m² multiplicado pela quantidade de paredes com chapas de 1,20 m × 2,60 m nas 2 faces, estrutura metálica, lã mineral, barramento completo de todos os encontros entre chapas e perímetros/cantos nos 2 lados (massa, fita e massa de acabamento), pintura conforme indicado.'
             },
             'REM-PLD-TET': {
                 category: 'Remodelação',
@@ -2950,11 +2950,11 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                 const lucroLiquido = Number((precoFinal - custoOperacional).toFixed(2));
 
                 const dimTexto = `${lCalc.toFixed(2)} m × ${aCalc.toFixed(2)} m = `;
-                const extraDesc = ` Medidas: ${dimTexto}${areaUnitaria.toFixed(2)} m² por parede × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² totais; paginação em chapas 1,20 m × 2,60 m (${barr.chapasTotais} chapas nos 2 lados) com ${barr.metrosLineares.toFixed(2)} m lineares de barramento (${barr.juntasInternas.toFixed(2)} m encontros entre chapas + ${barr.perimetroCantos.toFixed(2)} m perímetros/cantos); quantidade de portas internas brancas: ${portasVal}.${obs ? ` Observações: ${obs}.` : ''}`;
+                const extraDesc = ` Medidas: ${dimTexto}${areaUnitaria.toFixed(2)} m² por parede × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² totais; paginação em chapas 1,20 m × 2,60 m (${barr.chapasTotais} chapas nos 2 lados) com ${barr.metrosLineares.toFixed(2)} m lineares de barramento (${barr.juntasInternas.toFixed(2)} m encontros entre chapas + ${barr.perimetroCantos.toFixed(2)} m perímetros/cantos).${portasVal>0?` Quantidade de portas internas brancas: ${portasVal}.`:''}${obs ? ` Observações: ${obs}.` : ''}`;
 
                 return {
                     categoria: base.category,
-                    titulo: `${base.title} — ${dimTexto}${areaUnitaria.toFixed(2)} m² × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² • ${barr.metrosLineares.toFixed(2)} m barramento • ${portasVal} porta(s)`,
+                    titulo: `${portasVal>0?'Divisórias em Pladur (Paredes + Barramento + Portas Internas Brancas)':base.title} — ${dimTexto}${areaUnitaria.toFixed(2)} m² × ${pVal} parede(s) = ${areaTotalParedes.toFixed(2)} m² • ${barr.metrosLineares.toFixed(2)} m barramento${portasVal>0?` • ${portasVal} porta(s)`:''}`,
                     subtitulo: extraDesc.trim(),
                     descricao: base.specs + extraDesc,
                     totalMat,
