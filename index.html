@@ -4429,5 +4429,18 @@ window.montarObjetoRemodelacao=function(){var o=_p.apply(this,arguments);if(!o)r
  }catch(e){}
  return o;};})();
 </script>
+<script>
+/* MÉTRICAS (Umami, sem cookies, sem dados pessoais). Cole o ID do site entre as aspas para ligar. Vazio = desligado. */
+(function(){var UMAMI_ID='59f97c74-4f63-4365-90c0-590e78c4c86a';
+if(!UMAMI_ID)return;
+var sc=document.createElement('script');sc.defer=true;sc.src='https://cloud.umami.is/script.js';sc.setAttribute('data-website-id',UMAMI_ID);sc.setAttribute('data-domains','orcamento.vostydesign.com');document.head.appendChild(sc);
+function ev(n,d){try{if(window.umami&&window.umami.track)window.umami.track(n,d||undefined);}catch(e){}}
+function ligar(id,nome){var el=document.getElementById(id);if(el)el.addEventListener('change',function(){if(el.value)ev(nome,{tipo:el.value});});}
+ligar('marc-code','escolheu-movel');ligar('rem-code','escolheu-servico');
+function envolver(f,nome){var o=window[f];if(typeof o!=='function')return;window[f]=function(){var r=o.apply(this,arguments);ev(nome);return r;};}
+envolver('adicionarMarcenaria','adicionou-movel');envolver('adicionarRemodelacao','adicionou-servico');envolver('enviarParaCliente','enviou-orcamento');envolver('gerarPDF','gerou-pdf');
+var ab=document.getElementById('vp-abrir');if(ab)ab.addEventListener('click',function(){ev('abriu-desenhador');});
+})();
+</script>
 </body>
 </html>
