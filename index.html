@@ -3284,9 +3284,10 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
 
                 itensOrcamento.push({
                     categoria: base.category,
-                    titulo: `${base.title} — ${larg.toFixed(2)} m × ${alt.toFixed(2)} m (${area.toFixed(2)} m²) • ${barr.metrosLineares.toFixed(2)} m barramento`,
+                    titulo: `${base.title} — ${larg.toFixed(2)} m × ${alt.toFixed(2)} m (${area.toFixed(2)} m²)`,
                     subtitulo: nota ? `Leitura do projeto: ${nota}` : 'Item extraído do projeto/referência',
-                    descricao: base.specs + ` Barramento incluído (${barr.metrosLineares.toFixed(2)} m lineares entre chapas e perímetros).` + (nota ? ` Detalhes do projeto: ${nota}.` : ''),
+                    descricao: base.specs + ' Barramento incluído.' + (nota ? ` Detalhes do projeto: ${nota}.` : ''),
+                    notaInterna: `Material (só interno): barramento ${barr.metrosLineares.toFixed(2)} m lineares entre chapas e perímetros.`,
                     totalMat,
                     totalLab,
                     custoOperacional,
@@ -4414,6 +4415,19 @@ function vostyEmailHTML(d){
 (function(){function zebra(id){var el=document.getElementById(id);if(!el)return;var i=0;Array.prototype.forEach.call(el.options,function(o){if(o.disabled&&!o.value){o.style.backgroundColor='#F4F2ED';o.style.color='#6b7a80';return;}var p=(i++%2===0);o.style.backgroundColor=p?'#0F2C38':'#FFFFFF';o.style.color=p?'#FFFFFF':'#0F2C38';});}
 function todos(){['marc-code','rem-code','proj-tipo-item','comp-tipo'].forEach(zebra);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',todos);else todos();window.addEventListener('load',todos);})();
+</script>
+<script>
+/* TESTE: quantidades de material do pladur (chapas, metros de barramento) só no e-mail/PDF interno, nunca ao cliente */
+(function(){var _p=window.montarObjetoRemodelacao;if(typeof _p!=='function')return;
+window.montarObjetoRemodelacao=function(){var o=_p.apply(this,arguments);if(!o)return o;
+ try{var txt=(o.subtitulo||'')+' '+(o.descricao||'');var m=txt.match(/paginação em chapas[^]*?perímetros\/cantos\)\./);
+  var tm=(o.titulo||'').match(/ • ([\d.]+) m barramento/);
+  if(m||tm){var interna='Material (só interno): '+(m?m[0].replace(/^paginação em/,'paginação em').replace(/\.$/,''):('barramento '+tm[1]+' m'))+'.';
+   var lim=function(t){return (t||'').replace(/;? ?paginação em chapas[^]*?perímetros\/cantos\)\./,'.').replace(/\.\./g,'.').replace(/ • [\d.]+ m barramento/,'');};
+   o.titulo=lim(o.titulo);o.subtitulo=lim(o.subtitulo);o.descricao=lim(o.descricao);
+   o.notaInterna=((o.notaInterna||'')+' '+interna).trim();}
+ }catch(e){}
+ return o;};})();
 </script>
 </body>
 </html>
