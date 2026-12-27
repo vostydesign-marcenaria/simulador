@@ -2897,8 +2897,8 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             const aVal = usaAreaTotal ? 1 : (alt > 0 ? alt : 1);
             const area = lVal * aVal * qVal;
 
-            /* TESTE: nos roupeiros, gaveta extra e gavetão extra = 30 € de venda cada (custo = 30 × (1 − margem), dividido 28:18 entre material e mão de obra) */
-            const _rg=/^ROUP-/.test(code)&&base.margin>0,_cg=30*(1-(base.margin||0.53));
+            /* TESTE: em roupeiros e cozinhas, gaveta extra e gavetão extra = 30 € de venda cada (custo = 30 × (1 − margem), dividido 28:18 entre material e mão de obra) */
+            const _rg=base.margin>0,_cg=30*(1-(base.margin||0.53));
             const extraMat = _rg?((gavExtra+gavetoesExtra)*_cg*28/46):((gavExtra * 28) + (gavetoesExtra * 48));
             const extraLab = _rg?((gavExtra+gavetoesExtra)*_cg*18/46):((gavExtra * 18) + (gavetoesExtra * 30));
 
@@ -4291,7 +4291,7 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
         const gE=parseInt(gx&&gx.value)||0,gtE=parseInt(gtx&&gtx.value)||0;
         const esp=pend.esp&&pend.esp.n>0?pend.esp:null,cEsp=esp?esp.n*PORTA_ESP[esp.tipo]:null;
         const area=areaFat(areaReal),minimo=area>areaReal+1e-9;
-        const _rg2=/^ROUP-/.test(pend.code)&&b.margin>0,_cg2=30*(1-(b.margin||0.53)),xm=pend.acresc*area+pend.pux.custo+(_rg2?(gE+gtE)*_cg2*28/46:gE*28+gtE*48)+0,xl=_rg2?(gE+gtE)*_cg2*18/46:gE*18+gtE*30;
+        const _rg2=b.margin>0,_cg2=30*(1-(b.margin||0.53)),xm=pend.acresc*area+pend.pux.custo+(_rg2?(gE+gtE)*_cg2*28/46:gE*28+gtE*48)+0,xl=_rg2?(gE+gtE)*_cg2*18/46:gE*18+gtE*30;
         if(pend.acresc>0||pend.pux.custo>0||esp||minimo||gE||gtE){
           if(/^(ROUP-COR-(BR|LINHO-BR|MAD)|ROUP-CLOSET-(MEL19|LED))$/.test(pend.code)&&b.margin>0){/* roupeiro simples: mantém a regra 360–600 €/m² já calculada e soma só cor e puxadores (o antigo recalculo apagava a regra) */const r2=v=>Number(v.toFixed(2)),xs=pend.acresc*area+pend.pux.custo;o.totalMat=r2(o.totalMat+xs);o.custoOperacional=r2(o.totalMat+o.totalLab);o.precoFinal=r2(o.precoFinal+xs/(1-b.margin));o.lucroLiquido=r2(o.precoFinal-o.custoOperacional);}else Object.assign(o,calcularLinha(b,area,xm,xl));if(esp){const P=PORTA_ESP[esp.tipo],cm=esp.n*P.mat,cl=esp.n*P.lab,cc=cm+cl,r2=v=>Number(v.toFixed(2));o.totalMat=r2(o.totalMat+cm);o.totalLab=r2(o.totalLab+cl);o.custoOperacional=r2(o.custoOperacional+cc);o.precoFinal=r2(o.precoFinal+cc/(1-MARG_ESP));o.lucroLiquido=r2(o.precoFinal-o.custoOperacional);}
           const n=(minimo?' Área mínima faturável de '+area.toFixed(2)+' m² (peça pequena; medida real '+areaReal.toFixed(2)+' m²).':'')+(esp?' '+esp.n+' porta(s) com '+(esp.tipo==='espelho'?'espelho':'vidro e perfil de alumínio')+': +'+(esp.n*(PORTA_ESP[esp.tipo].mat+PORTA_ESP[esp.tipo].lab)).toFixed(2)+' € de custo (120 € por porta, margem de 50%).':'')+(pend.acresc>0?' Acréscimo estimado pela cor da chapa: +'+(pend.acresc*area).toFixed(2)+' € de custo.':'')+(pend.pux.custo>0?' Puxadores ('+pend.pux.desc+'): +'+pend.pux.custo.toFixed(2)+' € de custo.':'')+' (valores provisórios)';
