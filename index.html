@@ -1222,7 +1222,7 @@ const como2=ic=>ic.como;
 function geometria(s=S){
   const f=s.formato,A=s.A,B=s.B,C=s.C,runs=[];let W=A,D=0,walls=[];
   const add=(id,x0,y0,x1,y1,face,len,mirror)=>runs.push({id,x0,y0,x1,y1,face,len:Math.max(0.3,len),mirror});
-  if(f==='linear'){add('A',0,0,A,PROF,'S',A,false);D=Math.max(3.0,PROF+2.6);walls=[[0,0,W,0],[0,0,0,D],[W,0,W,D]];}
+  if(f==='linear'){add('A',0,0,A,PROF,'S',A,false);D=(s.tipo==='roupeiro')?PROF+1.0:Math.max(3.0,PROF+2.6);walls=[[0,0,W,0],[0,0,0,D],[W,0,W,D]];}
   else if(f==='paralela'){const Wd=s.W;add('A',0,0,A,PROF,'S',A,false);add('B',0,Wd-PROF,B,Wd,'N',B,true);W=Math.max(A,B);D=Wd;walls=[[0,0,W,0],[0,Wd,W,Wd],[W,0,W,Wd]];}
   else if(f==='L'){add('A',0,0,A,PROF,'S',A,false);add('B',0,PROF,PROF,B,'E',B-PROF,true);D=B;walls=[[0,0,W,0],[0,0,0,D],[W,0,W,D]];}
   else{add('A',0,0,A,PROF,'S',A,false);add('B',0,PROF,PROF,B,'E',B-PROF,true);add('C',A-PROF,PROF,A,C,'W',C-PROF,false);D=Math.max(B,C);walls=[[0,0,W,0],[0,0,0,D],[W,0,W,D]];}
@@ -2557,8 +2557,8 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             'REM-PINT-EXT': { category: 'Remodelação', title: 'Pintura Externa (por m² — Primário + 2 Demãos)', matCost: 8.50, labCost: 14.50, margin: 0.500, specs: 'Pintura externa por m² com 1 demão de primário e 2 demãos de tinta exterior, calculada conforme área, rendimento por lata e demãos.' },
             'REM-TELHADO': { category: 'Remodelação', title: 'Pintura de Telhado e Reformas de Telhado', matCost: 28.00, labCost: 34.00, margin: 0.500, specs: 'Limpeza, reforma/substituição de telhas e vedações, primário e aplicação de tinta/revestimento para telhado conforme área e rendimento.' },
             'REM-BAR-PIN': { category: 'Remodelação', title: 'Barramento Geral e Pintura', matCost: 5.50, labCost: 12.50, margin: 0.500, specs: 'Preparação, barramento, lixamento, primário e 2 demãos de tinta.' },
-            'REM-CH-FLU': { category: 'Remodelação', title: 'Pavimento Flutuante AC4 / AC5', matCost: 19.00, labCost: 13.00, margin: 0.500, specs: 'Colocação de pavimento flutuante, base isolante, rodapés e acabamentos.' },
-            'REM-CH-CER': { category: 'Remodelação', title: 'Pavimento / Revestimento Cerâmico', matCost: 24.00, labCost: 24.00, margin: 0.500, specs: 'Assentamento de pavimento ou revestimento cerâmico com cola, nivelamento e betume.' },
+            'REM-CH-FLU': { category: 'Remodelação', title: 'Pavimento Flutuante AC4 / AC5', matCost: 19.00, labCost: 13.00, margin: 0.400, specs: 'Colocação de pavimento flutuante, base isolante, rodapés e acabamentos.' },
+            'REM-CH-CER': { category: 'Remodelação', title: 'Pavimento / Revestimento Cerâmico', matCost: 24.00, labCost: 24.00, margin: 0.400, specs: 'Assentamento de pavimento ou revestimento cerâmico com cola, nivelamento e betume.' },
             'REM-CAN-HID': { category: 'Remodelação', title: 'Canalização / Rede Hidráulica', matCost: 45.00, labCost: 75.00, margin: 0.500, specs: 'Substituição e execução de rede hidráulica de água e esgotos.' },
             'REM-ELE-PON': { category: 'Remodelação', title: 'Eletricidade & Iluminação LED', matCost: 22.00, labCost: 38.00, margin: 0.500, specs: 'Execução de pontos elétricos, cablagem e iluminação LED.' },
 
@@ -3687,10 +3687,8 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
   const tipo=()=>({'REM-CH-FLU':'FLU','REM-CH-CER':'CER','REM-AZ-COZ':'AZC','REM-AZ-WC':'AZW'})[code()]||null;
   const lista=t=>t==='FLU'?FLU:t==='CER'?CER:t==='AZC'?AZC:AZW;
   const isAZ=t=>t==='AZC'||t==='AZW';
-  BASE_PRECOS['REM-AZ-COZ']={category:'Remodelação',title:'Azulejo de Parede — Cozinha (entre bancada e armários superiores)',matCost:20,labCost:12,margin:0.5,specs:'Fornecimento e assentamento de azulejo de parede entre a bancada e os armários superiores, com cimento-cola, betume e remates.'};
-  BASE_PRECOS['REM-AZ-WC']={category:'Remodelação',title:'Revestimento Cerâmico de Parede — Casa de Banho',matCost:20,labCost:25,margin:0.5,specs:'Fornecimento e assentamento de revestimento cerâmico nas paredes da casa de banho, com cimento-cola, betume e remates.'};
   (function(){const s=document.getElementById('rem-code'),o=s.querySelector('option[value="REM-CH-CER"]');
-    [['REM-AZ-COZ','Azulejo de Parede — Cozinha (entre bancada e armários superiores)'],['REM-AZ-WC','Revestimento Cerâmico de Parede — Casa de Banho']].reverse().forEach(a=>{const e=document.createElement('option');e.value=a[0];e.textContent=a[1];o.insertAdjacentElement('afterend',e);});})();
+    [].reverse().forEach(a=>{const e=document.createElement('option');e.value=a[0];e.textContent=a[1];o.insertAdjacentElement('afterend',e);});})();
   /* mão de obra definida pelo Jonathas: 12 €/m² flutuante, 25 €/m² cerâmico */
   BASE_PRECOS['REM-CH-FLU'].labCost=12.00;BASE_PRECOS['REM-PINT-EXT'].matCost=10.00;BASE_PRECOS['REM-CH-CER'].labCost=25.00;
   const st={i:-1,r:1,per:''};
@@ -3700,11 +3698,11 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
    '<div id="piso-rodrow" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label style="font:600 11px system-ui;text-transform:uppercase">Rodapé</label><select id="piso-rod" style="width:100%;border:1px solid #d8d2c6;border-radius:6px;padding:8px;font-size:13px"></select></div><div><label style="font:600 11px system-ui;text-transform:uppercase">Perímetro da divisão (m)</label><input id="piso-per" type="number" step="0.5" min="0" placeholder="vazio = estimar pela área" style="width:100%;border:1px solid #d8d2c6;border-radius:6px;padding:8px;font-size:13px"></div></div>'+
    '<p id="piso-nota" style="font:12px/1.4 system-ui;color:#666;margin-top:8px"></p>';
   const anchor=document.getElementById('campos-rem-qtd');anchor.insertAdjacentElement('afterend',box);
-  const rod=document.getElementById('piso-rod');rod.innerHTML=ROD.map((r,i)=>'<option value="'+i+'">'+r.n+(r.p?' · '+r.p.toFixed(2).replace('.',',')+' €/m':'')+'</option>').join('');
+  const rod=document.getElementById('piso-rod');rod.innerHTML=ROD.map((r,i)=>'<option value="'+i+'">'+r.n+'</option>').join('');
   function fmt(v){return v.toFixed(2).replace('.',',')+' €';}
   function grid(){const t=tipo();if(!t)return;const L=lista(t);
-    document.getElementById('piso-grid').innerHTML=L.map((x,i)=>'<button type="button" data-i="'+i+'" style="text-align:left;border:'+(st.i===i?'2px solid #111':'1px solid #d8d2c6')+';border-radius:8px;background:#fff;padding:8px;cursor:pointer"><span style="display:block;height:34px;border-radius:5px;background:'+x.hex+';border:1px solid rgba(0,0,0,.12)"></span><b style="display:block;font:700 12px system-ui;margin-top:6px">'+x.n+'</b><span style="display:block;font:11px system-ui;color:#666">'+x.ref+'</span><span style="display:block;font:700 12px system-ui;margin-top:3px">'+fmt(x.p)+'/m²</span></button>').join('');
-    document.getElementById('piso-nota').textContent='Preços de loja (Leroy Merlin PT, com IVA), consultados em '+DATA_PRECOS+'. Inclui '+(t==='FLU'?'7':'10')+' % de perdas e '+P[t].nota+'. Mão de obra: '+P[t].mao+' €/m². Valores provisórios.';
+    document.getElementById('piso-grid').innerHTML=L.map((x,i)=>'<button type="button" data-i="'+i+'" style="text-align:left;border:'+(st.i===i?'2px solid #111':'1px solid #d8d2c6')+';border-radius:8px;background:#fff;padding:8px;cursor:pointer"><span style="display:block;height:34px;border-radius:5px;background:'+x.hex+';border:1px solid rgba(0,0,0,.12)"></span><b style="display:block;font:700 12px system-ui;margin-top:6px">'+x.n+'</b><span style="display:block;font:11px system-ui;color:#666">'+x.ref+'</span></button>').join('');
+    document.getElementById('piso-nota').textContent='';
     document.querySelectorAll('#piso-grid button').forEach(b=>b.onclick=()=>{st.i=+b.dataset.i;grid();window.atualizarAoVivoRemodelacao();});}
   rod.onchange=()=>{st.r=+rod.value;window.atualizarAoVivoRemodelacao();};
   document.getElementById('piso-per').oninput=e=>{st.per=e.target.value;window.atualizarAoVivoRemodelacao();};
@@ -3728,7 +3726,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
     const rodMat=rp.p?per*(rp.p+FIX):0,rodLab=rp.p?per*MAO_ROD:0;
     const b2=Object.assign({},base,{matCost:matM2,labCost:P[t].mao});
     const c=calcularLinha(b2,area,rodMat,rodLab);
-    const d=` ${isAZ(t)?'Revestimento':'Piso'} escolhido: ${x.n} (${x.ref}), ${fmt(x.p)}/m² em loja, com ${t==='FLU'?'7':'10'} % de perdas e ${P[t].nota}.`+(rp.p?` Rodapé: ${per.toFixed(1).replace('.',',')} m${perEst?' (estimado pela área)':''} de ${rp.n}.`:'')+' Preços de referência de '+DATA_PRECOS+'.';
+    const d=` ${isAZ(t)?'Revestimento':'Piso'} escolhido: ${x.n} (${x.ref}), com fornecimento e colocação.`+(rp.p?` Rodapé: ${per.toFixed(1).replace('.',',')} m${perEst?' (estimado pela área)':''} de ${rp.n}.`:'')+'';
     return Object.assign(o,c,{titulo:`${base.title} — ${x.n} — ${area} m²`+(rp.p?' + rodapé':''),descricao:base.specs+d+(o.subtitulo?' '+o.subtitulo:''),subtitulo:(d+' '+(o.subtitulo||'')).trim(),piso:{n:x.n,hex:x.hex},compra:compraPiso(t,x,area,per,rp)});};
   const _l=window.limparCamposRemodelacao;
   window.limparCamposRemodelacao=function(){_l.apply(this,arguments);st.i=-1;st.r=1;st.per='';document.getElementById('piso-per').value='';};
