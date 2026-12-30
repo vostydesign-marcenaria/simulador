@@ -765,11 +765,15 @@ main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-sh
 
                     <div class="border-t-2 border-vosty-ink pt-4 space-y-2">
                         <div class="flex justify-between items-center text-xs text-vosty-muted">
-                            <span>Subtotal Serviços &amp; Fabrico</span>
+                            <span>Subtotal Serviços &amp; Fabrico (sem IVA)</span>
                             <span id="prev-subtotal">0,00 €</span>
                         </div>
+                        <div class="flex justify-between items-center text-xs text-vosty-muted">
+                            <span>IVA (23 %)</span>
+                            <span id="prev-iva">0,00 €</span>
+                        </div>
                         <div class="flex justify-between items-center text-base font-bold text-vosty-ink pt-1">
-                            <span>VALOR TOTAL ESTIMADO</span>
+                            <span>VALOR TOTAL ESTIMADO (com IVA)</span>
                             <span id="prev-total" class="text-xl text-vosty-ink">0,00 €</span>
                         </div>
                         <p class="text-[10px] text-vosty-muted leading-relaxed pt-2">
@@ -3418,6 +3422,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                     </div>`;
                 document.getElementById('prev-subtotal').textContent = '0,00 €';
                 document.getElementById('prev-total').textContent = '0,00 €';
+                if(document.getElementById('prev-iva'))document.getElementById('prev-iva').textContent = '0,00 €';
                 return;
             }
 
@@ -3450,7 +3455,8 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             }).join('');
 
             document.getElementById('prev-subtotal').textContent = formatarEuro(somaCliente);
-            document.getElementById('prev-total').textContent = formatarEuro(somaCliente);
+            document.getElementById('prev-iva').textContent = formatarEuro(somaCliente*0.23);
+            document.getElementById('prev-total').textContent = formatarEuro(somaCliente*1.23);
         }
 
         function montarDadosInternosVosty(tipoEvento) {
@@ -4210,7 +4216,8 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
     if(interno){doc.text('RESUMO INTERNO',{size:11,bold:true});doc.space(2);
       doc.text('Material: '+eur(mat));doc.text('Mão de obra: '+eur(lab));doc.text('Custo total: '+eur(cus));
       doc.text('Lucro: '+eur(luc)+' ('+(tot?(luc/tot*100).toFixed(1):'0')+'% do preço)',{bold:true});doc.space(2);}
-    doc.text('VALOR TOTAL AO CLIENTE: '+eur(tot),{size:13,bold:true});doc.space(6);
+    doc.text('Subtotal (sem IVA): '+eur(tot));doc.text('IVA (23 %): '+eur(tot*0.23));
+    doc.text('VALOR TOTAL AO CLIENTE (com IVA): '+eur(tot*1.23),{size:13,bold:true});doc.space(6);
     doc.text('Estimativa preliminar sujeita a confirmação técnica de medidas no local, escolha final de materiais e condições de acesso da obra. Site: vostydesign.com | E-mail: vostydesign@gmail.com | WhatsApp: +351 923 189 914',{size:8});
     return {blob:doc.build(),nome:(interno?'INTERNO-':'')+'proposta-vosty-'+d.toISOString().slice(0,10)+'.pdf'};}
   window.gerarPDFProposta=function(){const r=montarPDF(false);if(r)window.entregarPDF(r.blob,r.nome);};
@@ -4354,8 +4361,9 @@ function vostyEmailHTML(d){
     h+='</td></tr></table></td></tr>';
   });
   /* total */
-  h+='<tr><td style="padding:12px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="'+PET+'" style="background:'+PET+';border-bottom:4px solid '+CU+';'+NB+'"><tr><td style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">Subtotal serviços &amp; fabrico</td><td align="right" style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(d.total)+'</td></tr>';
-  h+='<tr><td style="padding:6px 20px 18px;font-size:15px;font-weight:bold;letter-spacing:1px;color:#ffffff">VALOR TOTAL ESTIMADO</td><td align="right" style="padding:6px 20px 18px;font-size:28px;font-weight:bold;color:'+CUL+'">'+esc(d.total)+'</td></tr></table></td></tr>';
+  h+='<tr><td style="padding:12px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="'+PET+'" style="background:'+PET+';border-bottom:4px solid '+CU+';'+NB+'"><tr><td style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">Subtotal serviços &amp; fabrico (sem IVA)</td><td align="right" style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(d.total)+'</td></tr>';
+  h+='<tr><td style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">IVA (23 %)</td><td align="right" style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(d.iva||'')+'</td></tr>';
+  h+='<tr><td style="padding:6px 20px 18px;font-size:15px;font-weight:bold;letter-spacing:1px;color:#ffffff">VALOR TOTAL ESTIMADO (com IVA)</td><td align="right" style="padding:6px 20px 18px;font-size:28px;font-weight:bold;color:'+CUL+'">'+esc(d.totalIva||d.total)+'</td></tr></table></td></tr>';
   /* notas */
   h+='<tr><td style="padding:12px 28px 4px;font-size:12px;line-height:1.7;color:'+MUT+';'+NB+'"><b style="color:'+INK+'">Importante:</b> valor estimado, sujeito a confirmação técnica das medidas no local, à escolha final dos materiais e às condições de acesso da obra. Eletrodomésticos (forno, micro-ondas, placa, exaustor, lava-loiça, torneira, frigorífico e outros) <b>não estão incluídos</b>.</td></tr>';
   /* botão */
@@ -4384,7 +4392,7 @@ function vostyEmailHTML(d){
       return{categoria:it.categoria,titulo:it.titulo,subtitulo:(it.subtitulo&&it.subtitulo!=='Lido do projeto')?it.subtitulo:'',preco:formatarEuro(it.precoFinal),descricao:it.descricao,imagens:im};});
     var tot=itensOrcamento.reduce(function(a,it){return a+it.precoFinal;},0);
     var html=vostyEmailHTML({proposta:numProposta.replace(/^PROPOSTA\s*/,'Proposta '),data:hojeStr,nome:nome,local:local,
-      contacto:[whats&&whats!=='-'?whats:'',email].filter(Boolean).join(' • '),total:formatarEuro(tot),itens:itens});
+      contacto:[whats&&whats!=='-'?whats:'',email].filter(Boolean).join(' • '),total:formatarEuro(tot),iva:formatarEuro(tot*0.23),totalIva:formatarEuro(tot*1.23),itens:itens});
     return{html:html,imagens:imgs,logo:LOGO_B64};};
   window.enviarParaCliente=function(){
     consolidarItemEmEdicao();
