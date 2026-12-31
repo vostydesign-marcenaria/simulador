@@ -3448,15 +3448,13 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             atualizarPreview();
         }
 
-        /* IVA: moveis e complementos sempre a 23 %. Remodelacao (imoveis de habitacao, verba 2.27 do CIVA):
-           mao de obra a 6 %; materiais a 23 %, exceto se os materiais da remodelacao forem <= 20 % do valor dela,
-           caso em que toda a remodelacao fica a 6 %. Nao altera precos, so o IVA. */
+        /* IVA: moveis e complementos sempre a 23 %. Remodelacao (imoveis de habitacao, verba 2.27 do CIVA): toda a 6 %. Nao altera precos, so o IVA. */
         function vostyIva(itens){
             let remTot=0,remMat=0;
             const nn=v=>Number(v)||0;
             const matPreco=it=>{const m=nn(it.totalMat),l=nn(it.totalLab);return (m+l)>0?nn(it.precoFinal)*m/(m+l):0;};
             itens.forEach(it=>{if(it.categoria==='Remodelação'){remTot+=nn(it.precoFinal);remMat+=matPreco(it);}});
-            const tudo6=remTot>0&&remMat<=0.2*remTot+0.005;
+            const tudo6=remTot>0; /* decisao do dono: toda a remodelacao a 6 % */
             let b6=0,b23=0;
             itens.forEach(it=>{
                 const pf=nn(it.precoFinal);
@@ -3470,7 +3468,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
         }
         function vostyIvaLinhas(r){
             const L=[];
-            if(r.b23>0.004)L.push({l:r.b6>0.004?'IVA (23 % — móveis e materiais)':'IVA (23 %)',v:r.iva23});
+            if(r.b23>0.004)L.push({l:r.b6>0.004?'IVA (23 % — móveis)':'IVA (23 %)',v:r.iva23});
             if(r.b6>0.004)L.push({l:r.tudo6?'IVA (6 % — remodelação)':'IVA (6 % — mão de obra de remodelação)',v:r.iva6});
             if(!L.length)L.push({l:'IVA (23 %)',v:0});
             return L;
