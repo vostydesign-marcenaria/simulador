@@ -769,8 +769,12 @@ main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-sh
                             <span id="prev-subtotal">0,00 €</span>
                         </div>
                         <div class="flex justify-between items-center text-xs text-vosty-muted">
-                            <span>IVA (23 %)</span>
+                            <span id="prev-iva-l">IVA (23 %)</span>
                             <span id="prev-iva">0,00 €</span>
+                        </div>
+                        <div id="prev-iva6-row" class="flex justify-between items-center text-xs text-vosty-muted hidden">
+                            <span id="prev-iva6-l">IVA (6 %)</span>
+                            <span id="prev-iva6">0,00 €</span>
                         </div>
                         <div class="flex justify-between items-center text-base font-bold text-vosty-ink pt-1">
                             <span>VALOR TOTAL ESTIMADO (com IVA)</span>
@@ -3444,6 +3448,43 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             atualizarPreview();
         }
 
+        /* IVA: moveis e complementos sempre a 23 %. Remodelacao (imoveis de habitacao, verba 2.27 do CIVA):
+           mao de obra a 6 %; materiais a 23 %, exceto se os materiais da remodelacao forem <= 20 % do valor dela,
+           caso em que toda a remodelacao fica a 6 %. Nao altera precos, so o IVA. */
+        function vostyIva(itens){
+            let remTot=0,remMat=0;
+            const nn=v=>Number(v)||0;
+            const matPreco=it=>{const m=nn(it.totalMat),l=nn(it.totalLab);return (m+l)>0?nn(it.precoFinal)*m/(m+l):0;};
+            itens.forEach(it=>{if(it.categoria==='Remodelação'){remTot+=nn(it.precoFinal);remMat+=matPreco(it);}});
+            const tudo6=remTot>0&&remMat<=0.2*remTot+0.005;
+            let b6=0,b23=0;
+            itens.forEach(it=>{
+                const pf=nn(it.precoFinal);
+                if(it.categoria==='Remodelação'){
+                    if(tudo6){b6+=pf;}
+                    else{const mp=matPreco(it);b6+=pf-mp;b23+=mp;}
+                }else{b23+=pf;}
+            });
+            const iva6=b6*0.06,iva23=b23*0.23,sub=b6+b23;
+            return {sub:sub,b6:b6,b23:b23,iva6:iva6,iva23:iva23,iva:iva6+iva23,total:sub+iva6+iva23,tudo6:tudo6,temRem:remTot>0};
+        }
+        function vostyIvaLinhas(r){
+            const L=[];
+            if(r.b23>0.004)L.push({l:r.b6>0.004?'IVA (23 % — móveis e materiais)':'IVA (23 %)',v:r.iva23});
+            if(r.b6>0.004)L.push({l:r.tudo6?'IVA (6 % — remodelação)':'IVA (6 % — mão de obra de remodelação)',v:r.iva6});
+            if(!L.length)L.push({l:'IVA (23 %)',v:0});
+            return L;
+        }
+        const VOSTY_NOTA_IVA6='IVA à taxa reduzida de 6 % aplicado à remodelação de imóveis afetos a habitação (verba 2.27 da lista I do Código do IVA), sujeito a confirmação do tipo de imóvel e do contrato de empreitada.';
+        function vostyAplicarIvaEcra(itens){
+            const r=vostyIva(itens),L=vostyIvaLinhas(r);
+            const a=document.getElementById('prev-iva'),la=document.getElementById('prev-iva-l'),b=document.getElementById('prev-iva6'),lb=document.getElementById('prev-iva6-l'),rb=document.getElementById('prev-iva6-row');
+            if(a)a.textContent=formatarEuro(L[0].v);if(la)la.textContent=L[0].l;
+            if(rb)rb.classList.toggle('hidden',L.length<2);
+            if(L.length>1){if(b)b.textContent=formatarEuro(L[1].v);if(lb)lb.textContent=L[1].l;}
+            const t=document.getElementById('prev-total');if(t)t.textContent=formatarEuro(r.total);
+        }
+
         function atualizarPreview() {
             vostyNormalizarFretePortas();
             const nome = document.getElementById('cliente-nome').value.trim() || 'A preencher';
@@ -3474,7 +3515,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                     </div>`;
                 document.getElementById('prev-subtotal').textContent = '0,00 €';
                 document.getElementById('prev-total').textContent = '0,00 €';
-                if(document.getElementById('prev-iva'))document.getElementById('prev-iva').textContent = '0,00 €';
+                vostyAplicarIvaEcra([]);
                 return;
             }
 
@@ -3507,8 +3548,7 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             }).join('');
 
             document.getElementById('prev-subtotal').textContent = formatarEuro(somaCliente);
-            document.getElementById('prev-iva').textContent = formatarEuro(somaCliente*0.23);
-            document.getElementById('prev-total').textContent = formatarEuro(somaCliente*1.23);
+            vostyAplicarIvaEcra(itensOrcamento);
         }
 
         function montarDadosInternosVosty(tipoEvento) {
@@ -4268,8 +4308,11 @@ if((n.tipo==='movel_sob_medida'||n.tipo==='bancada'||n.tipo==='roupeiro')&&n.alt
     if(interno){doc.text('RESUMO INTERNO',{size:11,bold:true});doc.space(2);
       doc.text('Material: '+eur(mat));doc.text('Mão de obra: '+eur(lab));doc.text('Custo total: '+eur(cus));
       doc.text('Lucro: '+eur(luc)+' ('+(tot?(luc/tot*100).toFixed(1):'0')+'% do preço)',{bold:true});doc.space(2);}
-    doc.text('Subtotal (sem IVA): '+eur(tot));doc.text('IVA (23 %): '+eur(tot*0.23));
-    doc.text('VALOR TOTAL AO CLIENTE (com IVA): '+eur(tot*1.23),{size:13,bold:true});doc.space(6);
+    const rIva=vostyIva(itensOrcamento);
+    doc.text('Subtotal (sem IVA): '+eur(tot));vostyIvaLinhas(rIva).forEach(function(x){doc.text(x.l+': '+eur(x.v));});
+    doc.text('VALOR TOTAL AO CLIENTE (com IVA): '+eur(rIva.total),{size:13,bold:true});
+    if(rIva.b6>0.004){doc.space(2);doc.text(VOSTY_NOTA_IVA6,{size:8});}
+    doc.space(6);
     doc.text('Estimativa preliminar sujeita a confirmação técnica de medidas no local, escolha final de materiais e condições de acesso da obra. Site: vostydesign.com | E-mail: vostydesign@gmail.com | WhatsApp: +351 923 189 914',{size:8});
     return {blob:doc.build(),nome:(interno?'INTERNO-':'')+'proposta-vosty-'+d.toISOString().slice(0,10)+'.pdf'};}
   window.gerarPDFProposta=function(){const r=montarPDF(false);if(r)window.entregarPDF(r.blob,r.nome);};
@@ -4414,8 +4457,9 @@ function vostyEmailHTML(d){
   });
   /* total */
   h+='<tr><td style="padding:12px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="'+PET+'" style="background:'+PET+';border-bottom:4px solid '+CU+';'+NB+'"><tr><td style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">Subtotal serviços &amp; fabrico (sem IVA)</td><td align="right" style="padding:16px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(d.total)+'</td></tr>';
-  h+='<tr><td style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">IVA (23 %)</td><td align="right" style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(d.iva||'')+'</td></tr>';
+  (d.ivaLinhas&&d.ivaLinhas.length?d.ivaLinhas:[{l:'IVA (23 %)',v:d.iva||''}]).forEach(function(x){h+='<tr><td style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(x.l)+'</td><td align="right" style="padding:2px 20px 2px;font-size:13px;color:#B8C7CC">'+esc(x.v)+'</td></tr>';});
   h+='<tr><td style="padding:6px 20px 18px;font-size:15px;font-weight:bold;letter-spacing:1px;color:#ffffff">VALOR TOTAL ESTIMADO (com IVA)</td><td align="right" style="padding:6px 20px 18px;font-size:28px;font-weight:bold;color:'+CUL+'">'+esc(d.totalIva||d.total)+'</td></tr></table></td></tr>';
+  if(d.notaIva6)h+='<tr><td style="padding:8px 28px 0;font-size:11px;line-height:1.6;color:'+MUT+';'+NB+'">'+esc(d.notaIva6)+'</td></tr>';
   /* notas */
   h+='<tr><td style="padding:12px 28px 4px;font-size:12px;line-height:1.7;color:'+MUT+';'+NB+'"><b style="color:'+INK+'">Importante:</b> valor estimado, sujeito a confirmação técnica das medidas no local, à escolha final dos materiais e às condições de acesso da obra. Eletrodomésticos (forno, micro-ondas, placa, exaustor, lava-loiça, torneira, frigorífico e outros) <b>não estão incluídos</b>.</td></tr>';
   /* botão */
@@ -4443,8 +4487,9 @@ function vostyEmailHTML(d){
       var im=pegarImagens(it).map(function(x){imgs.push(x.src.split(',')[1]);return{legenda:x.legenda};});
       return{categoria:it.categoria,titulo:it.titulo,subtitulo:(it.subtitulo&&it.subtitulo!=='Lido do projeto')?it.subtitulo:'',preco:formatarEuro(it.precoFinal),descricao:it.descricao,imagens:im};});
     var tot=itensOrcamento.reduce(function(a,it){return a+it.precoFinal;},0);
+    var rIva=vostyIva(itensOrcamento);
     var html=vostyEmailHTML({proposta:numProposta.replace(/^PROPOSTA\s*/,'Proposta '),data:hojeStr,nome:nome,local:local,
-      contacto:[whats&&whats!=='-'?whats:'',email].filter(Boolean).join(' • '),total:formatarEuro(tot),iva:formatarEuro(tot*0.23),totalIva:formatarEuro(tot*1.23),itens:itens});
+      contacto:[whats&&whats!=='-'?whats:'',email].filter(Boolean).join(' • '),total:formatarEuro(tot),iva:formatarEuro(rIva.iva),ivaLinhas:vostyIvaLinhas(rIva).map(function(x){return{l:x.l,v:formatarEuro(x.v)};}),notaIva6:rIva.b6>0.004?VOSTY_NOTA_IVA6:'',totalIva:formatarEuro(rIva.total),itens:itens});
     return{html:html,imagens:imgs,logo:LOGO_B64};};
   window.enviarParaCliente=function(){
     consolidarItemEmEdicao();
