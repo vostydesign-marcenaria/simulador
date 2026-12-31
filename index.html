@@ -2793,13 +2793,13 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                 boxPintura.classList.remove('hidden');
             } else if (code === 'REM-JAN-ELETRICO' || code === 'REM-JAN-ROLO') {
                 boxJan.classList.remove('hidden');
-                labelJanTitulo.textContent = 'Quantidade de Janelas em Caixilharia PVC (Preço por Unidade)';
-                boxJanLarg.classList.add('hidden');
-                boxJanAlt.classList.add('hidden');
-                gridJan.className = 'grid grid-cols-1 gap-3';
+                labelJanTitulo.textContent = 'Medidas da Janela em Caixilharia PVC com Vidro Duplo Acústico';
+                boxJanLarg.classList.remove('hidden');
+                boxJanAlt.classList.remove('hidden');
+                gridJan.className = 'grid grid-cols-3 gap-3';
             } else if (code === 'REM-PORTA-PVC-ABRIR' || code === 'REM-PORTA-PVC-CORRER') {
                 boxJan.classList.remove('hidden');
-                labelJanTitulo.textContent = 'Medidas em Caixilharia PVC com Vidro Duplo Acústico (Margem 25%)';
+                labelJanTitulo.textContent = 'Medidas em Caixilharia PVC com Vidro Duplo Acústico';
                 boxJanLarg.classList.remove('hidden');
                 boxJanAlt.classList.remove('hidden');
                 gridJan.className = 'grid grid-cols-3 gap-3';
@@ -2884,6 +2884,17 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             const jaCobrado = itensOrcamento.some(x => x && x.ehPorta);
             if (!jaCobrado) vostyAplicarFreteNaLinha(it, true);
             return it;
+        }
+
+        // Janelas PVC: preço proporcional ao tamanho, com a mesma base de cálculo das portas de vidro PVC.
+        function vostyCalcJanela(base, larg, alt, qtd) {
+            const pvc = BASE_PRECOS['REM-PORTA-PVC-ABRIR'];
+            const l = larg > 0 ? larg : 1.20;
+            const a = alt > 0 ? alt : 1.20;
+            const q = qtd > 0 ? qtd : 1;
+            const extraMat = (40 + 35 + (base && base.title && /El[eé]trico/.test(base.title) ? 56.25 : 0)) * q;
+            const extraLab = 25 * q;
+            return { calc: calcularLinha(pvc, l * a * q, extraMat, extraLab), l, a, q };
         }
 
         function carregarProjetoReferenciaCompleto(mostrarAviso = true) {
@@ -3160,19 +3171,20 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
             }
 
             if (code === 'REM-JAN-ELETRICO' || code === 'REM-JAN-ROLO') {
+                const larg = parseFloat(document.getElementById('jan-largura').value);
+                const alt = parseFloat(document.getElementById('jan-altura').value);
                 const qtd = parseInt(document.getElementById('jan-qtd').value);
-                if (!permitirSoSelecao && !qtd && !obs) return null;
+                if (!permitirSoSelecao && !larg && !alt && !qtd && !obs) return null;
 
-                const qVal = qtd > 0 ? qtd : 1;
-                const calc = calcularLinha(base, qVal, 0, 0);
+                const r = vostyCalcJanela(base, larg, alt, qtd);
                 const extraDesc = `${obs ? ` Observações: ${obs}.` : ''}`;
 
                 return {
                     categoria: base.category,
-                    titulo: `${base.title} — ${qVal} un. (${formatarEuro(base.unitPrice)} / un.)`,
+                    titulo: `${base.title} — ${r.q} un. (${r.l.toFixed(2)} m × ${r.a.toFixed(2)} m = ${(r.l * r.a * r.q).toFixed(2)} m²)`,
                     subtitulo: extraDesc.trim(),
                     descricao: base.specs + extraDesc,
-                    ...calc
+                    ...r.calc
                 };
             }
 
@@ -3338,7 +3350,8 @@ window.PDFDoc=PDFDoc;window.entregarPDF=entregarPDF;window.VostyProjeto={getProj
                     marginPct: (base.margin * 100).toFixed(1) + '%'
                 });
             } else {
-                const calc = base.unitPricing ? vostyCalcPorta(base, 1) : calcularLinha(base, area);
+                const _jan = (code === 'REM-JAN-ELETRICO' || code === 'REM-JAN-ROLO') ? vostyCalcJanela(base, larg, alt, 1).calc : null;
+                const calc = _jan || (base.unitPricing ? vostyCalcPorta(base, 1) : calcularLinha(base, area));
                 itensOrcamento.push({
                     categoria: base.category,
                     titulo: base.unitPricing
