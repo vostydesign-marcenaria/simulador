@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Orçamento de Carpintaria | VOSTY DESIGN</title>
+    <title>Simulador de Orçamento: Cozinha, Roupeiro e Remodelação | VOSTY DESIGN</title>
     <meta name="description" content="Simule online o orçamento da sua cozinha, roupeiro ou remodelação em Portugal e na Europa. Escolha os itens ou carregue o projeto e fale connosco pelo WhatsApp.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,6 +184,8 @@ main .lg\:col-span-7 button.bg-vosty-slatebtn:hover{filter:brightness(1.07)}
 body{background:#0B2530!important}
 main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-shadow:0 0 0 1px rgba(201,138,62,.35),0 0 40px rgba(0,0,0,.35)}
 .vk-footer{margin-top:0!important}
+        /* campos de medidas alinhados pela base (etiquetas de 2 linhas no telemóvel) */
+        #campos-marc-medidas,#grid-jan-campos,.grid:has(#pladur-largura),.grid:has(#teto-largura){align-items:end}
 .vk-amb{height:235px;border-radius:14px;background:linear-gradient(0deg,rgba(8,30,40,.85) 0%,rgba(8,30,40,0) 55%),var(--amb) center/cover;box-shadow:0 8px 24px rgba(11,37,48,.15);display:flex;align-items:flex-end;margin-top:24px;border-bottom:3px solid #C98A3E}
 .vk-amb-t{padding:18px 22px;color:#fff;font:600 17px 'Plus Jakarta Sans',system-ui,sans-serif}
 .vk-amb-t span{color:#E0A765}
@@ -236,21 +238,6 @@ main{max-width:min(1280px,calc(100% - 28px))!important;background:#F4F2ED;box-sh
 <style id="sem-ver-na-foto">#ft-open{display:none!important}</style>
 </head>
 <body class="bg-vosty-warm text-vosty-ink antialiased">
-
-    <!-- Barra Superior -->
-    <div class="bg-vosty-ink text-white text-xs py-2.5 px-4 border-b border-white/10">
-        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-white"></span>
-                <span>Simulador oficial de carpintaria e remodelação • Portugal &amp; toda a Europa</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
-                <a href="https://vostydesign.com" target="_blank" class="text-white hover:underline font-medium whitespace-nowrap">vostydesign.com</a>
-                <span class="whitespace-nowrap">WhatsApp: <strong>+351 923 189 914</strong></span>
-                <span class="whitespace-nowrap">E-mail: <strong>vostydesign@gmail.com</strong></span>
-            </div>
-        </div>
-    </div>
 
     <!-- Cabeçalho -->
     <header class="vk-header sticky top-0 z-30">
